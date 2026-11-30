@@ -1,10 +1,10 @@
 <h1>Reach AI</h1>
 
-**Influencer marketing for founders who don't have a marketing team.**
+**Influencer marketing that pays off, for founders without a marketing team.**
 
-Find the influencers who will sell your product, know the right price to pay, and reach them from your Gmail.
+Find the influencers your buyers actually follow, pay them a fair price, and see the signups every post brings.
 
-[Website](https://reach-ai-influencer-marketing.vercel.app) · [Live demo](https://reach-ai-influencer-marketing.vercel.app/demo) · [Docs](https://reach-ai-influencer-marketing.vercel.app/docs) · [Use it from your AI](#-use-it-from-your-ai) · [How it works](#-how-it-works) · [Pricing](https://reach-ai-influencer-marketing.vercel.app/pricing)
+[Website](https://reach-ai-influencer-marketing.vercel.app) · [Live demo](https://reach-ai-influencer-marketing.vercel.app/demo) · [Docs](https://reach-ai-influencer-marketing.vercel.app/docs) · [Why Reach AI](#-why-reach-ai) · [How it works](#-how-it-works) · [Pricing](https://reach-ai-influencer-marketing.vercel.app/pricing)
 
 <table>
   <tr>
@@ -17,6 +17,8 @@ Find the influencers who will sell your product, know the right price to pay, an
 
 ## ◈ Why Reach AI
 
+Founders who try influencer marketing tell the same story: they paid, the post went up, and nothing happened. Reach AI is built to fix that.
+
 | The problem | How Reach AI fixes it |
 |---|---|
 | **You pay, then hope it works.**<br>Most posts never bring a single signup. | **Know before you pay.** Each influencer comes with the clicks to expect. After the post, you see the signups it brought, and who to book again. |
@@ -24,29 +26,32 @@ Find the influencers who will sell your product, know the right price to pay, an
 | **Your buyers are on LinkedIn and X.**<br>Most tools only search Instagram and TikTok. | **One search across YouTube, X, Instagram and LinkedIn**, ranked by what each person actually posts. |
 | **Mass AI emails get deleted as spam.** | **A few personal emails**, from your Gmail, mentioning their real posts. Each one is checked before it goes out. |
 
-From $12 a month. No contract, no cut of what you pay creators.
+## ◈ How it compares
 
-## ◈ What you can do
+| | Creator databases | AI outreach tools | **Reach AI** |
+|---|---|---|---|
+| Platforms in one search | Mostly Instagram, TikTok, YouTube | Mostly Instagram, TikTok, YouTube | **YouTube, X, Instagram and LinkedIn** |
+| Tells you what to pay | A rough estimate at best | Rarely | **A fair price for every influencer** |
+| Negotiates for you | No | Some, mostly for big brands | **Yes, never above your limit** |
+| Shows the signups each post brought | Sales from online stores only | Rarely | **Yes, every day** |
+| Price | $200–2,500 a month, often a yearly contract | $49 to $2,000+ a month, or a cut of what you pay | **From $12 a month, no contract, no cut** |
+
+## ◈ Everything from first email to payment
 
 | | |
 |---|---|
-| <img src="docs/assets/icons/search.svg" width="18" alt=""> **Find** | Influencers ranked by how well their content fits your product, not by follower count. |
-| <img src="docs/assets/icons/tag.svg" width="18" alt=""> **Price** | A fair price for each one, so you know what to offer. |
-| <img src="docs/assets/icons/message.svg" width="18" alt=""> **Reach out** | A personal first email sent from your Gmail, then follow-ups and replies. |
+| <img src="docs/assets/icons/search.svg" width="18" alt=""> **Find** | A short list of influencers whose posts match your product, not the ones with the most followers. |
+| <img src="docs/assets/icons/tag.svg" width="18" alt=""> **Price** | A fair price for each one, so you know when a quote is too high. |
+| <img src="docs/assets/icons/message.svg" width="18" alt=""> **Reach out** | Personal emails from your Gmail. Follow-ups and replies run on autopilot. |
+| <img src="docs/assets/icons/shield.svg" width="18" alt=""> **Agree** | The AI negotiates within your limit. Saying yes to a deal is always your call. |
 | <img src="docs/assets/icons/chart.svg" width="18" alt=""> **Track** | Each post found on its own, with its views, clicks and signups. |
 | <img src="docs/assets/icons/card.svg" width="18" alt=""> **Pay** | Who you owe and how much. You pay them, then record it in one click. |
 
-**Also built in**
-
-| | |
-|---|---|
-| <img src="docs/assets/icons/shield.svg" width="18" alt=""> **Reply agent** | Answers influencers and negotiates for you. It never offers more than your limit. |
-| <img src="docs/assets/icons/clock.svg" width="18" alt=""> **Autopilot** | Sends emails and follow-ups on its own. Agreeing a price is always your call. |
-| <img src="docs/assets/icons/message.svg" width="18" alt=""> **Share a shortlist** | Send a link to a co-founder. They can give each influencer a 👍 or 👎 without signing up. |
+You can also share a shortlist with a co-founder by link. They give each influencer a 👍 or 👎 without signing up.
 
 ## ◈ Use it from your AI
 
-Reach AI works inside the AI assistant you already use. Connect it once, then just ask.
+Run your whole campaign from the AI assistant you already use. Connect it once, then just ask.
 
 ```bash
 claude mcp add --transport http reachai https://reach-ai-influencer-marketing.vercel.app/api/mcp
@@ -57,7 +62,7 @@ In **Claude** or **ChatGPT**: Settings → Connectors → Add custom connector, 
 | Ask your AI | What happens |
 |---|---|
 | *"Find YouTube creators for my invoicing app in India."* | It creates the campaign, tells you the cost, and starts the search once you say yes. |
-| *"Show me the top 10 and save the best three."* | You get the ranked table with fair prices, and the three go on your shortlist. |
+| *"Show me the top 10 and save the best three."* | You get the ranked list with fair prices, and the three go on your shortlist. |
 | *"Write first emails to my shortlist."* | Your AI writes each one in your voice. Reach AI checks each one and saves it as a draft for you to send. |
 | *"Who replied, and who do I still need to pay?"* | A summary of new replies, where each deal stands, late posts and payments due. |
 
@@ -73,7 +78,7 @@ Works with Claude, ChatGPT, Cursor, Claude Code, Codex and VS Code. [Setup guide
 
 ## ◈ How it works
 
-**1. Finding influencers.** Every platform is searched at the same time. Cheap checks rule most people out first, so AI is only used on the few who make the shortlist.
+**1. Finding influencers.** Every platform is searched at the same time. Simple checks rule most people out first, so AI is only used on the few who make the shortlist.
 
 ```mermaid
 flowchart LR
@@ -81,12 +86,12 @@ flowchart LR
   S --> Y[YouTube] & X[X] & I[Instagram] & L[LinkedIn]
   Y & X & I & L --> C{Right size and<br/>right country?}
   C -- no --> Z[Left out]
-  C -- yes --> J[Check their numbers<br/>and if they fit]
+  C -- yes --> J[Read their posts,<br/>check who watches]
   J --> F[Give a score<br/>and a fair price]
   F --> W([Your shortlist])
 ```
 
-**2. Reaching out.** AI writes every message. Code keeps the price within your limit, and a second AI check catches anything made up. If something looks wrong, the message waits for you.
+**2. Reaching out.** AI writes every email. It can never offer more than your limit, and a second check catches anything made up. If something looks wrong, the email waits for you.
 
 ```mermaid
 flowchart LR
@@ -96,7 +101,7 @@ flowchart LR
   V -- yes --> S[Sent from your Gmail]
   S --> R{Did they reply?}
   R -- no --> F[Send a follow-up]
-  R -- yes --> Q[Reply agent answers<br/>and negotiates]
+  R -- yes --> Q[AI answers<br/>and negotiates]
   R -- unsubscribe --> X([Stop writing to them])
   Q --> K([You agree the price])
 ```
@@ -124,37 +129,6 @@ flowchart LR
   C & S --> R([Results vs forecast:<br/>rebook, keep or skip])
   A -. nothing posted by the due date .-> L[Sends them a reminder]
 ```
-
-## ◈ Architecture
-
-```mermaid
-flowchart LR
-  subgraph In [Where you use it]
-    W[Web app<br/>Next.js + Clerk]
-    G[Your AI assistant<br/>through MCP]
-  end
-  subgraph Core [Backend · FastAPI]
-    I[Inngest<br/>runs jobs that survive crashes,<br/>plus the daily tracking]
-    L[LangGraph<br/>search, outreach<br/>and the reply agent]
-  end
-  subgraph Out [Outside services]
-    P[YouTube, X,<br/>Instagram, LinkedIn]
-    J[Jev<br/>yes/no judgments]
-    M[AI gateway<br/>Claude Haiku, with backups]
-    E[Gmail API]
-  end
-  DB[(Postgres + pgvector)]
-  W & G --> Core
-  I --> L
-  L --> P & J & M & E
-  Core <--> DB
-```
-
-Three rules shape the whole system:
-
-1. **Cheap checks first, AI last.** Plain code and statistics rule out most influencers before any AI is used. That's why a search costs less than one US cent in AI.
-2. **Numbers come from code, never from AI.** Scores, prices and dates are all calculated, so they can't be made up.
-3. **AI writes, but it doesn't get the last word.** A second AI checks every message for anything invented, and code enforces your price limit. If a check fails, the message waits for you.
 
 ## ◈ Build on it
 
