@@ -15,15 +15,14 @@ Find the influencers who will sell your product, know the right price to pay, an
   </tr>
 </table>
 
-## ◈ The problem, and how Reach AI solves it
+## ◈ What makes it different
 
-| The problem | How Reach AI solves it |
+| The problem | What Reach AI does |
 |---|---|
-| **Finding the right influencers takes days.** Follower counts don't tell you if *your* buyers watch them. | It searches four platforms at once and ranks people by how well their content fits your product. You get a shortlist in about a minute. |
-| **Nobody knows the right price.** One sponsored post can cost anywhere from $200 to $2,000. | Every influencer comes with a fair price, worked out from their real views and engagement. You know when a quote is too high. |
-| **The tools are built for marketing teams.** They cost $199–600 a month, and you still write every email yourself. | Plans start at $12 a month. Reach AI writes and sends the emails, follows up, and answers replies within your budget. |
-| **You never know what a post brought in.** Checking posts and counting signups is manual work. | It finds each post by itself every day and counts the views, clicks and signups against what you paid. |
-| **Your AI assistant can't do any of this.** | Connect Reach AI to Claude, ChatGPT or Cursor. Your AI writes the emails, so writing them costs nothing extra. |
+| **Lists are easy. Deals are hard.**<br>Most tools stop at a list. The emails and the haggling are still on you. | An AI agent writes, follows up and negotiates from your Gmail. **You just click Agree.** |
+| **AI that makes things up.**<br>One wrong price or promise in an email costs you money. | Prices come from code, a second AI checks every line. **0 wrong emails in 60 tests.** |
+| **Five tools for one campaign.**<br>Search here, email there, results in a spreadsheet. | **One chat per influencer**, from first email to payment. Tracking runs by itself. |
+| **Your AI can't run it for you.**<br>Claude and ChatGPT can't find or contact influencers. | Connect Reach AI in one command. **Your AI runs the campaign**, you approve what goes out. |
 
 ## ◈ What you can do
 
