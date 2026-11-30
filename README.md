@@ -15,14 +15,16 @@ Find the influencers who will sell your product, know the right price to pay, an
   </tr>
 </table>
 
-## ◈ What makes it different
+## ◈ Why Reach AI
 
-| The problem | What Reach AI does |
+Built for solo founders. Other tools hand you a database. Reach AI hands you the right people, and does the work.
+
+| The problem | How Reach AI fixes it |
 |---|---|
-| **Lists are easy. Deals are hard.**<br>Most tools stop at a list. The emails and the haggling are still on you. | An AI agent writes, follows up and negotiates from your Gmail. **You just click Agree.** |
-| **AI that makes things up.**<br>One wrong price or promise in an email costs you money. | Prices come from code, a second AI checks every line. **0 wrong emails in 60 tests.** |
-| **Five tools for one campaign.**<br>Search here, email there, results in a spreadsheet. | **One chat per influencer**, from first email to payment. Tracking runs by itself. |
-| **Your AI can't run it for you.**<br>Claude and ChatGPT can't find or contact influencers. | Connect Reach AI in one command. **Your AI runs the campaign**, you approve what goes out. |
+| **Too many names, not enough fit.**<br>You get thousands of influencers and still have to pick. | **Only the few who fit.** It reads what each one actually posts and who watches them. You get a short list, with the reason each one made it. |
+| **No time to run a campaign.**<br>Emails, follow-ups and haggling eat your week. | **It runs the campaign for you.** It writes from your Gmail, follows up and negotiates. You just say yes to the deal. |
+| **Can you trust the AI?**<br>One wrong price or made-up promise costs you money. | **Nothing wrong goes out.** Every email is checked twice and never offers more than your budget. If it isn't sure, it asks you. |
+| **Your AI assistant can't help.**<br>Claude and ChatGPT can't find or contact influencers. | **Run it all from Claude or ChatGPT.** Ask *"find creators for my app and write to the best five"* and it does. You approve before anything is sent. |
 
 ## ◈ What you can do
 
