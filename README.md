@@ -2,41 +2,77 @@
 
 **Influencer marketing for founders who don't have a marketing team.**
 
-Tell Reach AI what you sell and who buys it. It finds the influencers your buyers actually watch, tells you what each one should cost, writes to them from your Gmail, and shows you what every post brought in.
+Find the influencers who will sell your product, know the right price to pay, and reach them from your Gmail.
 
-[Website](https://reach-ai-influencer-marketing.vercel.app) · [Live demo](https://reach-ai-influencer-marketing.vercel.app/demo) · [Docs](https://reach-ai-influencer-marketing.vercel.app/docs) · [How it works](#-how-it-works) · [Architecture](#-architecture) · [Proof](#-proof)
+[Website](https://reach-ai-influencer-marketing.vercel.app) · [Live demo](https://reach-ai-influencer-marketing.vercel.app/demo) · [Docs](https://reach-ai-influencer-marketing.vercel.app/docs) · [Use it from your AI](#-use-it-from-your-ai) · [How it works](#-how-it-works) · [Pricing](https://reach-ai-influencer-marketing.vercel.app/pricing)
 
 <table>
   <tr>
-    <td width="25%"><img src="docs/assets/icons/search.svg" width="24" alt=""><br><b>4 platforms at once</b><br><sub>YouTube, X, Instagram and LinkedIn, searched in parallel</sub></td>
-    <td width="25%"><img src="docs/assets/icons/card.svg" width="24" alt=""><br><b>Under 1¢ of AI per search</b><br><sub>Cheap checks run first, AI only at the end</sub></td>
-    <td width="25%"><img src="docs/assets/icons/shield.svg" width="24" alt=""><br><b>0 wrong emails</b><br><sub>The reply agent checks itself before sending</sub></td>
-    <td width="25%"><img src="docs/assets/icons/bolt.svg" width="24" alt=""><br><b>Works from your AI</b><br><sub>Claude, ChatGPT or Cursor, in one command</sub></td>
+    <td width="25%"><img src="docs/assets/icons/search.svg" width="24" alt=""><br><b>4 platforms in one search</b><br><sub>YouTube, X, Instagram and LinkedIn at the same time</sub></td>
+    <td width="25%"><img src="docs/assets/icons/tag.svg" width="24" alt=""><br><b>The right price</b><br><sub>Know what each influencer is worth before you pay</sub></td>
+    <td width="25%"><img src="docs/assets/icons/message.svg" width="24" alt=""><br><b>Outreach on autopilot</b><br><sub>Emails, follow-ups and replies from your own Gmail</sub></td>
+    <td width="25%"><img src="docs/assets/icons/bolt.svg" width="24" alt=""><br><b>Runs inside your AI</b><br><sub>Claude, ChatGPT or Cursor, connected in one command</sub></td>
   </tr>
 </table>
 
+## ◈ The problem, and how Reach AI solves it
+
+| The problem | How Reach AI solves it |
+|---|---|
+| **Finding the right influencers takes days.** Follower counts don't tell you if *your* buyers watch them. | It searches four platforms at once and ranks people by how well their content fits your product. You get a shortlist in about a minute. |
+| **Nobody knows the right price.** One sponsored post can cost anywhere from $200 to $2,000. | Every influencer comes with a fair price, worked out from their real views and engagement. You know when a quote is too high. |
+| **The tools are built for marketing teams.** They cost $199–600 a month, and you still write every email yourself. | Plans start at $12 a month. Reach AI writes and sends the emails, follows up, and answers replies within your budget. |
+| **You never know what a post brought in.** Checking posts and counting signups is manual work. | It finds each post by itself every day and counts the views, clicks and signups against what you paid. |
+| **Your AI assistant can't do any of this.** | Connect Reach AI to Claude, ChatGPT or Cursor. Your AI writes the emails, so writing them costs nothing extra. |
+
 ## ◈ What you can do
 
-| | What it does for you |
+| | |
 |---|---|
-| <img src="docs/assets/icons/search.svg" width="18" alt=""> **Find** | Ranks influencers by how well their content fits your product, not by follower count. |
-| <img src="docs/assets/icons/tag.svg" width="18" alt=""> **Price** | Shows a fair price for each one, so you know when a quote is too high. |
-| <img src="docs/assets/icons/message.svg" width="18" alt=""> **Reach out** | Writes a personal first email and sends it from your Gmail, then handles follow-ups and replies. |
-| <img src="docs/assets/icons/chart.svg" width="18" alt=""> **Track** | Finds each post on its own and counts the views, clicks and signups it brought. |
-| <img src="docs/assets/icons/card.svg" width="18" alt=""> **Pay** | Shows who you owe and how much. You pay them, then record it in one click. |
+| <img src="docs/assets/icons/search.svg" width="18" alt=""> **Find** | Influencers ranked by how well their content fits your product, not by follower count. |
+| <img src="docs/assets/icons/tag.svg" width="18" alt=""> **Price** | A fair price for each one, so you know what to offer. |
+| <img src="docs/assets/icons/message.svg" width="18" alt=""> **Reach out** | A personal first email sent from your Gmail, then follow-ups and replies. |
+| <img src="docs/assets/icons/chart.svg" width="18" alt=""> **Track** | Each post found on its own, with its views, clicks and signups. |
+| <img src="docs/assets/icons/card.svg" width="18" alt=""> **Pay** | Who you owe and how much. You pay them, then record it in one click. |
 
 **Also built in**
 
 | | |
 |---|---|
-| <img src="docs/assets/icons/shield.svg" width="18" alt=""> **Reply agent** | Answers influencers for you and negotiates within your budget. It never offers more than your limit. |
+| <img src="docs/assets/icons/shield.svg" width="18" alt=""> **Reply agent** | Answers influencers and negotiates for you. It never offers more than your limit. |
 | <img src="docs/assets/icons/clock.svg" width="18" alt=""> **Autopilot** | Sends emails and follow-ups on its own. Agreeing a price is always your call. |
 | <img src="docs/assets/icons/message.svg" width="18" alt=""> **Share a shortlist** | Send a link to a co-founder. They can give each influencer a 👍 or 👎 without signing up. |
-| <img src="docs/assets/icons/bolt.svg" width="18" alt=""> **Use it from your AI** | Ask Claude, ChatGPT or Cursor to find influencers or draft emails for you. [How to connect](#-use-it-from-your-ai) |
+
+## ◈ Use it from your AI
+
+Reach AI works inside the AI assistant you already use. Connect it once, then just ask.
+
+```bash
+claude mcp add --transport http reachai https://reach-ai-influencer-marketing.vercel.app/api/mcp
+```
+
+In **Claude** or **ChatGPT**: Settings → Connectors → Add custom connector, and paste the same address. Then sign in with your Reach AI account. No API key needed.
+
+| Ask your AI | What happens |
+|---|---|
+| *"Find YouTube creators for my invoicing app in India."* | It creates the campaign, tells you the cost, and starts the search once you say yes. |
+| *"Show me the top 10 and save the best three."* | You get the ranked table with fair prices, and the three go on your shortlist. |
+| *"Write first emails to my shortlist."* | Your AI writes each one in your voice. Reach AI checks each one and saves it as a draft for you to send. |
+| *"Who replied, and who do I still need to pay?"* | A summary of new replies, where each deal stands, late posts and payments due. |
+
+<table>
+  <tr>
+    <td width="33%"><b>19 tools</b><br><sub>Search, shortlist, drafts, inbox, deals and results</sub></td>
+    <td width="33%"><b>$0 to write emails</b><br><sub>Your AI writes them, not ours</sub></td>
+    <td width="33%"><b>You stay in control</b><br><sub>Sending, agreeing a price or paying always waits for you</sub></td>
+  </tr>
+</table>
+
+Works with Claude, ChatGPT, Cursor, Claude Code, Codex and VS Code. [Setup guide](https://reach-ai-influencer-marketing.vercel.app/docs/mcp).
 
 ## ◈ How it works
 
-**1. Finding influencers.** Every platform is searched at the same time. Most people are ruled out by cheap checks, so AI is only used on the few who make the shortlist.
+**1. Finding influencers.** Every platform is searched at the same time. Cheap checks rule most people out first, so AI is only used on the few who make the shortlist.
 
 ```mermaid
 flowchart LR
@@ -49,7 +85,7 @@ flowchart LR
   F --> W([Your shortlist])
 ```
 
-**2. Reaching out.** AI writes every message. Code makes sure the price stays within your limit, and a second AI check catches anything made up. If something looks wrong, it waits for you instead of going out.
+**2. Reaching out.** AI writes every message. Code keeps the price within your limit, and a second AI check catches anything made up. If something looks wrong, the message waits for you.
 
 ```mermaid
 flowchart LR
@@ -76,7 +112,7 @@ flowchart LR
   Y --> M([You mark it paid])
 ```
 
-**4. Tracking runs by itself every day.** You don't paste links or check posts by hand.
+**4. Tracking runs by itself every day.** You never paste links or check posts by hand.
 
 ```mermaid
 flowchart LR
@@ -115,30 +151,9 @@ flowchart LR
 
 Three rules shape the whole system:
 
-1. **Cheap checks first, AI last.** Plain code and statistics rule out most influencers before any AI is used. That's why a search costs less than a cent.
+1. **Cheap checks first, AI last.** Plain code and statistics rule out most influencers before any AI is used. That's why a search costs less than one US cent in AI.
 2. **Numbers come from code, never from AI.** Scores, prices and dates are all calculated, so they can't be made up.
 3. **AI writes, but it doesn't get the last word.** A second AI checks every message for anything invented, and code enforces your price limit. If a check fails, the message waits for you.
-
-## ◈ Pricing
-
-| Plan | Price | Searches a month |
-|---|---|---|
-| Free | $0 | 3, plus 5 welcome credits |
-| Solo | **$12** (₹499) | 25 |
-| Pro | **$29** (₹1,299) | 80 |
-| Extra credits | **$8** for 10, **$20** for 30 | They never expire |
-
-You only pay for searches. Emails, replies, tracking and the AI connection are unlimited. [See full pricing](https://reach-ai-influencer-marketing.vercel.app/pricing).
-
-## ◈ Use it from your AI
-
-Add Reach AI to Claude Code with one command, then sign in with your Reach AI account:
-
-```bash
-claude mcp add --transport http reachai https://reach-ai-influencer-marketing.vercel.app/api/mcp
-```
-
-In Claude or ChatGPT, go to **Settings → Connectors → Add custom connector** and paste the same address. Your AI can search, shortlist and draft emails. Sending an email, agreeing a price or recording a payment always waits for you to confirm in Reach AI. [Setup guide](https://reach-ai-influencer-marketing.vercel.app/docs/mcp).
 
 ## ◈ Build on it
 
@@ -154,25 +169,8 @@ cd frontend && npm install && npm run dev
 
 ## ◈ Proof
 
-Every number below was measured on the real product, not estimated.
-
-| | Before | Now |
-|---|---|---|
-| Time to get a shortlist | 4+ minutes | **~16 s** on YouTube, **~80 s** on all four platforms |
-| AI cost of one search | ~$5.00 | **under $0.01** |
-| AI cost of one reply (best of 9 models tested) | $0.0045 | **$0.0003** |
-| Wrong emails sent in 60 test conversations | — | **0** |
-| First page load after the app was idle | 7.7 s | **0.6 s** |
-| Automated tests | 233 | **653** |
-
-```mermaid
-xychart-beta
-  title "AI cost of one reply (USD) · Claude Haiku 5.5 was chosen"
-  x-axis ["Claude Sonnet 5.5", "GPT-5.4 mini", "GPT-5 mini", "Claude Haiku 5.5"]
-  y-axis "USD" 0 --> 0.005
-  bar [0.0045, 0.0008, 0.0005, 0.0003]
-```
-
-How each number was measured: [AI model tests](docs/MODEL_BENCHMARKS.md) · [speed tests](backend/scripts/bench/) · [speed test results](docs/benchmarks/2026-11-04-read-endpoints/) · [email quality tests](backend/OUTREACH_EVALUATION.md)
+- **How we chose the AI models:** 9 models tried on the same real tasks, compared on cost, speed and mistakes. [Model tests](docs/MODEL_BENCHMARKS.md)
+- **How we made it fast:** every slow page measured before and after the fix. [Speed tests](backend/scripts/bench/) · [Results](docs/benchmarks/2026-11-04-read-endpoints/)
+- **How we check email quality:** 28 test cases every email change has to pass. [Email tests](backend/OUTREACH_EVALUATION.md)
 
 <sub>Built by <a href="https://github.com/Srijan76-code">Srijan Patel</a></sub>
