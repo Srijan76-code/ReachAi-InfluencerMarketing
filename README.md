@@ -8,23 +8,23 @@ Find the influencers who will sell your product, know the right price to pay, an
 
 <table>
   <tr>
-    <td width="25%"><img src="docs/assets/icons/search.svg" width="24" alt=""><br><b>4 platforms in one search</b><br><sub>YouTube, X, Instagram and LinkedIn at the same time</sub></td>
-    <td width="25%"><img src="docs/assets/icons/tag.svg" width="24" alt=""><br><b>The right price</b><br><sub>Know what each influencer is worth before you pay</sub></td>
-    <td width="25%"><img src="docs/assets/icons/message.svg" width="24" alt=""><br><b>Outreach on autopilot</b><br><sub>Emails, follow-ups and replies from your own Gmail</sub></td>
+    <td width="25%"><img src="docs/assets/icons/search.svg" width="24" alt=""><br><b>4 platforms, one search</b><br><sub>YouTube, X, Instagram and LinkedIn at the same time</sub></td>
+    <td width="25%"><img src="docs/assets/icons/tag.svg" width="24" alt=""><br><b>A fair price</b><br><sub>Know what each influencer is worth before you pay</sub></td>
+    <td width="25%"><img src="docs/assets/icons/chart.svg" width="24" alt=""><br><b>Know what each post brought</b><br><sub>Views, clicks and signups for every influencer</sub></td>
     <td width="25%"><img src="docs/assets/icons/bolt.svg" width="24" alt=""><br><b>Runs inside your AI</b><br><sub>Claude, ChatGPT or Cursor, connected in one command</sub></td>
   </tr>
 </table>
 
 ## ◈ Why Reach AI
 
-Built for solo founders. Other tools hand you a database. Reach AI hands you the right people, and does the work.
-
 | The problem | How Reach AI fixes it |
 |---|---|
-| **Too many names, not enough fit.**<br>You get thousands of influencers and still have to pick. | **Only the few who fit.** It reads what each one actually posts and who watches them. You get a short list, with the reason each one made it. |
-| **No time to run a campaign.**<br>Emails, follow-ups and haggling eat your week. | **It runs the campaign for you.** It writes from your Gmail, follows up and negotiates. You just say yes to the deal. |
-| **Can you trust the AI?**<br>One wrong price or made-up promise costs you money. | **Nothing wrong goes out.** Every email is checked twice and never offers more than your budget. If it isn't sure, it asks you. |
-| **Your AI assistant can't help.**<br>Claude and ChatGPT can't find or contact influencers. | **Run it all from Claude or ChatGPT.** Ask *"find creators for my app and write to the best five"* and it does. You approve before anything is sent. |
+| **You pay, then hope it works.**<br>Most posts never bring a single signup. | **Know before you pay.** Each influencer comes with the clicks to expect. After the post, you see the signups it brought, and who to book again. |
+| **No idea what to pay.**<br>The same post can cost $50 or $500. | **A fair price for every influencer.** The AI negotiates toward it and never goes over your limit. |
+| **Your buyers are on LinkedIn and X.**<br>Most tools only search Instagram and TikTok. | **One search across YouTube, X, Instagram and LinkedIn**, ranked by what each person actually posts. |
+| **Mass AI emails get deleted as spam.** | **A few personal emails**, from your Gmail, mentioning their real posts. Each one is checked before it goes out. |
+
+From $12 a month. No contract, no cut of what you pay creators.
 
 ## ◈ What you can do
 
