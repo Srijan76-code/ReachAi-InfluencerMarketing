@@ -35,6 +35,7 @@ Known gaps in what's built:
 | ID | Feature | Status | Main files |
 |---|---|---|---|
 | U1 | One UI everywhere (`ui-system`): written guide (look, type scale, controls, words), shared controls (`Select` instead of browser dropdowns, `Field`/`Input`/`NumberInput`/`TextArea`, `StatStrip`/`StatTile`, `SectionHeader`, `btn`/`btnPrimary`); Deals board, card, panel and dialogs restyled to match the creator panel; reply helper shown as its own section with a hint when no quote is entered; post tiles use `StatTile` | done | `docs/UI_GUIDE.md`, `frontend/lib/ui.ts`, `frontend/components/ui/{field,select,stat}.tsx`, `frontend/components/deals/*`, `frontend/components/PostTabs.tsx` |
+| U3 | Landing page animation toolkit: GSAP + ScrollTrigger + SplitText (via `@gsap/react`) and Lenis smooth scroll, shared timing and reduced-motion handling in one setup file, a `Reveal` component, and a guide with recipes (pinned problem/solution, line reveals, parallax, horizontal steps). Not used on a page yet | done (`claude/gifted-mayer-ypjf5u`) | `frontend/lib/gsap.ts`, `frontend/components/animations/{SmoothScroll,Reveal}.tsx`, `docs/ANIMATION_GUIDE.md` |
 | U2 | Move the remaining hand-styled controls (brief form, outreach page, share dialog) onto the shared pieces | later | `frontend/app/campaign/[id]/details/`, `frontend/app/campaign/[id]/outreach/` |
 
 ## Phase 0: Foundations · §3
