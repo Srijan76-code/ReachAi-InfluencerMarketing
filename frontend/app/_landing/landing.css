@@ -1,0 +1,217 @@
+/* ReachAI landing page, scoped to .lp. A single hero, cloned from the reference. */
+
+.lp {
+  --lp-bg: #f2f0ea;        /* "Paper" (owner's pick): warm, a touch deeper than cream, less glare */
+  --lp-paper: #f9f8f4;
+  --lp-ink: #141413;
+  --lp-ink-2: #8b8a87;
+  --lp-ink-3: #a3a29f;
+  --lp-ink-sub: #666560;   /* secondary text: passes WCAG AA (5.1:1) on Paper */
+  --lp-line: rgba(14, 14, 15, 0.09);
+  --lp-line-strong: rgba(14, 14, 15, 0.18);
+  --lp-btn: #141413;
+  --lp-btn-ink: #f6f4ef;
+  --lp-shadow: 0 22px 40px -22px rgba(30, 30, 40, 0.22), 0 4px 10px -6px rgba(30, 30, 40, 0.1);
+  --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lp-pen: color-mix(in srgb, var(--lp-ink) 82%, transparent);
+  --lp-max: 1280px;   /* page width (owner's pick): the hero and every section below; same as PAGE_MAX_W in Hero.tsx */
+
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+  font-family: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Dark (owner's pick, matched to their reference): pure black with soft top-corner glows painted by the scene.
+   Text stays a soft warm off-white, never white (it stung); surfaces get lighter as they come forward; the main
+   button a muted off-white. docs/DESIGN_PRINCIPLES.md §4. */
+.dark .lp {
+  --lp-bg: #000000;
+  --lp-paper: #141414;
+  --lp-ink: #d6d3ca;
+  --lp-ink-2: #8f8c85;
+  --lp-ink-3: #6f6d68;
+  --lp-ink-sub: #9a978f;
+  --lp-line: rgba(214, 211, 202, 0.09);
+  --lp-line-strong: rgba(214, 211, 202, 0.18);
+  --lp-btn: #ccc9c0;
+  --lp-btn-ink: #0a0a0a;
+  --lp-shadow: 0 26px 50px -24px rgba(0, 0, 0, 0.6);
+  --lp-pen: color-mix(in srgb, var(--lp-ink) 72%, transparent);
+}
+
+/* Type (owner's decision): Satoshi everywhere, matched to the reference video; Kalam Light only for handwriting. */
+.lp-hero {
+  --lp-font-display: "Satoshi", "Helvetica Neue", sans-serif;
+  --lp-font-text: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lp-font-card: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --lp-card-weight: 500;
+  font-family: var(--lp-font-text);
+}
+
+.lp-serif {
+  font-family: var(--lp-font-display);
+  font-weight: 500;                  /* Satoshi Medium, compact like the reference (measured: -0.054em) */
+  letter-spacing: -0.054em;
+}
+
+/* Both themes (owner's reference video): each title line is lit through its middle and falls off to grey at the
+   ends, like light sweeping across it. The middle is the ink colour, never stronger. */
+.lp-serif .t-line {
+  background: linear-gradient(90deg, #9a978f 0%, #57554f 22%, var(--lp-ink) 46%, var(--lp-ink) 58%, #57554f 80%, #9a978f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-inline: 0.04em;
+}
+.dark .lp-serif .t-line {
+  background: linear-gradient(90deg, #7f7c76 0%, #b9b5ac 22%, var(--lp-ink) 46%, var(--lp-ink) 58%, #b9b5ac 80%, #7f7c76 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-inline: 0.04em;            /* keeps the italic's overhang inside the painted area */
+}
+
+.lp-hero { position: relative; overflow: hidden; height: 100svh; min-height: 560px; }
+/* Film grain across the whole hero (owner's pick): photo, glass and page share one fine texture, which is most of
+   what makes the portrait feel part of the design rather than pasted on. Static, very faint. */
+.lp-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 29;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+}
+.dark .lp-hero::before { opacity: 0.06; mix-blend-mode: screen; }
+/* Dark theme light (owner's reference video, measured): pure black lit only along the top edge of the screen.
+   Left: one glow ~9% in, 9.4% white, ~12% wide, gone by ~19% down. Right: wider and taller, a glow at ~82%
+   plus a tall one at the far edge reaching ~27% down. A screen-blended layer over the whole hero, so it hugs the
+   viewport edges at any width and only ever adds light. */
+.dark .lp-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 30;
+  background:
+    radial-gradient(ellipse 12% 19% at 9% 0%, rgba(255,255,255,0.094) 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 13% 17% at 82% 0%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.045) 45%, rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 9% 27% at 94% 0%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0) 100%);
+}
+.lp-canvas { position: absolute; transform-origin: 0 0; }
+.lp-canvas > * { position: absolute; }
+
+/* every section below the hero sits in this, so all edges line up with the hero's */
+.lp-container { width: 100%; max-width: var(--lp-max); margin-inline: auto; padding-inline: 72px; }
+@media (max-width: 899px) { .lp-container { padding-inline: 24px; } }
+
+/* buttons: pills. Hover is a 1px lift over 180ms, press is 0.98, and only on devices that can hover. */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  background: var(--lp-btn);
+  color: var(--lp-btn-ink);
+  white-space: nowrap;
+  transition: transform 0.18s var(--lp-ease), box-shadow 0.18s var(--lp-ease), background-color 0.18s var(--lp-ease);
+}
+.lp-btn-sm { height: 32px; padding: 0 15px; font-size: 12.5px; gap: 7px; }
+.lp-btn:active { transform: scale(0.98); }
+.lp-btn-ghost {
+  background: var(--lp-paper);
+  color: var(--lp-ink);
+  border: 1px solid var(--lp-line);
+}
+@media (hover: hover) {
+  .lp-btn:hover { transform: translateY(-1px); }
+  .lp-btn svg { transition: transform 0.18s var(--lp-ease); }
+  .lp-btn:hover svg { transform: translateX(2px); }
+}
+
+/* round icon buttons in the bar (menu, theme) */
+.lp-icon-btn {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--lp-line);
+  background: color-mix(in srgb, var(--lp-paper) 70%, transparent);
+  color: var(--lp-ink);
+  transition: background-color 0.18s var(--lp-ease);
+}
+@media (hover: hover) { .lp-icon-btn:hover { background: var(--lp-paper); } }
+
+/* the menu panel under the bar */
+.lp-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 168px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--lp-paper);
+  border: 1px solid var(--lp-line);
+  box-shadow: var(--lp-shadow);
+  display: flex;
+  flex-direction: column;
+  transform-origin: top right;
+  z-index: 20;
+}
+.lp-menu a {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--lp-ink);
+}
+@media (hover: hover) { .lp-menu a:hover { background: color-mix(in srgb, var(--lp-ink) 5%, transparent); } }
+
+.lp-logo { font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
+.lp-logo sup { font-size: 8px; margin-left: 2px; vertical-align: super; }
+
+/* subtitle: secondary grey that still passes contrast */
+.lp-sub { color: var(--lp-ink-sub); }
+
+/* a title line rises out of its own mask; padding above and below keeps ascenders and descenders from being clipped */
+.lp-mask { display: block; overflow: hidden; padding-block: 0.22em 0.16em; margin-block: -0.22em -0.16em; }   /* room for tall caps and italic descenders */
+
+/* handwriting sits on the page at a slight hand angle */
+.lp-tilt { transform: rotate(-2deg); transform-origin: left top; }
+
+.lp-card {
+  background: var(--lp-paper);
+  box-shadow: var(--lp-shadow);
+}
+
+@keyframes lp-bob {
+  from { transform: translateY(-3px); }
+  to { transform: translateY(3px); }
+}
+.lp-bob { animation: lp-bob 7s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *, .lp *::before, .lp *::after { animation: none !important; transition: none !important; }
+}
+
+/* handwriting */
+.lp-hand {
+  font-family: var(--font-hand), "Kalam", cursive;
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--lp-pen);
+  letter-spacing: 0;
+}
+.lp-hand-line { display: block; white-space: nowrap; }
+
+.lp-hand-sm { font-size: 16px; line-height: 21px; }

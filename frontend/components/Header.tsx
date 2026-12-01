@@ -157,7 +157,8 @@ export default function Header() {
   useEffect(() => setMobileOpen(false), [pathname]);
 
   // The docs have their own navigation bar.
-  if (pathname?.startsWith("/docs")) return null;
+  // The docs and the landing page have their own navigation bars.
+  if (pathname?.startsWith("/docs") || pathname === "/") return null;
 
   return (
     <div className="fixed top-0 inset-x-0 z-50 bg-zinc-50/90 dark:bg-[#08090a]/90 backdrop-blur">

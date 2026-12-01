@@ -96,3 +96,6 @@ backend/.env
 
 .trigger
 .npm-cache/
+
+# Trial or unlicensed font files used for local design previews only; never commit them
+frontend/public/landing/fonts/
