@@ -12,6 +12,12 @@ from app.models.billing import Payment, Subscription
 
 pytestmark = pytest.mark.asyncio
 
+@pytest.fixture(autouse=True)
+def billing_clock(monkeypatch):
+    """The scenarios use fixed Nov/Dec 2026 dates, so the webhook handlers must see a clock inside them too."""
+    monkeypatch.setattr(ledger, "_now", lambda: NOV12 + timedelta(days=1))
+
+
 SOLO, PRO = dodo.TEST_PRODUCT_IDS["solo_monthly"], dodo.TEST_PRODUCT_IDS["pro_monthly"]
 NOV12 = datetime(2026, 11, 12, 16, 57, tzinfo=timezone.utc)
 DEC12 = datetime(2026, 12, 12, 16, 57, tzinfo=timezone.utc)
