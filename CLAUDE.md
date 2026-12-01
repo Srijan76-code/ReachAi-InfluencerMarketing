@@ -6,7 +6,7 @@ ReachAI is an end-to-end creator marketing app for startup and solo founders. It
 1. **`docs/ROADMAP.md`**: every feature, its status (done / in progress / next / later), where its spec is, and which files it touches. **Start here. Pick the first `next` item unless the user says otherwise.**
 2. **`docs/TECHNICAL_SPEC.md`**: the full design. Each roadmap item links to its section (§).
 3. `backend/OUTREACH_EVALUATION.md`: how the outreach eval suite works.
-4. **`docs/UI_GUIDE.md`** before any frontend work: every page uses the same look and the shared controls.
+4. **`docs/UI_GUIDE.md`** before any frontend work: every page uses the same look and the shared controls. For landing-page animation, also `docs/ANIMATION_GUIDE.md`.
 5. **`docs/MODEL_BENCHMARKS.md`** before changing a model or a prompt: how each was chosen, with the tests to rerun (`backend/scripts/benchmarks/`).
 
 ## Keep the user docs true (required)

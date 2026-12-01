@@ -61,3 +61,9 @@ Code: `frontend/app/page.tsx`, `frontend/app/_landing/`. One hero, cloned from a
 - Phones and tablets: the scene box takes all the height left under the buttons and the crop grows to match (the picture now extends 360 design px below the canvas), so there is no empty band. Scale is capped at 1 so tablets show the whole ring instead of an oversized portrait.
 - The portrait is not faded at the bottom: it stays fully visible as the centrepiece. It is ~12% larger and set higher so the ring meets her at eye level, and the backdrop is painted at screen resolution (up to 2.6× design px) so she stays sharp. The footer was removed.
 - Pen colour and background were settled as ink + neutral; the preview toggles were removed.
+
+## Section 2: Problem and solution
+Code: `frontend/components/landing/ProblemSolution.tsx`, under the hero in `app/page.tsx`. Words chosen with the owner: five problem → fix pairs (wrong audience, overpaying, wrong platforms, ignored emails, no idea what worked) under "Real problems, practical fixes".
+- Desktop: the section pins for about five screens of scrolling. A fix circle slides over the problem circle, then pulls away for the next pair; a counter (01 —— 05) fills as you go and scrolling settles on whole pairs. Built with GSAP ScrollTrigger (scrubbed pinning, allowed by DESIGN_PRINCIPLES §3) and Lenis smooth scroll on the home page only.
+- Tokens only: problem circle is ink on paper (dark: `--lp-paper` surface with a hairline), fix circle is `--lp-paper` (dark: the soft button colour `--lp-btn`). No accent colour. Label is the small caps style, title is the section-title size (Satoshi 500, 56px, −0.03em). Inside `.lp-container`, so the label lines up with the logo.
+- Phones and reduced motion: no pin; each pair is a dark problem card with the light fix card overlapping it. Screen readers get the same list on desktop.
