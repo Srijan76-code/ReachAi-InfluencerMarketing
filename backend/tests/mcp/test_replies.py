@@ -195,7 +195,8 @@ async def test_autopilot_never_sends_what_the_agent_writes():
     on = Settings(autopilot=True, review_first=False, since=None, writer="agent")
     assert hold_reason(p, SimpleNamespace(), None, on, email_route=True) == "manual"
     ours = Settings(autopilot=True, review_first=False, since=None, writer="reachai")
-    assert hold_reason(p, SimpleNamespace(), None, ours, email_route=True) is None
+    # a message an agent wrote is never sent by autopilot, whoever writes the replies: it waits for the founder
+    assert hold_reason(p, SimpleNamespace(), None, ours, email_route=True) == "from_agent"
     pitch = SimpleNamespace(kind="pitch", payload={"message": "Hi"}, created_at=now)
     assert hold_reason(pitch, SimpleNamespace(), {}, on, email_route=True) is None  # first emails still go (written by the pitch run)
 

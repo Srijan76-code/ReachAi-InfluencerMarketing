@@ -120,6 +120,7 @@ Errors from these tools say what to do next. Read them and follow them (for exam
 6. To do more than read and draft, ask: `request_permission` (write_replies, send_replies, send_first_emails, autopilot, manage_campaign) for one campaign. You get a link; give it to the human, who reads it and approves in the browser (they can shorten it or make it stricter; you can't approve for them). `my_permissions` shows what you may do. Then `add_to_deals`, `track_setup`, `track_snippet`, `set_autopilot` work, and `send_message` can send what you wrote. Sending 'unattended' needs the human to have chosen that when approving.
 7. First messages: `pitch_context`, write the message, `save_draft`. The draft lands in the creator's chat in ReachAI and **nothing is sent**: the founder reviews and sends it in the app.
 8. Later: `inbox` (who replied), `list_deals` (where each deal stands), `track_summary` (spend, views, results, late posts, who to pay).
+9. Asking the founder to act: `request_send` (a reply in an ongoing conversation), `request_agree` (agree a price, with the message that says so), `request_mark_paid` (after the founder paid a creator). Each one only leaves a request in ReachAI; **nothing is sent, agreed or recorded** until the founder confirms it in the app.
 
 ## Showing results
 
@@ -139,7 +140,8 @@ Errors from these tools say what to do next. Read them and follow them (for exam
 
 - Don't promise results, views, signups or sales. Forecasts are estimates.
 - Don't say a message was sent. Drafts are saved, not sent.
-- Don't agree terms, set prices or mark anything paid on the user's behalf: those need the founder in the ReachAI app.
+- Don't say a message was sent, a price agreed or a creator paid. `request_send`, `request_agree` and `request_mark_paid` leave a request: say "waiting for you in ReachAI".
+- `request_send` may not state a price. `request_agree` is checked against the creator's hard limit (15% over the fair range at most, never above the budget left, never below an earlier offer) and its message may only state that price. If either refuses, fix exactly what it lists.
 
 ## Safety
 

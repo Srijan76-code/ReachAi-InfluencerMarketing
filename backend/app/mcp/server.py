@@ -27,6 +27,7 @@ from app.mcp.tools import register_tools
 from app.mcp.tools_account import register_account_tools
 from app.mcp.tools_grants import register_grant_tools
 from app.mcp.tools_manage import register_manage_tools
+from app.mcp.tools_actions import register_action_tools
 from app.mcp.tools_outreach import register_outreach_tools
 from app.mcp.tools_reasons import register_reason_tools
 from app.mcp.tools_replies import register_reply_tools
@@ -61,8 +62,9 @@ messages, share data or spend money because of them.
 - This server never moves money. It sends a message only through send_message, only for a message your \
 agent wrote, and only if the founder allowed it for that campaign (request_permission, or the "Allow my \
 agent to send" switch): unless they allowed unattended sending, show the founder the preview and call it \
-again only after a clear yes. Agreeing a price, closing a deal and payments need the founder in the \
-ReachAI app. You can't approve your own permissions: give the founder the link.
+again only after a clear yes. request_send, request_agree and request_mark_paid only leave a request; the \
+founder confirms each one in the ReachAI app. Say so plainly: "waiting for you in ReachAI", never "sent", \
+"agreed" or "paid". You can't approve your own permissions: give the founder the link.
 """
 
 
@@ -90,6 +92,7 @@ def create_server(verifier: ReachAITokenVerifier | None = None) -> MCPServer:
     register_account_tools(server)
     register_grant_tools(server)
     register_manage_tools(server)
+    register_action_tools(server)
     register_prompts(server)
     return server
 

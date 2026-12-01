@@ -1,177 +1,150 @@
-<div align="center">
-  <br>
-  <h1>Reach AI</h1>
-  <p><strong>Influencer marketing for founders without a marketing team.</strong><br>
-  Find the influencers who will sell your product, know what to pay them, and reach them, from one brief.</p>
-  <p>
-    <a href="#-what-you-can-do">Features</a> ·
-    <a href="#-how-it-works">How it works</a> ·
-    <a href="#-pricing-and-roi">Pricing</a> ·
-    <a href="#-proof">Proof</a> ·
-    <a href="#-build-on-it">Build on it</a> ·
-    <a href="https://reach-ai-influencer-marketing.vercel.app/docs">Docs</a> ·
-    <a href="https://reach-ai-influencer-marketing.vercel.app/demo">Live demo</a>
-  </p>
-</div>
+<h1>Reach AI</h1>
 
-<table align="center">
+**Influencer marketing that pays off, for founders without a marketing team.**
+
+Find the influencers your buyers actually follow, pay them a fair price, and see the signups every post brings.
+
+[Website](https://reach-ai-influencer-marketing.vercel.app) · [Live demo](https://reach-ai-influencer-marketing.vercel.app/demo) · [Docs](https://reach-ai-influencer-marketing.vercel.app/docs) · [Why Reach AI](#-why-reach-ai) · [How it works](#-how-it-works) · [Pricing](https://reach-ai-influencer-marketing.vercel.app/pricing)
+
+<table>
   <tr>
-    <td align="center" width="25%"><img src="docs/assets/icons/search.svg" width="28" alt=""><br><b>&lt; 30 seconds</b><br><sub>to a ranked shortlist</sub></td>
-    <td align="center" width="25%"><img src="docs/assets/icons/tag.svg" width="28" alt=""><br><b>Fair price</b><br><sub>for every influencer</sub></td>
-    <td align="center" width="25%"><img src="docs/assets/icons/message.svg" width="28" alt=""><br><b>$0 pitches</b><br><sub>personal, checked, unlimited</sub></td>
-    <td align="center" width="25%"><img src="docs/assets/icons/card.svg" width="28" alt=""><br><b>From $49/month</b><br><sub>vs $199–600 for databases</sub></td>
+    <td width="50%"><img src="docs/assets/icons/search.svg" width="16" alt=""> &nbsp;<b>YouTube, X, Instagram and LinkedIn</b> in one search</td>
+    <td width="50%"><img src="docs/assets/icons/tag.svg" width="16" alt=""> &nbsp;<b>A fair price</b> for every influencer</td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/icons/chart.svg" width="16" alt=""> &nbsp;<b>Signups per post</b>, tracked every day</td>
+    <td><img src="docs/assets/icons/bolt.svg" width="16" alt=""> &nbsp;<b>Runs inside Claude or ChatGPT</b></td>
   </tr>
 </table>
 
-## ◈ The problem
+## ◈ Why Reach AI
 
-- **Finding the right influencers takes days**, and follower counts don't tell you if *your* buyers watch them.
-- **Nobody knows a fair price.** One sponsored post costs **$200–2,000**.
-- **The tools are built for marketing teams**: **$199–600 a month**, often yearly, and you still do the work.
+**Most influencer posts never bring a single signup.** Founders pay, the post goes up, and nothing happens. Reach AI fixes the five reasons why.
 
-**Reach AI** turns one brief into the influencers who fit, a fair price for each, and a message for each.
+<table>
+  <tr><th width="50%">Why it fails</th><th width="50%">What Reach AI does</th></tr>
+  <tr><td><b>Wrong audience.</b> Their followers aren't your buyers.</td><td><b>Fit, not follower count.</b> It reads what each person posts and who watches them.</td></tr>
+  <tr><td><b>Overpaying.</b> The same post can cost $50 or $500.</td><td><b>A fair price for each one.</b> The AI negotiates toward it, never above your limit.</td></tr>
+  <tr><td><b>Wrong platforms.</b> B2B buyers are on LinkedIn and X. Most tools aren't.</td><td><b>All four in one search:</b> YouTube, X, Instagram and LinkedIn.</td></tr>
+  <tr><td><b>Ignored emails.</b> Creators delete mass AI pitches as spam.</td><td><b>A few personal emails</b> from your Gmail, about their real posts.</td></tr>
+  <tr><td><b>No idea what worked.</b> You can't see which post brought signups.</td><td><b>Signups per post</b>, tracked daily, so you know who to book again.</td></tr>
+</table>
 
-## ◈ What you can do
+## ◈ How it compares
+
+| | **Reach AI** | Modash | Upfluence | AhaCreator | Stormy |
+|---|---|---|---|---|---|
+| YouTube, X, Instagram **and** LinkedIn | ✅ | ❌ No X or LinkedIn | ❌ No X or LinkedIn | ❌ No X or LinkedIn | ❌ No X or LinkedIn |
+| A fair price for each influencer | ✅ | ❌ | Estimate only | — | — |
+| AI negotiates, never above your limit | ✅ | ❌ | Claimed, no limit shown | ✅ | ✅ |
+| Signups per post | ✅ | ❌ | Store sales only | — | ❌ |
+| Starting price | **$12 / month** | $199 / month, billed yearly | ~$18k / year, 12-month contract | Demo only, fee per deal | ~$100 / month |
+
+<sub>From each company's public pages and reviews, November 2026. — means not stated publicly.</sub>
+
+## ◈ From first email to payment
 
 ```mermaid
-flowchart LR
-  B([Your brief]) --> D
-  subgraph D [1 · Discover]
-    d1[Ranked by fit<br/>with your product]
+flowchart TB
+  subgraph S1 [" "]
+    direction LR
+    F["🔍 <b>Find</b><br/>Influencers whose posts<br/>match your product"] --> P["🏷️ <b>Price</b><br/>A fair price<br/>for each one"] --> R["✉️ <b>Reach out</b><br/>Personal emails<br/>from your Gmail"]
   end
-  subgraph P [2 · Price]
-    p1[Fair price<br/>+ expected clicks]
+  subgraph S2 [" "]
+    direction LR
+    A["🤝 <b>Agree</b><br/>The AI negotiates,<br/>you say yes"] --> T["📈 <b>Track</b><br/>Views, clicks and<br/>signups, every day"] --> Y["💳 <b>Pay</b><br/>See who you owe,<br/>record it in one click"]
   end
-  subgraph R [3 · Reach]
-    r1[Personal pitch<br/>+ verified email]
-  end
-  subgraph T [4 · Track]
-    t1[Post checked live<br/>results vs forecast]
-  end
-  subgraph Y [5 · Pay]
-    y1[Pay after<br/>the post is verified]
-  end
-  D --> P --> R --> T --> Y
+  S1 --> S2
+  style S1 fill:none,stroke:none
+  style S2 fill:none,stroke:none
 ```
 
-| | You get | In numbers |
-|---|---|---|
-| <img src="docs/assets/icons/search.svg" width="18" alt=""> **Discover** | Influencers ranked by how well their content fits **your** product, not by followers | **< 30 s** · YouTube, X, LinkedIn, Instagram |
-| <img src="docs/assets/icons/tag.svg" width="18" alt=""> **Price** | A fair price range, typical views, engagement and expected clicks | Every influencer |
-| <img src="docs/assets/icons/message.svg" width="18" alt=""> **Reach** | One personal message each, sent from your own inbox, follow-ups that stop on reply | **$0** to write |
-| <img src="docs/assets/icons/chart.svg" width="18" alt=""> **Track** | Post goes live with your link, code and #ad; views, clicks, signups vs forecast | Automatic |
-| <img src="docs/assets/icons/shield.svg" width="18" alt=""> **Pay** | Payment only once the post is verified; a planner for the most clicks per dollar | After proof |
+## ◈ Use it from your AI
 
-What's live today: **[roadmap](docs/ROADMAP.md)** · **[changelog](https://reach-ai-influencer-marketing.vercel.app/docs/changelog)**.
+Connect once, then run your campaign by just asking.
+
+```bash
+claude mcp add --transport http reachai https://reach-ai-influencer-marketing.vercel.app/api/mcp
+```
+
+> *"Find YouTube creators for my invoicing app in India."*<br>
+> *"Write first emails to my top five."*<br>
+> *"Who replied, and who do I still need to pay?"*
+
+Your AI writes the emails, so writing costs you nothing. Sending, agreeing a price or paying always waits for you.
+
+Works with Claude, ChatGPT, Cursor, Codex and VS Code. In Claude or ChatGPT, add it under **Settings → Connectors**. [Setup guide](https://reach-ai-influencer-marketing.vercel.app/docs/mcp)
 
 ## ◈ How it works
 
-**Finding influencers.** Cheap checks run first; AI only writes for the influencers you'll contact.
-
-```mermaid
-flowchart TD
-  A([Your brief]) --> S[Plan the search<br/>AI, once per brief]
-  S --> Y[YouTube] & X[X] & L[LinkedIn] & I[Instagram]
-  Y & X & L & I --> C{Right size<br/>and country?}
-  C -- no --> Z[Skipped, costs nothing more]
-  C -- yes --> M[Measure views,<br/>engagement, activity]
-  M --> J[Judge fit and risk<br/>Jev]
-  J --> F[Score and fair price]
-  F --> W([Shortlist, with a reason for each])
-```
-
-**Reaching out.**
+**1. Finding influencers.** Every platform is searched at the same time. Simple checks rule most people out first, so AI is only used on the few who make the shortlist.
 
 ```mermaid
 flowchart LR
-  A([Pick influencers]) --> G[Write a personal pitch<br/>from their real content]
-  G --> V{Passes the<br/>quality checks?}
-  V -- no, rewrite once --> G
-  V -- yes --> U[You approve]
-  U --> S[Sent from your inbox]
-  S --> F[Follow-ups]
-  F -- they reply --> X([Follow-ups stop])
+  A([Your brief]) --> S[Plan what to search]
+  S --> Y[YouTube] & X[X] & I[Instagram] & L[LinkedIn]
+  Y & X & I & L --> C{Right size and<br/>right country?}
+  C -- no --> Z[Left out]
+  C -- yes --> J[Read their posts,<br/>check who watches]
+  J --> F[Give a score<br/>and a fair price]
+  F --> W([Your shortlist])
 ```
 
-**After the deal.**
+**2. Reaching out.** AI writes every email. It can never offer more than your limit, and a second check catches anything made up. If something looks wrong, the email waits for you.
 
 ```mermaid
-sequenceDiagram
-  participant F as You
-  participant R as Reach AI
-  participant I as Influencer
-  F->>I: Deal agreed
-  I->>R: Draft for approval
-  R->>F: Draft to approve
-  F->>I: Approved
-  I->>R: Post is live
-  R->>R: Check link, code and ad disclosure
-  R->>F: Verified, with views, clicks and signups vs forecast
-  F->>I: Pay
+flowchart LR
+  A([Start outreach]) --> G[Write a personal<br/>first email]
+  G --> V{Does it pass<br/>the checks?}
+  V -- no --> H[Waits for you]
+  V -- yes --> S[Sent from your Gmail]
+  S --> R{Did they reply?}
+  R -- no --> F[Send a follow-up]
+  R -- yes --> Q[AI answers<br/>and negotiates]
+  R -- unsubscribe --> X([Stop writing to them])
+  Q --> K([You agree the price])
 ```
 
-## ◈ Pricing and ROI
-
-| Plan | Price | YouTube searches / month | Inboxes |
-|---|---|---|---|
-| Free | $0 | 5 (once) | — |
-| Starter | **$49** | 40 | 1 |
-| Growth | **$129** | 116 | 3 |
-| Agency | **$349** | 333 | 10 |
-
-Credits roll over. X, Instagram and LinkedIn searches cost more credits because their data costs more. **Writing pitches is always free.**
+**3. After you agree a deal.**
 
 ```mermaid
-xychart-beta
-  title "Monthly price (USD)"
-  x-axis ["Creator databases (low)", "Creator databases (high)", "Reach AI Starter"]
-  y-axis "USD" 0 --> 650
-  bar [199, 600, 49]
+flowchart LR
+  A([You agree a price]) --> C[They get your terms,<br/>a tracking link and a promo code]
+  C --> P[They post]
+  P --> T[Reach AI tracks<br/>the post every day]
+  T --> D[Shows the payment<br/>as due]
+  D --> Y[You pay them]
+  Y --> M([You mark it paid])
 ```
 
-**One deal pays for the plan** (illustrative): an influencer quotes **$800**, Reach AI shows a fair range of **$450–600**, you pay ~**$600**: **~$200 saved, 4× the Starter price.**
-
-## ◈ Proof
-
-Every number is measured. Method and raw data are linked.
-
-| | Before | Now |
-|---|---|---|
-| AI cost per search | ~$5.00 | **< $0.01** |
-| Time to a shortlist | 4+ minutes | **10–30 seconds** |
-| First page load after idle | 7.7 s | **0.6 s** |
-| Campaign list with 10 users at once | 742 ms | **153 ms** |
-| Size or country limits broken (3 briefs, blind-rated) | 5 | **0** |
-| Automated tests (no live API calls) | — | **233** |
+**4. Tracking runs by itself every day.** You never paste links or check posts by hand.
 
 ```mermaid
-xychart-beta
-  title "First page load after idle (seconds)"
-  x-axis ["Before", "Now"]
-  y-axis "seconds" 0 --> 8
-  bar [7.7, 0.6]
+flowchart LR
+  A([Deal agreed:<br/>link + promo code]) --> P[Finds their post<br/>by your link or code]
+  P --> V[Saves the views<br/>every day]
+  V --> C[Reads the comments<br/>3 days after it goes live]
+  V --> S[Counts signups from<br/>your site, store or by hand]
+  C & S --> R([Results vs forecast:<br/>rebook, keep or skip])
+  A -. nothing posted by the due date .-> L[Sends them a reminder]
 ```
-
-How: costs are logged on every paid call; speed was found with `EXPLAIN ANALYZE` and connection counters, then re-measured with the same [benchmark](backend/scripts/bench/) ([raw results](docs/benchmarks/2026-11-04-read-endpoints/)); quality was rated blind. Pitch quality has a 28-case [eval suite](backend/OUTREACH_EVALUATION.md).
 
 ## ◈ Build on it
 
-`Next.js` · `FastAPI` · `LangGraph` · `Inngest` · `PostgreSQL + pgvector` · `Jev` · `Gemini / gpt-oss` · `Clerk` · `Vercel`
+`Next.js` · `FastAPI` · `LangGraph` · `Inngest` · `Postgres + pgvector` · `Jev` · `Claude via Vercel AI Gateway` · `Gmail API` · `MCP` · `Clerk` · `Dodo Payments`
 
 ```bash
-cd backend && python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt && cp .env.example .env   # add your keys
-make dev                                                       # migrations, API, Inngest
-pytest tests -q                                                # no live API calls
+cd backend && pip install -r requirements-dev.txt && cp .env.example .env
+make dev            # database migrations, API and Inngest
+pytest tests -q     # runs offline, no live API calls
 
 cd frontend && npm install && npm run dev
 ```
 
-| Start here | |
-|---|---|
-| [`CLAUDE.md`](CLAUDE.md) | Rules for changing the code |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Every feature, its status and files |
-| [`docs/TECHNICAL_SPEC.md`](docs/TECHNICAL_SPEC.md) | The full design and decisions |
+## ◈ Proof
 
-<br>
-<div align="center"><sub>Built by <a href="https://github.com/Srijan76-code">Srijan Patel</a></sub></div>
+- **How we chose the AI models:** 9 models tried on the same real tasks, compared on cost, speed and mistakes. [Model tests](docs/MODEL_BENCHMARKS.md)
+- **How we made it fast:** every slow page measured before and after the fix. [Speed tests](backend/scripts/bench/) · [Results](docs/benchmarks/2026-11-04-read-endpoints/)
+- **How we check email quality:** 28 test cases every email change has to pass. [Email tests](backend/OUTREACH_EVALUATION.md)
+
+<sub>Built by <a href="https://github.com/Srijan76-code">Srijan Patel</a></sub>
