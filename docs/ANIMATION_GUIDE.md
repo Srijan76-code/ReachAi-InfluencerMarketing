@@ -71,6 +71,7 @@ useGSAP(() => {
 ```
 
 ### 3. Pinned problem → solution sequence (the overlapping circles)
+Built: `frontend/components/landing/ProblemSolution.tsx` (adds snapping to each pair and a stacked fallback).
 The section stays on screen while the visitor scrolls through the five problems. The solution circle slides
 over the problem circle, then the text swaps to the next pair. The counter shows `01 / 05`.
 ```tsx
