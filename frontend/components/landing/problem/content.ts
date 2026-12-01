@@ -55,3 +55,15 @@ export const PAIRS: Pair[] = [
 
 export const N = PAIRS.length;
 export const pad = (n: number) => String(n).padStart(2, "0");
+
+// Statement before the problem and fix scene (owner asked for something catchier than the plain line,
+// which now sits under it). Tokens: plain words, or a pill. The "zero" pill grows into the problem circle.
+// Pill numbers are illustrative.
+export type Token = string | { pill: "views" | "likes" | "zero"; value: string };
+export const STATEMENT: Token[][] = [
+  ["The", "post", "got", { pill: "views", value: "48.2k" }, "views"],
+  ["and", { pill: "likes", value: "3.1k" }, "likes."],
+  ["It", "brought", { pill: "zero", value: "0" }, "signups."],
+];
+export const STATEMENT_CAPTION = ["Why posts don't pay", "Five problems, five fixes"];
+export const STATEMENT_TEXT = "Most influencer posts never bring a single signup. Here's why, and what we do about it.";

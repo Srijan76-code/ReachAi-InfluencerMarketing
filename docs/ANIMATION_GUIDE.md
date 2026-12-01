@@ -71,7 +71,7 @@ useGSAP(() => {
 ```
 
 ### 3. Pinned problem → solution sequence (the overlapping circles)
-Built (calmer version): `frontend/components/landing/problem/EclipseFixed.tsx`. Lesson from the first try: don't send the same element away and back on every step; move it once, then change only the words.
+Built: `frontend/components/landing/problem/StatementWheel.tsx` (the circles part of its pinned scene). Lesson from the first try: don't send the same element away and back on every step; move it once, then change only the words.
 The section stays on screen while the visitor scrolls through the five problems. The solution circle slides
 over the problem circle, then the text swaps to the next pair. The counter shows `01 / 05`.
 ```tsx
@@ -121,6 +121,9 @@ gsap.to(track, {
   },
 });
 ```
+
+### 7. One shape grows into the next scene (pill → circle)
+Put a full-size layer over the stage and animate its `clip-path: inset(... round r)` from one element's box to another's. Measure both boxes in function values with `invalidateOnRefresh: true`, so resizes and late fonts stay right. Hide the small source element at the same moment the layer appears. Built in `StatementWheel.tsx`.
 
 ### 6. Count a number up when it enters (e.g. "$12 / month")
 ```tsx

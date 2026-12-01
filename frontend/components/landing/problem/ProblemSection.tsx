@@ -1,23 +1,23 @@
 "use client";
 
 // The problem and solution section, in three directions to compare on the real page:
-//   1 · Pen story   2 · Stacked cards   3 · Eclipse, fixed
+//   1 · Pen story   2 · Stacked cards   3 · Statement + wheel (default)
 // Pick one with ?v=1 / ?v=2 / ?v=3, or the floating switcher (shown on localhost only).
 // Once the owner picks, delete the other two files and this switcher.
 import { useEffect, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { PenStory } from "./PenStory";
 import { StackedCards } from "./StackedCards";
-import { EclipseFixed } from "./EclipseFixed";
+import { StatementWheel } from "./StatementWheel";
 
 const VARIANTS = [
   { id: "1", name: "Pen story", View: PenStory },
   { id: "2", name: "Stacked cards", View: StackedCards },
-  { id: "3", name: "Eclipse", View: EclipseFixed },
+  { id: "3", name: "Statement + wheel", View: StatementWheel },
 ] as const;
 
 export function ProblemSection() {
-  const [v, setV] = useState("1");
+  const [v, setV] = useState("3");
   const [local, setLocal] = useState(false);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function ProblemSection() {
     window.history.replaceState(null, "", url);
   };
 
-  const { View } = VARIANTS.find((x) => x.id === v) ?? VARIANTS[0];
+  const { View } = VARIANTS.find((x) => x.id === v) ?? VARIANTS[2];
 
   return (
     <>
