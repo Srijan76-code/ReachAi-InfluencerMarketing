@@ -34,7 +34,8 @@ export default function Header() {
   }, []);
 
   // The docs have their own navigation bar.
-  if (pathname?.startsWith("/docs")) return null;
+  // The docs and the landing page have their own navigation bars.
+  if (pathname?.startsWith("/docs") || pathname === "/") return null;
 
   return (
     <div className="dark:bg-[#08090a] z-50 fixed top-0 inset-x-0  h-2">

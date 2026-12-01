@@ -1,0 +1,12 @@
+/* The website's type (owner's decision, docs/DESIGN_PRINCIPLES.md §2): Satoshi everywhere, matched to the owner's
+   reference video. Loaded from Fontshare (free for commercial use, ITF Free Font Licence) via the <link> in
+   app/page.tsx and app/docs/layout.tsx; self-host the files before launch. Handwriting stays Kalam Light. */
+
+/* /docs in the same face: text and headings in Satoshi. Code keeps its monospace. */
+.brand-docs { font-family: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.brand-docs h1, .brand-docs h2, .brand-docs h3 {
+  font-family: "Satoshi", var(--font-geist-sans), sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.brand-docs h1 { letter-spacing: -0.03em; }
