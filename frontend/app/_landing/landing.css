@@ -23,10 +23,11 @@
   overflow-x: clip;
 }
 
-/* Dark (owner's pick, matched to their reference): pure black with soft top-corner glows painted by the scene.
-   Text stays a soft warm off-white, never white (it stung); surfaces get lighter as they come forward; the main
-   button a muted off-white. docs/DESIGN_PRINCIPLES.md §4. */
-.dark .lp {
+/* Dark sections (owner, Dec 2026): the landing page has no theme switch any more; sections alternate light and dark
+   (hero light, problem/fix dark, ...). Put .lp-dark on a dark section. The colours are the old dark theme's: pure
+   black, text a soft warm off-white (never white, it stung), surfaces lighter as they come forward, the main button a
+   muted off-white. docs/DESIGN_PRINCIPLES.md §4. */
+.lp-dark {
   --lp-bg: #000000;
   --lp-paper: #141414;
   --lp-ink: #d6d3ca;
@@ -39,6 +40,8 @@
   --lp-btn-ink: #0a0a0a;
   --lp-shadow: 0 26px 50px -24px rgba(0, 0, 0, 0.6);
   --lp-pen: color-mix(in srgb, var(--lp-ink) 72%, transparent);
+  background: var(--lp-bg);
+  color: var(--lp-ink);
 }
 
 /* Type (owner's decision): Satoshi everywhere, matched to the reference video; Kalam Light only for handwriting. */
@@ -56,22 +59,8 @@
   letter-spacing: -0.054em;
 }
 
-/* Both themes (owner's reference video): each title line is lit through its middle and falls off to grey at the
-   ends, like light sweeping across it. The middle is the ink colour, never stronger. */
-.lp-serif .t-line {
-  background: linear-gradient(90deg, #9a978f 0%, #57554f 22%, var(--lp-ink) 46%, var(--lp-ink) 58%, #57554f 80%, #9a978f 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-inline: 0.04em;
-}
-.dark .lp-serif .t-line {
-  background: linear-gradient(90deg, #7f7c76 0%, #b9b5ac 22%, var(--lp-ink) 46%, var(--lp-ink) 58%, #b9b5ac 80%, #7f7c76 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-inline: 0.04em;            /* keeps the italic's overhang inside the painted area */
-}
+/* Title lines are plain ink (owner, Dec 2026: the light-sweep gradient looked bad on light). */
+.lp-serif .t-line { padding-inline: 0.04em; }
 
 .lp-hero { position: relative; overflow: hidden; height: 100svh; min-height: 560px; }
 /* Film grain across the whole hero (owner's pick): photo, glass and page share one fine texture, which is most of
@@ -86,23 +75,6 @@
   background-size: 180px 180px;
   opacity: 0.07;
   mix-blend-mode: multiply;
-}
-.dark .lp-hero::before { opacity: 0.06; mix-blend-mode: screen; }
-/* Dark theme light (owner's reference video, measured): pure black lit only along the top edge of the screen.
-   Left: one glow ~9% in, 9.4% white, ~12% wide, gone by ~19% down. Right: wider and taller, a glow at ~82%
-   plus a tall one at the far edge reaching ~27% down. A screen-blended layer over the whole hero, so it hugs the
-   viewport edges at any width and only ever adds light. */
-.dark .lp-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  z-index: 30;
-  background:
-    radial-gradient(ellipse 12% 19% at 9% 0%, rgba(255,255,255,0.094) 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0) 100%),
-    radial-gradient(ellipse 13% 17% at 82% 0%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.045) 45%, rgba(255,255,255,0) 100%),
-    radial-gradient(ellipse 9% 27% at 94% 0%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0) 100%);
 }
 .lp-canvas { position: absolute; transform-origin: 0 0; }
 .lp-canvas > * { position: absolute; }
