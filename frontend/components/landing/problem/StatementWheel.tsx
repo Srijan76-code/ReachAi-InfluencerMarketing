@@ -21,7 +21,14 @@ const PROB = "bg-[var(--lp-paper)] text-[var(--lp-ink)] ring-1 ring-[var(--lp-li
 const PROB_SUB = "text-[var(--lp-ink-sub)]";
 const FIX = "bg-[var(--lp-btn)] text-[var(--lp-btn-ink)]";
 const FIX_SUB = "text-[#3d3c38]";
-const SHADE = "radial-gradient(circle at 0% 42%, rgba(0,0,0,.5) 0%, rgba(40,40,40,.18) 22%, transparent 42%)";
+// The soft shadow where the fix circle overlaps the problem circle. Its position (--sx, --sy) follows the orbit,
+// so it is always on the side facing the problem circle.
+const SHADE = "radial-gradient(circle at var(--sx, 3%) var(--sy, 34%), rgba(0,0,0,.5) 0%, rgba(40,40,40,.18) 22%, transparent 42%)";
+
+// The fix circle orbits the problem circle as you scroll, turning the same way as the arc: from lower right
+// (first pair) up toward the right (last pair), never over the problem text. Distance between centres, in circle sizes.
+const ORBIT_D = 0.8;
+const ORBIT = [38, 31, 24, 17, 10]; // degrees per pair (0 = straight right, positive = below); stays clear of the problem text
 
 const R = 340;      // arc radius, px
 const STEP = 22;    // degrees between numbers on the arc
@@ -231,20 +238,37 @@ function Scene({ mode }: { mode: Mode }) {
         // 3 · the problem and fix scene arrives on black, once
         tl.fromTo("[data-head], [data-wheel], [data-names]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.4 }, T_SCENE)
           .fromTo("[data-prob-circle]", { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power2.out" }, T_SCENE + 0.1)
-          .fromTo("[data-fix-circle]", { autoAlpha: 0, xPercent: 30 }, { autoAlpha: 1, xPercent: 0, duration: 0.5, ease: "power2.out" }, T_SCENE + 0.25);
+          .fromTo("[data-fix-circle]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, T_SCENE + 0.25);
+
+        // the orbit: one number (the angle) drives the fix circle's position and its shade
+        const fix = scene.querySelector<HTMLElement>("[data-fix-circle]")!;
+        const size = () => scene.querySelector<HTMLElement>("[data-prob-circle]")!.offsetWidth;
+        const orbit = { a: ORBIT[0] + 30, d: ORBIT_D * 1.35 };
+        const place = () => {
+          const r = (orbit.a * Math.PI) / 180;
+          const d = orbit.d * size();
+          gsap.set(fix, { x: Math.cos(r) * d, y: Math.sin(r) * d });
+          fix.style.setProperty("--sx", `${50 - 50 * Math.cos(r)}%`);
+          fix.style.setProperty("--sy", `${50 - 50 * Math.sin(r)}%`);
+        };
+        place();
+        tl.fromTo(orbit, { a: ORBIT[0] + 30, d: ORBIT_D * 1.35 }, { a: ORBIT[0], d: ORBIT_D, duration: 0.7, ease: "power3.out", onUpdate: place, immediateRender: false }, T_SCENE + 0.25)
+          .fromTo("[data-ring]", { strokeDashoffset: 1 }, { strokeDashoffset: 1 - 1 / N, duration: 0.7, ease: "power2.out" }, T_SCENE + 0.3);
 
         // how words leave, arrive and rest, per mode (iris moves whole layers; its names use the mask rise)
         const text = mode === "iris" ? "lines" : mode;
-        const OUT = { lines: { yPercent: -110 }, blur: { opacity: 0, filter: "blur(10px)", y: -10 }, flip: { opacity: 0, rotationX: 90 } }[text];
-        const IN = { lines: { yPercent: 110 }, blur: { opacity: 0, filter: "blur(10px)", y: 10 }, flip: { opacity: 0, rotationX: -90 } }[text];
-        const REST = { lines: { yPercent: 0 }, blur: { opacity: 1, filter: "blur(0px)", y: 0 }, flip: { opacity: 1, rotationX: 0 } }[text];
+        // Every state is complete (y and yPercent both given) and every tween is a fromTo: when the page re-measures
+        // (resize, fonts), GSAP never re-reads a half-moved word and stacks offsets (the mask rise bug).
+        const OUT = { lines: { y: 0, yPercent: -110 }, blur: { opacity: 0, filter: "blur(10px)", y: -10 }, flip: { opacity: 0, rotationX: 90 } }[text];
+        const IN = { lines: { y: 0, yPercent: 110 }, blur: { opacity: 0, filter: "blur(10px)", y: 10 }, flip: { opacity: 0, rotationX: -90 } }[text];
+        const REST = { lines: { y: 0, yPercent: 0 }, blur: { opacity: 1, filter: "blur(0px)", y: 0 }, flip: { opacity: 1, rotationX: 0 } }[text];
         const words = (el: Element) => el.querySelectorAll("[data-w]");
         const OUT_STAGGER = text === "lines" ? 0.008 : 0.004;
         const swap = (from: Element, to: Element, at: number) =>
           // Masked words may cross, so the circle is never empty. Unmasked words (blur, flip) wait until every old word
           // has gone: the old and new texts differ in length, so their words sit in different places.
-          tl.to(words(from), { ...OUT, stagger: OUT_STAGGER, duration: 0.26, ease: "power2.in" }, at)
-            .fromTo(words(to), { ...IN }, { ...REST, stagger: 0.01, duration: 0.36, ease: "power3.out" },
+          tl.fromTo(words(from), { ...REST }, { ...OUT, stagger: OUT_STAGGER, duration: 0.26, ease: "power2.in", immediateRender: false }, at)
+            .fromTo(words(to), { ...IN }, { ...REST, stagger: 0.01, duration: 0.36, ease: "power3.out", immediateRender: false },
               at + (text === "lines" ? 0.07 : 0.26 + OUT_STAGGER * words(from).length));
 
         // pairs not yet shown start hidden
@@ -263,17 +287,23 @@ function Scene({ mode }: { mode: Mode }) {
           const at = T_PAIR + (i - 1) + 0.15;   // one unit of scrolling per pair: change, then hold
           last = at;
           if (mode === "iris") {
-            tl.to(probs[i], { clipPath: "circle(142% at 86% 74%)", duration: 0.5, ease: "power2.inOut" }, at)
-              .to(fixes[i], { clipPath: "circle(142% at 12% 28%)", duration: 0.5, ease: "power2.inOut" }, at + 0.08);
+            tl.fromTo(probs[i], { clipPath: "circle(0% at 86% 74%)" }, { clipPath: "circle(142% at 86% 74%)", duration: 0.5, ease: "power2.inOut", immediateRender: false }, at)
+              .fromTo(fixes[i], { clipPath: "circle(0% at 12% 28%)" }, { clipPath: "circle(142% at 12% 28%)", duration: 0.5, ease: "power2.inOut", immediateRender: false }, at + 0.08);
           } else {
             swap(probs[i - 1], probs[i], at);
             swap(fixes[i - 1], fixes[i], at + 0.05);
           }
           swap(names[i - 1], names[i], at);
+          const ir = { immediateRender: false };
           // the arc turns all the time, like a dial following the scroll; the current number grows
-          tl.to("[data-arc]", { rotation: -i * STEP, duration: 1 }, at - 0.35)
-            .to(nums[i - 1], { opacity: 0.22, scale: 0.55, duration: 0.45 }, at - 0.1)
-            .to(nums[i], { opacity: 1, scale: 1, duration: 0.45 }, at);
+          tl.fromTo("[data-arc]", { rotation: -(i - 1) * STEP }, { rotation: -i * STEP, duration: 1, ...ir }, at - 0.35)
+            .fromTo(nums[i - 1], { opacity: 1, scale: 1 }, { opacity: 0.22, scale: 0.55, duration: 0.45, ...ir }, at - 0.1)
+            .fromTo(nums[i], { opacity: 0.22, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.45, ...ir }, at)
+            // the circles: the fix circle keeps orbiting with the scroll, the ring fills, the problem circle breathes
+            .fromTo(orbit, { a: ORBIT[i - 1], d: ORBIT_D }, { a: ORBIT[i], d: ORBIT_D, duration: 1, onUpdate: place, ...ir }, at - 0.35)
+            .fromTo("[data-ring]", { strokeDashoffset: 1 - i / N }, { strokeDashoffset: 1 - (i + 1) / N, duration: 0.6, ease: "power2.inOut", ...ir }, at)
+            .fromTo("[data-prob-circle]", { scale: 1 }, { scale: 0.965, duration: 0.2, ease: "power2.out", ...ir }, at)
+            .fromTo("[data-prob-circle]", { scale: 0.965 }, { scale: 1, duration: 0.4, ease: "power2.inOut", ...ir }, at + 0.2);
         }
         tl.to({}, { duration: 0.9 }, last + 0.65);   // the last pair holds before the page moves on
       });
@@ -349,10 +379,15 @@ function Scene({ mode }: { mode: Mode }) {
 
             {/* the two circles: one layer per pair, stacked */}
             <div className="absolute left-[50%] top-[38%] pl-12 [--s:min(23vw,40vh,330px)]">
+              {/* progress ring around the problem circle: fills one fifth per pair */}
+              <svg data-head className="invisible absolute -rotate-90 overflow-visible" style={{ left: 32, top: -16, width: "calc(var(--s) + 32px)", height: "calc(var(--s) + 32px)" }} viewBox="0 0 100 100" aria-hidden>
+                <circle cx="50" cy="50" r="49" fill="none" stroke="var(--lp-line)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <circle data-ring cx="50" cy="50" r="49" fill="none" stroke="var(--lp-ink-sub)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray="1" strokeDashoffset="1" strokeLinecap="round" />
+              </svg>
               <div data-prob-circle className={`invisible relative size-(--s) overflow-hidden rounded-full ${PROB}`}>
                 {PAIRS.map((p) => (
                   <div key={p.name} data-prob className={`absolute inset-0 rounded-full ${mode === "iris" ? "bg-[var(--lp-paper)]" : ""}`}>
-                    <div className={`absolute left-[19%] top-[27%] w-[64%] ${mode === "flip" ? "[perspective:600px]" : ""}`}>
+                    <div className={`absolute left-[19%] top-[27%] w-[60%] ${mode === "flip" ? "[perspective:600px]" : ""}`}>
                       <h3 className="mb-2 text-[clamp(17px,1.5vw,21px)] font-medium tracking-[-0.01em]">
                         <Words text={p.name} mask={mode !== "flip" && mode !== "blur"} />
                       </h3>
@@ -366,7 +401,7 @@ function Scene({ mode }: { mode: Mode }) {
               <div
                 data-fix-circle
                 className={`invisible absolute size-(--s) overflow-hidden rounded-full ${FIX}`}
-                style={{ left: "calc(var(--s) * 0.76 + 48px)", top: "calc(var(--s) * 0.32)", backgroundImage: SHADE }}
+                style={{ left: 48, top: 0, backgroundImage: SHADE }}
               >
                 {PAIRS.map((p) => (
                   <div key={p.name} data-fix className={`absolute inset-0 rounded-full ${mode === "iris" ? "bg-[var(--lp-btn)]" : ""}`} style={mode === "iris" ? { backgroundImage: SHADE } : undefined}>

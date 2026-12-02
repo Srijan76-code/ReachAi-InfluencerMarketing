@@ -80,4 +80,11 @@ Code: `frontend/components/landing/problem/StatementWheel.tsx`, words in `conten
   - **Iris** (`iris`): each pair is a full-circle layer that opens as a circle from the point where the circles touch, the same shape language as the pill flood (Codrops mask transitions).
   - Lesson: unmasked words (blur, flip) must wait until every old word has gone. The old and new texts differ in length, so their words sit in different places and overlap into a jumble otherwise.
   - Once the owner picks, keep that mode and delete the switcher.
+- Bug fixed (Dec 2026): mask rise words stayed hidden after a change. When the page re-measured (resize, fonts; the timeline uses `invalidateOnRefresh` for the pill flood), GSAP re-read half-moved words and stacked a pixel offset on top of the percent one. Every tween in the scene is now a `fromTo` with complete states (`y` and `yPercent` both given) and `immediateRender: false` for later steps.
+- The circles move too (owner: static circles looked dead):
+  - **Orbit:** the fix circle travels around the problem circle with the scroll, from 38° below right (first pair) up to 10° (last pair), turning the same way as the arc and never over the problem text. One angle (`ORBIT` in the file) drives its position.
+  - **Moving shade:** the overlap shadow follows the orbit (`--sx`, `--sy`), always on the side facing the problem circle.
+  - **Progress ring:** a hairline ring around the problem circle fills one fifth per pair, like the dial in the owner's video.
+  - **Breath:** at each change the problem circle dips to 96.5% and settles.
+  - Considered and left out: free parallax drift and glint sweeps (too busy next to the orbit).
 - Phones and reduced motion: no pin; the light statement, then the pairs as cards in a dark band.
