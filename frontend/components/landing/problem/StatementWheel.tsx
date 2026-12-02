@@ -7,8 +7,8 @@
 //   1. Statement: words go from grey to ink, pill numbers count up.
 //   2. The dark "0" pill grows until it fills the screen; the page is now dark.
 //   3. Problem → fix on black, two beats per pair (the problem alone in large type, then its fix), with the
-//      numbered arc turning continuously. The centrepiece is one of three stages (`STAGES`, compared on localhost,
-//      then keep one): a lens, a coin, or dots going from chaos to order. Files in ./stage/.
+//      numbered arc turning continuously. The centrepiece is dots going from chaos to order, in one of three
+//      variations (`STAGES`, compared on localhost, then keep one): rings, glass cards, vortex. Files in ./stage/.
 // Phones and reduced motion: no pin; the light statement, then the pairs as cards in a dark band.
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Eye, Heart } from "lucide-react";
@@ -16,19 +16,20 @@ import { gsap, useGSAP, MEDIA, ScrollTrigger } from "@/lib/gsap";
 import { N, PAIRS, STATEMENT, STATEMENT_CAPTION, STATEMENT_TEXT, pad, type Token } from "./content";
 import { Label, Title } from "./parts";
 import type { StageBuild, Timing } from "./stage/shared";
-import { LensView, buildLens } from "./stage/Lens";
-import { CoinView, buildCoin } from "./stage/Coin";
-import { DotsView, buildDots } from "./stage/Dots";
+import { CentredView, buildRings, buildVortex } from "./stage/Centred";
+import { GlassView, buildGlass } from "./stage/Glass";
 
 const R = 340;      // arc radius, px
 const STEP = 22;    // degrees between numbers on the arc
 const ARC_X = 220;  // where the arc's rightmost point sits, px from the stage's left edge
 
 // The owner compares these on localhost and keeps one. Research notes: docs/LANDING_PAGE.md.
+// All three are chaos → order (owner's pick over lens and coin): a cloud of dots around the problem pulls into order
+// around the fix. They differ in what order looks like.
 export const STAGES = [
-  { id: "lens", name: "Lens", View: LensView, build: buildLens },
-  { id: "coin", name: "Coin", View: CoinView, build: buildCoin },
-  { id: "dots", name: "Chaos → order", View: DotsView, build: buildDots },
+  { id: "rings", name: "Rings", View: CentredView, build: buildRings },
+  { id: "glass", name: "Glass cards", View: GlassView, build: buildGlass },
+  { id: "vortex", name: "Vortex", View: CentredView, build: buildVortex },
 ] as const satisfies readonly { id: string; name: string; View: () => React.ReactElement; build: StageBuild }[];
 type Mode = (typeof STAGES)[number]["id"];
 
@@ -90,9 +91,9 @@ function StatementFoot() {
 const parse = (v: string) => parseFloat(v);
 const fmt = (n: number, v: string) => (v.endsWith("k") ? `${n.toFixed(1)}k` : String(Math.round(n)));
 
-// localhost only: a small switcher to compare the stages (`?stage=lens|coin|dots` works anywhere)
+// localhost only: a small switcher to compare the stages (`?stage=rings|glass|vortex` works anywhere)
 function useMode(): [Mode, (m: Mode) => void, boolean] {
-  const [mode, setMode] = useState<Mode>("lens");
+  const [mode, setMode] = useState<Mode>("rings");
   const [local, setLocal] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("stage");
