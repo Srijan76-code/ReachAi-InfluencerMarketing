@@ -6,8 +6,9 @@
 // One pinned scene on desktop, all scrubbed:
 //   1. Statement: words go from grey to ink, pill numbers count up.
 //   2. The dark "0" pill grows until it fills the screen; the page is now dark.
-//   3. Problem → fix on black: the circles arrive once, the numbered arc turns to the current problem, and the
-//      circles change pairs in one of three ways (`CIRCLE_MODES`, compared on localhost, then keep one).
+//   3. Problem → fix on black: the circles arrive once, the numbered arc turns with the scroll (no snapping),
+//      each pair holds for a stretch of scrolling, and the words change in one of four ways (`CIRCLE_MODES`,
+//      compared on localhost, then keep one).
 // Phones and reduced motion: no pin; the light statement, then the pairs as cards in a dark band.
 import { useEffect, useRef, useState } from "react";
 import { Eye, Heart } from "lucide-react";
@@ -27,12 +28,28 @@ const STEP = 22;    // degrees between numbers on the arc
 const ARC_X = 220;  // where the arc's rightmost point sits, px from the stage's left edge
 
 // How the circles change from one pair to the next. The owner compares these on localhost and keeps one.
+// Research notes: docs/LANDING_PAGE.md.
 export const CIRCLE_MODES = [
-  { id: "fade", name: "Words fade" },
-  { id: "sweep", name: "Fix sweeps across" },
-  { id: "grow", name: "Fix grows from the overlap" },
+  { id: "lines", name: "Mask rise" },   // each word rises out of its own mask (SplitText-style editorial reveal)
+  { id: "blur", name: "Blur focus" },   // old words blur and lift away, new ones sharpen into place
+  { id: "flip", name: "Flip" },         // words turn over in 3D, like a split-flap board
+  { id: "iris", name: "Iris" },         // each pair opens as a circle from the point where the circles touch
 ] as const;
 type Mode = (typeof CIRCLE_MODES)[number]["id"];
+
+// Text split into words, so each word can move on its own. With `mask`, every word sits in a clipping box.
+function Words({ text, mask }: { text: string; mask: boolean }) {
+  return (
+    <>
+      {text.split(" ").map((w, i) => (
+        <span key={i} className={`inline-block align-top ${mask ? "overflow-hidden pb-[0.12em] -mb-[0.12em]" : ""}`}>
+          <span data-w className="inline-block will-change-transform">{w}</span>
+          {"\u00a0"}
+        </span>
+      ))}
+    </>
+  );
+}
 
 function Pill({ t }: { t: Extract<Token, object> }) {
   const zero = t.pill === "zero";
@@ -94,7 +111,7 @@ const fmt = (n: number, v: string) => (v.endsWith("k") ? `${n.toFixed(1)}k` : St
 
 // localhost only: a small switcher to compare the circle animations (`?circles=fade|sweep|grow` works anywhere)
 function useMode(): [Mode, (m: Mode) => void, boolean] {
-  const [mode, setMode] = useState<Mode>("fade");
+  const [mode, setMode] = useState<Mode>("lines");
   const [local, setLocal] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("circles");
@@ -182,18 +199,19 @@ function Scene({ mode }: { mode: Mode }) {
           return `inset(${r.top - b.top}px ${b.right - r.right}px ${b.bottom - r.bottom}px ${r.left - b.left}px round ${r.height / 2}px)`;
         };
 
-        gsap.set([...probs.slice(1), ...fixes.slice(1), ...names.slice(1)], { autoAlpha: 0 });
         gsap.set(nums.slice(1), { opacity: 0.22, scale: 0.55 });
 
+        const T_FLOOD = 1.5;               // the statement holds a while before the pill floods
+        const T_SCENE = T_FLOOD + 0.8;
+        const T_PAIR = T_SCENE + 0.9;      // first pair settled
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: scene,
             pin: true,
-            scrub: 0.6,
-            end: () => `+=${(N + 2) * 85}%`,
+            scrub: 1,                      // follows the scroll with about a second of smoothing; no snapping
+            end: () => `+=${(N + 3) * 100}%`,
             invalidateOnRefresh: true,
-            snap: { snapTo: "labelsDirectional", duration: { min: 0.2, max: 0.6 }, ease: "power1.inOut" },
           },
         });
 
@@ -204,52 +222,60 @@ function Scene({ mode }: { mode: Mode }) {
           const o = { n: 0 };
           tl.to(o, { n: parse(v), duration: 0.5, onUpdate: () => (el.textContent = fmt(o.n, v)) }, 0.2 + i * 0.3);
         });
-        tl.addLabel("statement", 1.1);
 
         // 2 · the "0" pill floods the screen: light to dark
-        tl.set("[data-flood]", { autoAlpha: 1 }, 1.2)
-          .set(zero, { opacity: 0 }, 1.2)
-          .fromTo("[data-flood]", { clipPath: fromPill }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.8, ease: "power2.in" }, 1.2)
-          .addLabel("dark", 2.05);
+        tl.set("[data-flood]", { autoAlpha: 1 }, T_FLOOD)
+          .set(zero, { opacity: 0 }, T_FLOOD)
+          .fromTo("[data-flood]", { clipPath: fromPill }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.8, ease: "power2.in" }, T_FLOOD);
 
         // 3 · the problem and fix scene arrives on black, once
-        tl.fromTo("[data-head], [data-wheel], [data-names]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.4 }, 2.0)
-          .fromTo("[data-prob-circle]", { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 2.1)
-          .fromTo("[data-fix-circle]", { autoAlpha: 0, xPercent: 30 }, { autoAlpha: 1, xPercent: 0, duration: 0.5, ease: "power2.out" }, 2.25)
-          .addLabel("pair0", 2.9);
+        tl.fromTo("[data-head], [data-wheel], [data-names]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.4 }, T_SCENE)
+          .fromTo("[data-prob-circle]", { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "power2.out" }, T_SCENE + 0.1)
+          .fromTo("[data-fix-circle]", { autoAlpha: 0, xPercent: 30 }, { autoAlpha: 1, xPercent: 0, duration: 0.5, ease: "power2.out" }, T_SCENE + 0.25);
 
+        // how words leave, arrive and rest, per mode (iris moves whole layers; its names use the mask rise)
+        const text = mode === "iris" ? "lines" : mode;
+        const OUT = { lines: { yPercent: -110 }, blur: { opacity: 0, filter: "blur(10px)", y: -10 }, flip: { opacity: 0, rotationX: 90 } }[text];
+        const IN = { lines: { yPercent: 110 }, blur: { opacity: 0, filter: "blur(10px)", y: 10 }, flip: { opacity: 0, rotationX: -90 } }[text];
+        const REST = { lines: { yPercent: 0 }, blur: { opacity: 1, filter: "blur(0px)", y: 0 }, flip: { opacity: 1, rotationX: 0 } }[text];
+        const words = (el: Element) => el.querySelectorAll("[data-w]");
+        const OUT_STAGGER = text === "lines" ? 0.008 : 0.004;
+        const swap = (from: Element, to: Element, at: number) =>
+          // Masked words may cross, so the circle is never empty. Unmasked words (blur, flip) wait until every old word
+          // has gone: the old and new texts differ in length, so their words sit in different places.
+          tl.to(words(from), { ...OUT, stagger: OUT_STAGGER, duration: 0.26, ease: "power2.in" }, at)
+            .fromTo(words(to), { ...IN }, { ...REST, stagger: 0.01, duration: 0.36, ease: "power3.out" },
+              at + (text === "lines" ? 0.07 : 0.26 + OUT_STAGGER * words(from).length));
+
+        // pairs not yet shown start hidden
         for (let i = 1; i < N; i++) {
-          const at = 2.9 + (i - 1) + 0.2;
-          const swap = (t: number) =>
-            tl.set([probs[i - 1], fixes[i - 1]], { autoAlpha: 0 }, t).set([probs[i], fixes[i]], { autoAlpha: 1 }, t);
-
-          if (mode === "fade") {
-            // both circles stay still; only the words change
-            tl.to([probs[i - 1], fixes[i - 1]], { autoAlpha: 0, y: -8, duration: 0.25 }, at)
-              .fromTo([probs[i], fixes[i]], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3 }, at + 0.25);
-          } else if (mode === "sweep") {
-            // the fix circle sweeps over the problem circle, the words change under it, and it settles back
-            tl.to("[data-fix-circle]", { xPercent: -76, yPercent: -32, duration: 0.35, ease: "power2.inOut" }, at);
-            swap(at + 0.35);
-            tl.to("[data-fix-circle]", { xPercent: 0, yPercent: 0, duration: 0.35, ease: "power2.inOut" }, at + 0.4);
+          gsap.set(words(names[i]), IN);
+          if (mode === "iris") {
+            gsap.set(probs[i], { clipPath: "circle(0% at 86% 74%)" });
+            gsap.set(fixes[i], { clipPath: "circle(0% at 12% 28%)" });
           } else {
-            // the fix circle shrinks into the point where the circles touch, the words change, it grows back
-            tl.to("[data-fix-circle]", { scale: 0, duration: 0.3, ease: "power2.in" }, at)
-              .to([probs[i - 1]], { autoAlpha: 0, duration: 0.2 }, at + 0.1)
-              .set(fixes[i - 1], { autoAlpha: 0 }, at + 0.3)
-              .set(fixes[i], { autoAlpha: 1 }, at + 0.3)
-              .to(probs[i], { autoAlpha: 1, duration: 0.25 }, at + 0.3)
-              .to("[data-fix-circle]", { scale: 1, duration: 0.35, ease: "power2.out" }, at + 0.35);
+            gsap.set([...words(probs[i]), ...words(fixes[i])], IN);
           }
-
-          // the arc turns one step; the current number grows; the name beside it changes
-          tl.to("[data-arc]", { rotation: -i * STEP, duration: 0.6, ease: "power2.inOut" }, at)
-            .to(nums[i - 1], { opacity: 0.22, scale: 0.55, duration: 0.5 }, at)
-            .to(nums[i], { opacity: 1, scale: 1, duration: 0.5 }, at + 0.1)
-            .to(names[i - 1], { autoAlpha: 0, y: -8, duration: 0.25 }, at)
-            .fromTo(names[i], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3 }, at + 0.25)
-            .addLabel(`pair${i}`, at + 0.8);
         }
+
+        let last = T_PAIR;
+        for (let i = 1; i < N; i++) {
+          const at = T_PAIR + (i - 1) + 0.15;   // one unit of scrolling per pair: change, then hold
+          last = at;
+          if (mode === "iris") {
+            tl.to(probs[i], { clipPath: "circle(142% at 86% 74%)", duration: 0.5, ease: "power2.inOut" }, at)
+              .to(fixes[i], { clipPath: "circle(142% at 12% 28%)", duration: 0.5, ease: "power2.inOut" }, at + 0.08);
+          } else {
+            swap(probs[i - 1], probs[i], at);
+            swap(fixes[i - 1], fixes[i], at + 0.05);
+          }
+          swap(names[i - 1], names[i], at);
+          // the arc turns all the time, like a dial following the scroll; the current number grows
+          tl.to("[data-arc]", { rotation: -i * STEP, duration: 1 }, at - 0.35)
+            .to(nums[i - 1], { opacity: 0.22, scale: 0.55, duration: 0.45 }, at - 0.1)
+            .to(nums[i], { opacity: 1, scale: 1, duration: 0.45 }, at);
+        }
+        tl.to({}, { duration: 0.9 }, last + 0.65);   // the last pair holds before the page moves on
       });
 
       return () => mm.revert();
@@ -314,36 +340,44 @@ function Scene({ mode }: { mode: Mode }) {
               {PAIRS.map((p) => (
                 <div key={p.name} data-name className="absolute inset-0">
                   <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-ink-sub)]">Problem</p>
-                  <p className="text-[16px] font-medium leading-tight text-[var(--lp-ink)]">{p.name}</p>
+                  <p className={`text-[16px] font-medium leading-tight text-[var(--lp-ink)] ${mode === "flip" ? "[perspective:400px]" : ""}`}>
+                    <Words text={p.name} mask={mode !== "flip" && mode !== "blur"} />
+                  </p>
                 </div>
               ))}
             </div>
 
-            {/* the two circles */}
+            {/* the two circles: one layer per pair, stacked */}
             <div className="absolute left-[50%] top-[38%] pl-12 [--s:min(23vw,40vh,330px)]">
-              <div data-prob-circle className={`invisible relative size-(--s) rounded-full ${PROB}`}>
-                <div className="absolute left-[19%] top-[27%] h-[52%] w-[64%]">
-                  {PAIRS.map((p) => (
-                    <div key={p.name} data-prob className="absolute inset-0">
-                      <h3 className="mb-2 text-[clamp(17px,1.5vw,21px)] font-medium tracking-[-0.01em]">{p.name}</h3>
-                      <p className={`text-[clamp(13px,1vw,14px)] leading-[1.45] ${PROB_SUB}`}>{p.problem}</p>
+              <div data-prob-circle className={`invisible relative size-(--s) overflow-hidden rounded-full ${PROB}`}>
+                {PAIRS.map((p) => (
+                  <div key={p.name} data-prob className={`absolute inset-0 rounded-full ${mode === "iris" ? "bg-[var(--lp-paper)]" : ""}`}>
+                    <div className={`absolute left-[19%] top-[27%] w-[64%] ${mode === "flip" ? "[perspective:600px]" : ""}`}>
+                      <h3 className="mb-2 text-[clamp(17px,1.5vw,21px)] font-medium tracking-[-0.01em]">
+                        <Words text={p.name} mask={mode !== "flip" && mode !== "blur"} />
+                      </h3>
+                      <p className={`text-[clamp(13px,1vw,14px)] leading-[1.45] ${PROB_SUB}`}>
+                        <Words text={p.problem} mask={mode !== "flip" && mode !== "blur"} />
+                      </p>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
               <div
                 data-fix-circle
-                className={`invisible absolute size-(--s) origin-[0%_42%] rounded-full ${FIX}`}
+                className={`invisible absolute size-(--s) overflow-hidden rounded-full ${FIX}`}
                 style={{ left: "calc(var(--s) * 0.76 + 48px)", top: "calc(var(--s) * 0.32)", backgroundImage: SHADE }}
               >
-                <div className="absolute left-[22%] top-[27%] h-[52%] w-[62%]">
-                  {PAIRS.map((p) => (
-                    <div key={p.name} data-fix className="absolute inset-0">
-                      <h3 className="mb-2 text-[clamp(17px,1.5vw,21px)] font-medium tracking-[-0.01em]">Fix</h3>
-                      <p className={`text-[clamp(13px,1vw,14px)] leading-[1.45] ${FIX_SUB}`}>{p.fix}</p>
-                    </div>
-                  ))}
-                </div>
+                {PAIRS.map((p) => (
+                  <div key={p.name} data-fix className={`absolute inset-0 rounded-full ${mode === "iris" ? "bg-[var(--lp-btn)]" : ""}`} style={mode === "iris" ? { backgroundImage: SHADE } : undefined}>
+                    <p
+                      className={`absolute left-[22%] top-[calc(27%+36px)] w-[62%] text-[clamp(13px,1vw,14px)] leading-[1.45] ${FIX_SUB} ${mode === "flip" ? "[perspective:600px]" : ""}`}
+                    >
+                      <Words text={p.fix} mask={mode !== "flip" && mode !== "blur"} />
+                    </p>
+                  </div>
+                ))}
+                <h3 className="absolute left-[22%] top-[27%] text-[clamp(17px,1.5vw,21px)] font-medium tracking-[-0.01em]">Fix</h3>
               </div>
             </div>
           </div>

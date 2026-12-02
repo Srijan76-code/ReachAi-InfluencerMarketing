@@ -71,5 +71,13 @@ Code: `frontend/app/page.tsx`, `frontend/app/_landing/`. One hero, cloned from a
 Code: `frontend/components/landing/problem/StatementWheel.tsx`, words in `content.ts`. Chosen by the owner over pen story, stacked cards and eclipse (all removed). References: tyshahello.win, the owner's circles image, Wove's numbered arc and the owner's list video.
 - One pinned, scrubbed scene on desktop. Light statement: "The post got [48.2k] views / and [3.1k] likes. / It brought [0] signups." lights up word by word while the pill numbers count up (illustrative numbers); a hairline foot carries "Why posts don't pay" and the plain sentence.
 - The dark "0" pill grows until it fills the screen (a full-width `.lp-dark` layer whose clip-path starts on the pill), so the page turns dark.
-- On black: the heading, the numbered arc (01–05, turning to the current problem, name beside it) and the two circles (problem: `--lp-paper` with a hairline; fix: `--lp-btn`). How the circles change pairs is being compared: `CIRCLE_MODES` in the file (words fade, fix sweeps across, fix grows from the overlap), switched with `?circles=` or a small switcher on localhost. Once the owner picks, keep that one and delete the switcher.
+- On black: the heading, the numbered arc (01–05, name beside the current one) and the two circles (problem: `--lp-paper` with a hairline; fix: `--lp-btn`).
+- Scroll feel (owner, Dec 2026: "it shouldn't stop at each one, it should feel smooth like scroll"): no snapping. The timeline is scrubbed with about a second of smoothing (`scrub: 1`), each pair gets one screen of scrolling (the change takes under half of it, then the pair holds), and the arc turns continuously with the scroll like a dial instead of jumping. The statement also holds longer before the pill floods.
+- How the words change is being compared (`CIRCLE_MODES`, `?circles=` or the localhost switcher). Words are split into spans in JSX (no SplitText, so nothing depends on fonts being loaded):
+  - **Mask rise** (`lines`, default): each word rises out of its own mask; the new words start while the old ones leave, so the circle is never empty. The standard editorial reveal (GSAP SplitText masks).
+  - **Blur focus** (`blur`): old words blur and lift away, new ones sharpen into place word by word (the Motion/Framer scroll word reveal).
+  - **Flip** (`flip`): words turn over in 3D like a split-flap board (Codrops 3D scroll text).
+  - **Iris** (`iris`): each pair is a full-circle layer that opens as a circle from the point where the circles touch, the same shape language as the pill flood (Codrops mask transitions).
+  - Lesson: unmasked words (blur, flip) must wait until every old word has gone. The old and new texts differ in length, so their words sit in different places and overlap into a jumble otherwise.
+  - Once the owner picks, keep that mode and delete the switcher.
 - Phones and reduced motion: no pin; the light statement, then the pairs as cards in a dark band.
