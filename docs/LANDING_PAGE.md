@@ -71,20 +71,12 @@ Code: `frontend/app/page.tsx`, `frontend/app/_landing/`. One hero, cloned from a
 Code: `frontend/components/landing/problem/StatementWheel.tsx`, words in `content.ts`. Chosen by the owner over pen story, stacked cards and eclipse (all removed). References: tyshahello.win, the owner's circles image, Wove's numbered arc and the owner's list video.
 - One pinned, scrubbed scene on desktop. Light statement: "The post got [48.2k] views / and [3.1k] likes. / It brought [0] signups." lights up word by word while the pill numbers count up (illustrative numbers); a hairline foot carries "Why posts don't pay" and the plain sentence.
 - The dark "0" pill grows until it fills the screen (a full-width `.lp-dark` layer whose clip-path starts on the pill), so the page turns dark.
-- On black: the heading, the numbered arc (01–05, name beside the current one) and the two circles (problem: `--lp-paper` with a hairline; fix: `--lp-btn`).
-- Scroll feel (owner, Dec 2026: "it shouldn't stop at each one, it should feel smooth like scroll"): no snapping. The timeline is scrubbed with about a second of smoothing (`scrub: 1`), each pair gets one screen of scrolling (the change takes under half of it, then the pair holds), and the arc turns continuously with the scroll like a dial instead of jumping. The statement also holds longer before the pill floods.
-- How the words change is being compared (`CIRCLE_MODES`, `?circles=` or the localhost switcher). Words are split into spans in JSX (no SplitText, so nothing depends on fonts being loaded):
-  - **Mask rise** (`lines`, default): each word rises out of its own mask; the new words start while the old ones leave, so the circle is never empty. The standard editorial reveal (GSAP SplitText masks).
-  - **Blur focus** (`blur`): old words blur and lift away, new ones sharpen into place word by word (the Motion/Framer scroll word reveal).
-  - **Flip** (`flip`): words turn over in 3D like a split-flap board (Codrops 3D scroll text).
-  - **Iris** (`iris`): each pair is a full-circle layer that opens as a circle from the point where the circles touch, the same shape language as the pill flood (Codrops mask transitions).
-  - Lesson: unmasked words (blur, flip) must wait until every old word has gone. The old and new texts differ in length, so their words sit in different places and overlap into a jumble otherwise.
-  - Once the owner picks, keep that mode and delete the switcher.
-- Bug fixed (Dec 2026): mask rise words stayed hidden after a change. When the page re-measured (resize, fonts; the timeline uses `invalidateOnRefresh` for the pill flood), GSAP re-read half-moved words and stacked a pixel offset on top of the percent one. Every tween in the scene is now a `fromTo` with complete states (`y` and `yPercent` both given) and `immediateRender: false` for later steps.
-- The circles move too (owner: static circles looked dead):
-  - **Orbit:** the fix circle travels around the problem circle with the scroll, from 38° below right (first pair) up to 10° (last pair), turning the same way as the arc and never over the problem text. One angle (`ORBIT` in the file) drives its position.
-  - **Moving shade:** the overlap shadow follows the orbit (`--sx`, `--sy`), always on the side facing the problem circle.
-  - **Progress ring:** a hairline ring around the problem circle fills one fifth per pair, like the dial in the owner's video.
-  - **Breath:** at each change the problem circle dips to 96.5% and settles.
-  - Considered and left out: free parallax drift and glint sweeps (too busy next to the orbit).
+- On black: the heading, the numbered arc (01–05, turning continuously with the scroll; beside the current number, "Problem" or "The fix" and the problem's name) and one centrepiece.
+- Scroll feel: no snapping; scrubbed with about a second of smoothing (`scrub: 1`). Two beats per pair: the problem alone in large type and held, then its fix revealed and held (`Timing` in `stage/shared.tsx`).
+- The centrepiece is being compared (`STAGES` in `StatementWheel.tsx`, `?stage=` or the localhost switcher). These replaced the earlier two-circle versions (word fade, sweep, grow, mask rise, blur, flip, iris, orbit), which the owner found static and weak, mostly because two small circles held small text side by side.
+  - **Lens** (`stage/Lens.tsx`, default): one large disc shows the problem; a glass lens slides in from the left and grows, with the fix inside it, slightly magnified, until it fills the disc; the next problem rises in like a reel. ReachAI changes how you see the problem. Pattern: text lens reveal (Framer "Text Lens Revealer", CSS mask lens).
+  - **Coin** (`stage/Coin.tsx`): two sides of the same coin. A 3D coin with a visible edge (stacked discs through its thickness, preserve-3d) shows the problem on its front and flips to the fix on its back, then to the next problem; it lifts and tilts mid-flip and its shadow follows. Faces change their words only while facing away. Pattern: scroll card flips (Codrops on Eduard Bodak's portfolio).
+  - **Chaos → order** (`stage/Dots.tsx`): about 600 dots on one canvas drift as a cloud around the problem (noise, guessing) and pull into three clean rings around the fix; the next problem scatters them again. Redrawn only while moving. Pattern: particle morph and chaos-to-order scroll scenes (Awwwards "Bring chaos into order").
+  - Left out: gooey metaball blobs (the SVG filter is heavy on large areas and blurs the text inside).
+  - Lessons: every tween is a `fromTo` with complete states and the starting state is set in code (not a CSS class), or a re-measure on resize brings back stale values.
 - Phones and reduced motion: no pin; the light statement, then the pairs as cards in a dark band.
