@@ -26,6 +26,7 @@ import { clamp, eq, lerp, put, refs, seg, sine, vis, wipe } from "./anim";
 import { PARTS as parts } from "./beats";
 import { BEATS } from "./content";
 import { BeatBlock, Closing, Header } from "./JourneyWorld";
+import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
 import { BEAT_U, FADE, WIN, mOfP, uOfP } from "./timeline";
 import "./journey.css";
 
@@ -35,30 +36,33 @@ const DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduce
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
 const DESIGN_H = 720;
 // the staircase, in world px. Step j has its node N_j at (AX + j*DX, AY + j*DY); the camera keeps the current node at
-// the anchor (AX, AY) of the 1280 x 720 screen. Corners are quarter circles of radius R, so nothing is ever sharp.
+// the anchor (AX, AY) of the 1280 x 720 screen. Every corner is an Apple-style smoothed corner (60%, see ../squircle.ts), so
+// nothing is ever sharp and the line, the cards and the buttons share one kind of curve.
 const AX = 540, AY = 72; // where the current node sits on screen
 const DX = 700, DY = 550; // one step: run right, then drop
-const R = 110; // corner radius
-const LEAD_X = 220; // the line starts this far left of the first node
+const R = 100; // corner radius; with 60% smoothing a corner reaches P = 1.6 R along each edge
+const G = cornerGeom(R);
+const P = G.p;
+const LEAD_X = 280; // the line starts this far left of the first node
 const COPY_W = 250;
 const CARD_GAP = 40; // clear space between the line and a card (or the copy)
 // a card hugs its stair's bend: CARD_GAP from the riser on the left and CARD_GAP above the lower tread, so its bottom-left corner
-// (radius R - CARD_GAP, css) runs parallel to the line's corner. The copy shares the card's centre line.
+// (footprint 1.6 * (R - CARD_GAP), css) runs parallel to the line's corner. The copy shares the card's centre line.
 const WORLD_W = AX + 5 * DX + 1400, WORLD_H = AY + 5 * DY + 800;
-const Q = 1 - Math.SQRT1_2; // a corner's mid point sits Q*R inside the vertex
 const nodeX = (j: number) => AX + j * DX;
 const nodeY = (j: number) => AY + j * DY;
-/** where beat j's node dot sits: the middle of the rounded corner */
-const dotAt = (j: number): [number, number] => [nodeX(j) - Q * R, nodeY(j) + Q * R];
+const MID = cornerMid(G);
+/** where beat j's node dot sits: the middle of the corner at the top of its drop */
+const dotAt = (j: number): [number, number] => [nodeX(j) - P + MID[0], nodeY(j) + MID[1]];
 
 function stairD(k = 1, ox = 0, oy = 0) {
   const f = (x: number, y: number) => `${((x - ox) * k).toFixed(2)} ${((y - oy) * k).toFixed(2)}`;
-  const r = (R * k).toFixed(2);
+  const cw = cornerCW(G, k), ccw = cornerCCW(G, k);
   let d = `M${f(AX - LEAD_X, AY)}`;
   for (let j = 0; j <= 4; j++) {
     const vx = nodeX(j), vy = nodeY(j), by = nodeY(j + 1);
-    // right then down (clockwise), drop, then down and right (counter-clockwise)
-    d += ` L${f(vx - R, vy)} A${r} ${r} 0 0 1 ${f(vx, vy + R)} L${f(vx, by - R)} A${r} ${r} 0 0 0 ${f(vx + R, by)}`;
+    // right then down (clockwise corner), drop, then down and right (counter-clockwise corner)
+    d += ` L${f(vx - P, vy)} ${cw} L${f(vx, by - P)} ${ccw}`;
   }
   return `${d} L${f(nodeX(5), nodeY(5))}`;
 }
@@ -67,11 +71,8 @@ const END: [number, number] = [nodeX(5), nodeY(5)];
 
 // the small route in the top right corner: four stairs only (the risers under steps 1 to 4), each named. It is the same
 // path as the big one, drawn from the foot of the title's riser to the bottom of the fourth riser (dash window below).
-const MK = 0.045, MOX = AX + R, MOY = AY + DY; // mini px per world px, and the world point at the mini's (0,0)
-const ARC = (Math.PI * R) / 2;
-const ML0 = LEAD_X - R + 2 * ARC + (DY - 2 * R); // path length where the mini starts (foot of riser 0)
-const ML1 = ML0 + 3 * (DX - 2 * R + 2 * ARC + DY - 2 * R) + (DX - 2 * R) + ARC + (DY - 2 * R); // and where it ends
-const MINI_W = Math.ceil(((4 * DX - R) * MK)) + 6, MINI_H = Math.ceil((4 * DY - R) * MK) + 6;
+const MK = 0.045, MOX = AX + P, MOY = AY + DY; // mini px per world px, and the world point at the mini's (0,0)
+const MINI_W = Math.ceil((4 * DX - P) * MK) + 6, MINI_H = Math.ceil((4 * DY - P) * MK) + 6;
 const MINI = stairD(MK, MOX, MOY);
 const mx = (x: number) => (x - MOX) * MK, my = (y: number) => (y - MOY) * MK;
 const SPINE = 0.35 * W; // where the vertical line sits across the screen (owner, Dec 3: 35 / 65): copy left of it, card right
@@ -157,6 +158,18 @@ export function Journey() {
         // lengths along the line: total, and at each beat's node (found on the line itself, so the nodes are exact)
         const TOT = ink.getTotalLength();
         ink.style.strokeDasharray = `${TOT} ${TOT}`;
+        // length along the big line at a world point (the nearest point on it)
+        const findLen = (tx: number, ty: number) => {
+          let best = 0, bd = 1e12;
+          for (let l = 0; l <= TOT; l += 2) {
+            const q = ink.getPointAtLength(l);
+            const dd = (q.x - tx) ** 2 + (q.y - ty) ** 2;
+            if (dd < bd) { bd = dd; best = l; }
+          }
+          return best;
+        };
+        const ML0 = findLen(nodeX(0) + P, nodeY(1)); // where the small route starts (foot of the title's drop)
+        const ML1 = findLen(nodeX(4), nodeY(5) - P); // and where it ends (bottom of the fourth drop)
         const MTOT = mi.getTotalLength();
         const MS = MTOT / TOT; // mini length per world length
         const mg = stage.querySelector<SVGPathElement>(".jn-mg")!;
@@ -165,16 +178,7 @@ export function Journey() {
         mi.style.strokeDashoffset = (-ML0 * MS).toFixed(2);
         let activeLabel = -1;
         const NL = [0];
-        for (let j = 1; j <= 4; j++) {
-          const [tx, ty] = dotAt(j);
-          let best = 0, bd = 1e12;
-          for (let l = 0; l <= TOT; l += 2) {
-            const q = ink.getPointAtLength(l);
-            const dd = (q.x - tx) ** 2 + (q.y - ty) ** 2;
-            if (dd < bd) { bd = dd; best = l; }
-          }
-          NL.push(best);
-        }
+        for (let j = 1; j <= 4; j++) NL.push(findLen(...dotAt(j)));
         NL.push(TOT);
 
         // the road's drawn length at road unit u: constant speed inside each segment between bends

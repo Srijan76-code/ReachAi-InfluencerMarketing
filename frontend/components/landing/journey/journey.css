@@ -62,8 +62,8 @@
 .jn .jn-world .jn-hdr { left: 100px; width: 300px; text-align: left; }
 .jn .jn-world .jn-hdr h2 { font-size: 44px; width: auto; margin: 16px 0 0; }
 
-/* the card's bottom-left corner follows the line's corner (radius 110, card 40 px away: 70) */
-.jn .jn-world .jn-card { border-bottom-left-radius: 70px; }
+/* the card's bottom-left corner follows the line's corner (radius 100, card 40 px away: 60; reach 1.6 x 60) */
+.jn .jn-world .jn-card { border-bottom-left-radius: 96px; } /* 1.6 * (line corner 100 - gap 40) */
 
 /* the step number: a solid light-grey digit standing left of the copy, as tall as the title plus the sentence
    (cap top to last baseline of a 2-line title and 2-line sentence), right edge a fixed gap from the copy */
@@ -93,7 +93,7 @@
 /* card: the real app's look, a hairline edge and almost no shadow. Layers share one grid cell, so the card is exactly
    as tall as its tallest layer (no dead space). */
 .jn .jn-cardwrap { position: absolute; width: var(--w, 500px); z-index: 4; translate: 0 -50%; will-change: transform, opacity; isolation: isolate; }
-.jn .jn-card { position: relative; display: grid; width: 100%; background: var(--jn-bg); border: 1px solid var(--jn-line); border-radius: 20px; box-shadow: 0 1px 0 rgba(20, 20, 19, 0.03), 0 18px 40px -28px rgba(20, 20, 19, 0.2); font-size: 14px; line-height: 1.45; }
+.jn .jn-card { position: relative; display: grid; width: 100%; background: var(--jn-bg); border: 1px solid var(--jn-line); border-radius: 28px; corner-shape: var(--sq); box-shadow: 0 1px 0 rgba(20, 20, 19, 0.03), 0 18px 40px -28px rgba(20, 20, 19, 0.2); font-size: 14px; line-height: 1.45; }
 .jn .jn-layer { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; padding: 28px; min-width: 0; }
 .jn .jn-layer.jn-spread { justify-content: space-between; }
 /* frameless: no box at all; a feathered patch of the page colour hides the road behind the pieces */
@@ -103,7 +103,7 @@
 .jn .jn-lbl { font-size: 12px; line-height: 16px; color: var(--jn-sub); margin-bottom: 6px; }
 .jn .jn-mono { font-variant-numeric: tabular-nums; }
 .jn .jn-hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 24px; }
-.jn .jn-field { position: relative; height: 46px; border: 1px solid var(--jn-line2); border-radius: 12px; padding: 0 14px; display: flex; align-items: center; white-space: nowrap; font-size: 15px; }
+.jn .jn-field { position: relative; height: 46px; border: 1px solid var(--jn-line2); border-radius: 16px; corner-shape: var(--sq); padding: 0 14px; display: flex; align-items: center; white-space: nowrap; font-size: 15px; }
 .jn .jn-pre { color: var(--jn-sub); margin-right: 1px; }
 .jn .jn-caret { display: inline-block; width: 1.5px; height: 18px; background: var(--jn-ink); margin-left: 1px; animation: jn-blink 1s steps(2, jump-none) infinite; visibility: hidden; }
 @keyframes jn-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
@@ -136,9 +136,9 @@
 .jn .jn-avs .jn-av + .jn-av { margin-left: -6px; }
 
 /* ---- beat 1, Find ---- */
-.jn .jn-prod { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--jn-soft); }
+.jn .jn-prod { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; corner-shape: var(--sq); background: var(--jn-soft); }
 .jn .jn-prod-t { flex: 1; min-width: 0; }
-.jn .jn-mono-logo { width: 34px; height: 34px; border-radius: 10px; background: var(--jn-ink); color: var(--jn-bg); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex: none; }
+.jn .jn-mono-logo { width: 34px; height: 34px; border-radius: 14px; corner-shape: var(--sq); background: var(--jn-ink); color: var(--jn-bg); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex: none; }
 .jn .jn-rows { margin-top: 8px; }
 .jn .jn-crow { display: grid; grid-template-columns: 44px 1fr 32px; column-gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--jn-line); }
 .jn .jn-cmain { min-width: 0; }
@@ -160,7 +160,7 @@
 .jn .jn-badge.ask { background: var(--jn-warn); }
 .jn .jn-cmts { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .jn .jn-cmt { display: flex; gap: 8px; align-items: flex-start; }
-.jn .jn-bub { position: relative; border-radius: 4px 14px 14px 14px; padding: 7px 12px; background: var(--jn-soft); font-size: 13px; line-height: 19px; }
+.jn .jn-bub { position: relative; border-radius: 4px 18px 18px 18px; corner-shape: var(--sq); padding: 7px 12px; background: var(--jn-soft); font-size: 13px; line-height: 19px; }
 .jn .jn-dots { position: absolute; left: 12px; top: 12px; display: flex; gap: 3px; }
 .jn .jn-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--jn-sub); animation: jn-bob 1s ease-in-out infinite; }
 .jn .jn-dots i:nth-child(2) { animation-delay: 0.15s; }
@@ -180,7 +180,7 @@
 
 /* ---- beat 2, Reach out ---- */
 .jn .ra-top { display: flex; gap: 18px; }
-.jn .ra-video { position: relative; width: 118px; height: 200px; flex: none; border-radius: 14px; overflow: hidden; background: var(--jn-soft); }
+.jn .ra-video { position: relative; width: 118px; height: 200px; flex: none; border-radius: 20px; corner-shape: var(--sq); overflow: hidden; background: var(--jn-soft); }
 .jn .ra-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .jn .ra-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.62) 100%); }
 .jn .ra-play { position: absolute; z-index: 1; left: 50%; top: 46%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(255, 255, 255, 0.88); }
@@ -196,7 +196,7 @@
 .jn .ra-body { margin-top: 10px; font-size: 13.5px; line-height: 21px; min-height: 126px; }
 .jn .ra-body .hl { background: linear-gradient(transparent 64%, rgba(47, 125, 87, 0.28) 64%); }
 .jn .ra-chans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
-.jn .ra-ch { --on: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 1px solid var(--jn-line); border-radius: 14px; text-align: center; }
+.jn .ra-ch { --on: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 1px solid var(--jn-line); border-radius: 20px; corner-shape: var(--sq); text-align: center; }
 .jn .ra-ch .ic { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--jn-ink) calc(var(--on) * 100%), var(--jn-soft)); color: color-mix(in srgb, var(--jn-bg) calc(var(--on) * 100%), var(--jn-ink)); }
 .jn .ra-ch .nm { font-size: 12.5px; font-weight: 500; }
 .jn .ra-ch .st { font-size: 11px; line-height: 14px; color: var(--jn-sub); min-height: 28px; }
@@ -218,13 +218,13 @@
 .jn .ag-thread { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .jn .ag-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--jn-line); }
 .jn .ag-via { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; }
-.jn .ag-msg { align-self: flex-start; max-width: 96%; padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: var(--jn-soft); }
+.jn .ag-msg { align-self: flex-start; max-width: 96%; padding: 8px 12px; border-radius: 4px 18px 18px 18px; corner-shape: var(--sq); background: var(--jn-soft); }
 .jn .ag-b { font-size: 13px; line-height: 19px; }
 .jn .ag-t { display: block; margin-top: 2px; font-size: 10.5px; color: var(--jn-sub); }
 .jn .ag-read { display: flex; align-items: center; gap: 6px; padding-left: 4px; font-size: 12px; color: var(--jn-sub); }
 .jn .ag-read svg { color: var(--jn-good); flex: none; }
 .jn .ag-read b { font-weight: 500; color: var(--jn-ink); }
-.jn .ag-draft { padding: 10px 12px; border: 1px dashed var(--jn-line2); border-radius: 14px; }
+.jn .ag-draft { padding: 10px 12px; border: 1px dashed var(--jn-line2); border-radius: 20px; corner-shape: var(--sq); }
 .jn .ag-dn { display: grid; margin-bottom: 4px; }
 .jn .ag-dn > * { grid-area: 1 / 1; }
 .jn .ag-dn .sent { display: flex; align-items: center; gap: 5px; color: var(--jn-good); }
@@ -234,7 +234,7 @@
 .jn .ag-end { display: grid; margin-top: 2px; }
 .jn .ag-end > * { grid-area: 1 / 1; }
 .jn .ag-dock { display: flex; gap: 8px; align-items: center; }
-.jn .ag-dock .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--jn-line2); border-radius: 10px; background: var(--jn-soft); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.jn .ag-dock .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--jn-line2); border-radius: 14px; corner-shape: var(--sq); background: var(--jn-soft); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
 /* ---- beat 4, Track ---- */
 .jn .tk-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
@@ -243,7 +243,7 @@
 .jn .tk-big b { font-weight: 500; font-size: 34px; line-height: 38px; letter-spacing: -0.035em; }
 .jn .tk-head, .jn .tk-row { display: grid; grid-template-columns: 40px 112px 1fr 64px 108px; column-gap: 12px; align-items: center; }
 .jn .tk-head { padding: 0 8px 6px; }
-.jn .tk-row { --hi: 0; padding: 10px 8px; margin: 0 -8px; border-top: 1px solid var(--jn-line); border-radius: 12px; background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 9%), transparent); }
+.jn .tk-row { --hi: 0; padding: 10px 8px; margin: 0 -8px; border-top: 1px solid var(--jn-line); border-radius: 16px; corner-shape: var(--sq); background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 9%), transparent); }
 .jn .tk-row[data-tone="bad"] > :not(.tk-v) { opacity: calc(1 - var(--hi) * 0.4); }
 .jn .tk-nm { min-width: 0; }
 .jn .tk-why { font-size: 11.5px; line-height: 15px; }
@@ -314,3 +314,6 @@
 .jn .jn-mi { fill: none; stroke: var(--jn-ink); stroke-width: 1.5; }
 .jn .jn-md { fill: var(--jn-bg); stroke: rgba(20, 20, 19, 0.4); stroke-width: 1.25; }
 .jn .jn-md.done { fill: var(--jn-ink); stroke: var(--jn-ink); }
+
+/* fallback (no corner-shape): the card's own shadow is clipped, so the wrapper carries a soft one */
+.jn .jn-cardwrap:has(> .sq-on) { filter: drop-shadow(0 14px 14px rgba(20, 20, 19, 0.06)); }

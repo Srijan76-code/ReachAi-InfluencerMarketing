@@ -334,14 +334,14 @@ export function StatementWheel() {
             <ol className="flex flex-col gap-12 md:gap-16">
               {PAIRS.map((p, i) => (
                 <li key={p.name} className="relative md:grid md:grid-cols-2">
-                  <div className="rounded-[32px] bg-[var(--lp-paper)] p-6 pb-16 text-[var(--lp-ink)] ring-1 ring-[var(--lp-line-strong)] md:p-8">
+                  <div className="rounded-[32px] sq bg-[var(--lp-paper)] p-6 pb-16 text-[var(--lp-ink)] ring-1 ring-[var(--lp-line-strong)] md:p-8">
                     <p className="mb-4 text-[12px] font-medium tabular-nums tracking-[0.08em] text-[var(--lp-ink-sub)]">
                       {pad(i + 1)} / {pad(N)}
                     </p>
                     <h3 className="mb-2 text-lg font-medium tracking-[-0.01em]">{p.name}</h3>
                     <p className="text-[15px] leading-[1.45] text-[var(--lp-ink-sub)]">{p.problem}</p>
                   </div>
-                  <div className="relative -mt-12 ml-6 rounded-[32px] bg-[var(--lp-btn)] p-6 text-[var(--lp-btn-ink)] md:mt-8 md:-ml-12 md:p-8">
+                  <div className="relative -mt-12 ml-6 rounded-[32px] sq bg-[var(--lp-btn)] p-6 text-[var(--lp-btn-ink)] md:mt-8 md:-ml-12 md:p-8">
                     <h4 className="mb-2 text-lg font-medium tracking-[-0.01em]">Fix</h4>
                     <p className="text-[15px] leading-[1.45] text-[#3d3c38]">{p.fix}</p>
                   </div>

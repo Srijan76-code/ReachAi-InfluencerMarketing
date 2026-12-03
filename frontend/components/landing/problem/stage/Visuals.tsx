@@ -26,7 +26,7 @@ const ROW = "bg-white/[0.035] ring-1 ring-white/[0.06]";
 
 function Frame({ title, icon, right, children }: { title: React.ReactNode; icon: React.ReactNode; right?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[20px] bg-[#0b0b0b] ring-1 ring-white/[0.09]">
+    <div className="absolute inset-0 overflow-hidden rounded-[26px] sq bg-[#0b0b0b] ring-1 ring-white/[0.09]">
       <div className="absolute inset-x-0 top-0 flex h-[30px] items-center justify-between border-b border-white/[0.06] px-4">
         <span className={`flex items-center gap-1.5 ${TINY} !tracking-[0.1em] text-[var(--lp-ink-sub)]`}>{icon}{title}</span>
         {right ?? <span className="size-1.5 rounded-full bg-[var(--lp-ink-3)]" />}
@@ -80,9 +80,9 @@ function Creators() {
       }
     >
       {PEOPLE.map((p) => (
-        <div key={p.name} data-r className={`absolute top-0 h-[40px] rounded-[12px] ${ROW}`} style={{ left: CX, width: CW }}>
-          <span data-r-hl className="absolute inset-0 rounded-[12px] bg-white opacity-0" />
-          <span data-r-top className="absolute inset-0 rounded-[12px] opacity-0 ring-1 ring-[var(--lp-ink)]" />
+        <div key={p.name} data-r className={`absolute top-0 h-[40px] rounded-[16px] sq ${ROW}`} style={{ left: CX, width: CW }}>
+          <span data-r-hl className="absolute inset-0 rounded-[16px] sq bg-white opacity-0" />
+          <span data-r-top className="absolute inset-0 rounded-[16px] sq opacity-0 ring-1 ring-[var(--lp-ink)]" />
           <Face src={p.src} size={30} className="absolute left-[8px] top-[5px]" />
           <span data-r-check className="absolute left-[28px] top-[26px] grid size-[14px] place-items-center rounded-full bg-[var(--lp-ink)] text-[var(--lp-bg)] opacity-0 ring-2 ring-[#0b0b0b]">
             <Check className="size-[9px]" strokeWidth={3.5} aria-hidden />
@@ -209,7 +209,7 @@ function Emails() {
       {SENDERS.map((s, i) => (
         <div key={s.name} data-m className="absolute top-0" style={{ left: CX, width: CW, height: MAIL_H }}>
           {/* the tile behind an inbox row; it melts away when the row becomes the email, so there is no card inside the card */}
-          <span data-m-bg className={`absolute inset-0 rounded-[12px] ${ROW}`} />
+          <span data-m-bg className={`absolute inset-0 rounded-[16px] sq ${ROW}`} />
           {/* the inbox look, like a real mail list: logo, sender, time, subject and a snippet, and each one already marked as spam */}
           <span data-m-line className="absolute inset-0">
             <span aria-hidden className="absolute left-[9px] top-[6px] size-7 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${s.logo})`, backgroundSize: "78%" }} />
@@ -265,7 +265,7 @@ function Results() {
   return (
     <Frame title="Track" icon={<ChartNoAxesColumn className="size-3" strokeWidth={1.75} aria-hidden />}>
       {/* the post */}
-      <span className={`absolute overflow-hidden rounded-[12px] ${ROW}`} style={{ left: CX, top: 46, width: 92, height: 142 }}>
+      <span className={`absolute overflow-hidden rounded-[16px] sq ${ROW}`} style={{ left: CX, top: 46, width: 92, height: 142 }}>
         <Thumb className="absolute inset-x-0 top-0 h-[92px]" play={1.2} />
         <Face src={PEOPLE[2].src} size={18} className="absolute left-[8px] top-[100px]" />
         <span className="absolute left-[32px] top-[103px] text-[10px] font-medium leading-[12px] text-[var(--lp-ink)]">Maya</span>
@@ -282,9 +282,9 @@ function Results() {
       {STEPS.map((s, k) => {
         const Icon = s.icon;
         return (
-          <div key={s.label} data-step className={`absolute flex items-center rounded-[12px] ${ROW}`} style={{ left: TRAIL_X + 14, top: STEP_Y(k), width: CX + CW - TRAIL_X - 14, height: 40 }}>
-            <span data-step-hl className="absolute inset-0 rounded-[12px] bg-white opacity-0" />
-            <span data-step-ring className="absolute inset-0 rounded-[12px] opacity-0 ring-1 ring-[var(--lp-ink)]" />
+          <div key={s.label} data-step className={`absolute flex items-center rounded-[16px] sq ${ROW}`} style={{ left: TRAIL_X + 14, top: STEP_Y(k), width: CX + CW - TRAIL_X - 14, height: 40 }}>
+            <span data-step-hl className="absolute inset-0 rounded-[16px] sq bg-white opacity-0" />
+            <span data-step-ring className="absolute inset-0 rounded-[16px] sq opacity-0 ring-1 ring-[var(--lp-ink)]" />
             <Icon className="ml-3 size-3.5 text-[var(--lp-ink-sub)]" strokeWidth={1.75} aria-hidden />
             <span className="ml-2 text-[11px] font-medium text-[var(--lp-ink)]">{s.label}</span>
             <span data-step-val className="ml-auto mr-3 text-[13px] font-medium tabular-nums text-[var(--lp-ink)]" />

@@ -1,6 +1,7 @@
 /* ReachAI landing page, scoped to .lp. A single hero, cloned from the reference. */
 
 .lp {
+  --sq: superellipse(1.8); /* the one corner of the page: Apple-style, see components/landing/squircle.ts */
   --lp-bg: #eae6de;        /* the reference's own warm stone (tyshahello.win, rgb 234 230 222; owner, Dec 2026) */
   --lp-paper: #f9f8f4;
   --lp-ink: #141413;
@@ -141,7 +142,7 @@
   top: calc(100% + 10px);
   min-width: 168px;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: 22px;
   background: var(--lp-paper);
   border: 1px solid var(--lp-line);
   box-shadow: var(--lp-shadow);
@@ -152,7 +153,7 @@
 }
 .lp-menu a {
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 14px;
   font-size: 13.5px;
   color: var(--lp-ink);
 }
@@ -213,3 +214,6 @@
 @media (max-width: 767px) {
   .lp-ps { --sx: 24px; --ps-cy: 52%; --ps-light-cy: 50%; --fx: 50%; --d: max(260px, min(calc(100vw - 24px), calc(100vh - 380px), 660px)); --gw: 58%; }
 }
+
+/* every rounded box that is not a circle or a pill shares the corner */
+.lp .sq, .lp-menu, .lp-menu a { corner-shape: var(--sq); }

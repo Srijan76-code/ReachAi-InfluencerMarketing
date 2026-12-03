@@ -144,3 +144,11 @@ The landing page has no light/dark switch. Sections alternate light and dark, an
 - **Colour:** desaturate accent colours, and keep the main button a soft off-white rather than a bright one.
 - **Atmosphere:** soft glows along the top edge, each centred on its own heading and no brighter than the ink colour. Nothing else.
 - Sources: [Material Design, Dark theme](https://m2.material.io/design/color/dark-theme.html) · [Apple HIG, Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode)
+
+## Corners (owner, Dec 4: copy Apple's, same everywhere)
+- Apple's corners are "continuous": the curvature eases in over a longer stretch than a circular `border-radius`, which jumps. Figma's corner smoothing (60%, the iOS value) reproduces them. Shared code: `frontend/components/landing/squircle.ts` (the corner maths, the same as the MIT `figma-squircle` package) and `squircle.css`.
+- **Timeline** (SVG): every corner of the staircase is that smoothed corner (`cornerCW`, `cornerCCW`, radius 100, so it reaches 160 px along each edge).
+- **Boxes** (cards, fields, rows): CSS `corner-shape: var(--sq)` with `--sq: superellipse(1.8)` (set on `.lp`). In `corner-shape` the radius is how far the corner reaches along the edge (the same 160 px idea), so use radii of about 1.4 times what a circular corner would take (card 28, row 16).
+- **Circles and pills** stay circles and capsules (`999px`, `50%`): do not add `corner-shape` to them.
+- **Browsers without `corner-shape`** (Safari, Firefox in 2026) keep the circular radius, except the journey cards: `SquircleFallback.tsx` draws the same outline with `figma-squircle` as a `clip-path` and redraws the hairline border along it. Open the page with `?sq=fallback` to test it in Chrome. Drop that file when Safari and Firefox ship `corner-shape`.
+- A card that sits in a bend of the line is the line's corner minus the gap: line radius 100, gap 40, card corner radius 60, which reaches 96 px.
