@@ -170,3 +170,25 @@ Shared style: minimal, premium, one single centred symbol, flat front view, plen
 
 **icon-signups.png** (this one grows to fill the screen)
 > A minimal abstract user-with-plus symbol: a simple round head above a smooth shoulder arc, with one small plus sign at the lower right, single centred symbol, flat front view, frosted cream-white glass, very subtle inner light, very soft shadow, premium and minimal, plenty of empty space around it, transparent background, square, 2048 px, no text, no logo, no watermark
+
+## Journey section (landing section 3): creators, post stills, teammates
+Placeholders are in `frontend/public/landing/creators/` (copies of existing images). Replace the files and keep the names. Same
+tool and grade as the portraits above. Nobody real. No text, no logos in any image.
+
+| File | Who | Shape |
+|---|---|---|
+| `tomas.png` | Tomás Reyes, developer YouTuber | square, 512 px+, head and shoulders |
+| `nia.png` | Nia Okafor, tool reviewer | square, 512 px+ |
+| `jonas.png` | Jonas Brandt, builds in public | square, 512 px+ |
+| `tomas-post.jpg` | his video "My 3am outage, and what I use now" | 4:5, 900 px wide |
+| `nia-post.jpg` | "Five tools I'd pick again" | 4:5, 900 px wide |
+| `jonas-post.jpg` | "Week 12: our uptime numbers" | 4:5, 900 px wide |
+
+**Post stills** (photographic, calm, minimal, warm daylight or soft lamp light, shallow depth of field):
+- Tomás: a developer's desk at night, one monitor with a dark dashboard of green and red status lines, a mug, a phone lighting up.
+- Nia: a solo founder in a bright room reviewing a tool on a laptop, notebook and pen beside it.
+- Jonas: a person screen-recording code at a tidy desk with a coffee, a second screen with a small line chart.
+
+**Portraits:** same prompt style as Maya above: shoulders and head centred, soft key light, plain warm-grey seamless background, natural skin. Tomás: man, early thirties, short dark hair, relaxed. Nia: woman, mid thirties, curly hair, warm smile. Jonas: man, late twenties, light stubble, glasses.
+
+Optional (the two teammates in the sharing animation use initials today): Maya (co-founder) and Leo (marketing), same style, square.

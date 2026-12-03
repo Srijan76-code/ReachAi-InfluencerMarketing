@@ -5,30 +5,38 @@
 // Agree, Track and rebook), each docking at a bend with a big faint number behind it. Light section.
 //
 // How it moves (docs/ANIMATION_GUIDE.md recipe 8): a tall track with a position:sticky stage (not a GSAP pin, which
-// fights Lenis) and ONE ScrollTrigger that only sets a target progress. A ticker eases the shown progress toward it
-// (the lag layer: fast flicks glide, and it keeps settling after the wheel stops). render(p) is a pure function of
-// the shown progress, so a resize, a late font or an anchor jump can never leave anything half-moved. Each beat
-// holds still long enough to read while its card plays (typing, hand cursor clicks, counting numbers), then the
-// camera glides on. Only transform and opacity change per frame, plus stroke-dashoffset on the road and chart lines.
+// fights Lenis) and ONE ScrollTrigger that only sets a target progress. A ticker eases the shown progress toward it.
+// render(p) is a pure function of the shown progress (timeline.ts has the one clock), so a resize, a late font or an
+// anchor jump can never leave anything half-moved. The road NEVER stops (owner, Dec 3): it only slows around a bend
+// while that beat's card plays, then speeds up to the next. A card appears just before its bend, plays while the road
+// passes it (drifting gently, hung from the screen), and leaves as the next one arrives, so every card's animation
+// ends exactly when the next beat begins. Only transform and opacity change per frame, plus stroke-dashoffset,
+// clip-path on the handwritten line, and the card's own text.
 //
-// Phones, tablets under 1024px and reduced motion: no pin, the same four beats as a plain list with every card in
+// Phones, tablets under 1180px and reduced motion: no pin, the same four beats as a plain list with every card in
 // its finished state. On desktop that list is what screen readers read; the animated route is aria-hidden.
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
-import { clamp, eq, lerp, put, seg, sine, vis } from "./anim";
+import { clamp, eq, lerp, put, refs, seg, sine, vis, wipe } from "./anim";
+import { resolve } from "./beats";
 import { BEATS } from "./content";
 import { BeatBlock, Closing, Header } from "./JourneyWorld";
-import { SCENES, sceneFinal } from "./scenes";
+import { Switcher } from "./Switcher";
+import { BEAT_U, FADE, WIN, mOfP, uOfP } from "./timeline";
+import { DEFAULTS, lookOf, readVariants, variantKey, type Variants } from "./variants";
 import "./journey.css";
 
-const SCREENS = 9; // scroll length of the whole route, in screen heights (the problem scene is about 8.8)
+const SCREENS = 11; // scroll length of the whole route, in screen heights (the problem scene is about 8.8)
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
 const DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
 const DESIGN_H = 720;
+const SIDES = [1, -1, 1, -1] as const; // which side of the road each bend is on (+1: right, so the card sits left of it)
+const CARD_RIGHT = 936; // right edge of a card that sits left of its bend
+const CARD_LEFT = 344; // left edge of a card that sits right of its bend
 
 /* ---------- geometry (world = 1280 x 4560 design px) ---------- */
 const MID = 640, LX = 150, RX = 1130, Y0 = 372;
@@ -52,16 +60,6 @@ const MK = 0.045, MOX = LX - 6, MOY = Y0;
 const MINI_W = Math.ceil((RX - LX + 12) * MK), MINI_H = Math.ceil((Y5 - Y0) * MK);
 const MINI = pathD(MK, MOX, MOY);
 
-/* ---------- the timeline, in scroll progress p (0 … 1) ---------- */
-type BeatT = { s: number; e: number; gd: number; side: 1 | -1; y: number; dock: number };
-const BT: BeatT[] = [
-  { s: 0.03, e: 0.33, gd: 0.073, side: 1 },
-  { s: 0.33, e: 0.54, gd: 0.06, side: -1 },
-  { s: 0.54, e: 0.73, gd: 0.06, side: 1 },
-  { s: 0.73, e: 0.9, gd: 0.06, side: -1 },
-].map((b, i) => ({ ...b, side: b.side as 1 | -1, y: YB[i], dock: b.s + b.gd }));
-const CLOSE = { s: 0.9, gd: 0.047 };
-const GLIDES = [...BT.map((b) => ({ s: b.s, gd: b.gd })), CLOSE]; // 5 glides: node j-1 -> node j
 
 function StartButton({ children }: { children: React.ReactNode }) {
   return (
@@ -81,6 +79,18 @@ const Ctas = () => (
 
 export function Journey() {
   const root = useRef<HTMLElement>(null);
+  const [v, setV] = useState<Variants>(DEFAULTS);
+  // TEMPORARY (comparison switcher): read the picks from the URL after hydration so server and client markup match
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setV(readVariants(window.location.search)); }, []);
+  const parts = useMemo(() => resolve(v), [v]);
+  const key = variantKey(v);
+  const change = (next: Variants) => {
+    setV(next);
+    const q = new URLSearchParams(window.location.search);
+    (Object.keys(next) as (keyof Variants)[]).forEach((k) => q.set(k, next[k]));
+    window.history.replaceState(null, "", `?${q.toString()}${window.location.hash}`);
+  };
 
   /* ----- desktop: the animated route ----- */
   useGSAP(
@@ -102,22 +112,22 @@ export function Journey() {
         const mdots = Array.from(stage.querySelectorAll<SVGCircleElement>(".jn-md"));
         const mlabs = Array.from(stage.querySelectorAll<HTMLElement>(".jn-ml"));
 
-        const beats = BT.map((b, i) => {
+        const beats = BEAT_U.map((uB, i) => {
           const sec = world.querySelectorAll<HTMLElement>(".jn-beat")[i];
-          const q = (r: string) => sec.querySelector<HTMLElement>(`[data-r=${r}]`)!;
-          const card = sec.querySelector<HTMLElement>(".jn-card")!;
-          const o = {
-            ...b, sec, wrap: q("wrap"), copy: q("copy"), num: q("num"), eb: q("eb"), h: q("h"), bd: q("bd"), nm: q("nm"), stl: sec.querySelector<HTMLElement>("[data-r=stl]")!,
-            W: 460, H: card.offsetHeight,
-          };
-          const cardX = b.side > 0 ? 466 : 354, copyX = b.side > 0 ? 96 : 854;
+          const q = refs(sec);
+          const side = SIDES[i];
+          const y = YB[i];
+          const width = parts[i].width;
+          const cardX = side > 0 ? CARD_RIGHT - width : CARD_LEFT;
+          const copyX = side > 0 ? 64 : CARD_LEFT + width + 36;
+          const o = { uB, i, sec, y, side, strike: parts[i].strike, wrap: q.one("wrap"), copy: q.one("copy"), num: q.one("num"), h: q.one("h"), bd: q.one("bd"), nm: q.one("nm"), stl: q.one("stl") };
           o.wrap.style.left = `${cardX}px`;
-          o.wrap.style.top = `${b.y}px`;
-          o.wrap.style.transformOrigin = b.side > 0 ? "100% 50%" : "0% 50%";
+          o.wrap.style.top = `${y}px`;
+          o.wrap.style.transformOrigin = side > 0 ? "100% 50%" : "0% 50%";
           o.copy.style.left = `${copyX}px`;
-          o.copy.style.top = `${b.y}px`;
-          o.num.style.left = `${copyX + 165 + (b.side > 0 ? -70 : 70)}px`; // behind the copy column, pushed away from the card
-          o.num.style.top = `${b.y}px`;
+          o.copy.style.top = `${y}px`;
+          o.num.style.left = `${copyX + 150 + (side > 0 ? -50 : 50)}px`; // behind the copy column, pushed away from the card
+          o.num.style.top = `${y}px`;
           return o;
         });
         closing.style.top = `${Y5 + 40}px`;
@@ -145,13 +155,10 @@ export function Journey() {
         const MTOT = mi.getTotalLength();
         mi.style.strokeDasharray = `${MTOT} ${MTOT}`;
 
-        const lenAt = (p: number) => {
-          for (let j = 0; j < 5; j++) {
-            const g = GLIDES[j];
-            const t = sine(seg(p, g.s, g.s + g.gd));
-            if (p < g.s + g.gd) return lerp(NL[j], NL[j + 1], t);
-          }
-          return NL[5];
+        // the road's drawn length at road unit u: constant speed inside each segment between bends
+        const lenAtU = (u: number) => {
+          const j = Math.min(4, Math.max(0, Math.floor(u)));
+          return lerp(NL[j], NL[j + 1], clamp(u - j));
         };
         // where on screen the road's tip sits (47% down, a little lower at the start, a little higher at the end)
         const camFrac = (len: number) => 0.47 + 0.13 * (1 - eq(seg(len, NL[0], NL[1]))) - 0.11 * sine(seg(len, NL[4], NL[5]));
@@ -168,7 +175,8 @@ export function Journey() {
 
         let activeLabel = -1;
         const render = (p: number, t: number) => {
-          const len = lenAt(p);
+          const u = uOfP(p);
+          const len = lenAtU(u);
           const pt = ink.getPointAtLength(len);
           ink.style.strokeDashoffset = (TOT - len).toFixed(2);
           // camera: the road's tip stays near the middle of the screen
@@ -177,8 +185,7 @@ export function Journey() {
           world.style.transform = `translate3d(${(-camX).toFixed(2)}px,${(-camY).toFixed(2)}px,0)`;
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
           // the small route
-          const mf = len / TOT;
-          mi.style.strokeDashoffset = (MTOT * (1 - mf)).toFixed(2);
+          mi.style.strokeDashoffset = (MTOT * (1 - len / TOT)).toFixed(2);
           let act = 0, best = 1e9;
           for (let i = 0; i < 4; i++) {
             const d = Math.abs(len - NL[i + 1]);
@@ -190,43 +197,40 @@ export function Journey() {
           }
           mdots.forEach((d, i) => d.classList.toggle("done", len >= NL[i + 1] - 0.5));
 
-          put(hdr, 1 - sine(seg(p, 0.03, 0.066)));
+          put(hdr, 1 - sine(seg(u, 0.12, 0.42)));
 
-          beats.forEach((b, i) => {
-            const inT = seg(p, b.s + 0.5 * b.gd, b.dock + 0.012);
-            const nx = i < 3 ? GLIDES[i + 1] : CLOSE;
-            const outT = seg(p, b.e, b.e + 0.65 * nx.gd);
+          beats.forEach((b) => {
+            const inT = seg(u, b.uB - WIN - FADE, b.uB - WIN);
+            const outT = seg(u, b.uB + WIN, b.uB + WIN + FADE);
             const active = inT > 0 && outT < 1;
             vis(b.wrap, active);
             vis(b.copy, active);
             vis(b.num, active);
             if (!active) return;
-            const el = eq(inT), cin = eq(seg(p, b.s + 0.62 * b.gd, b.dock + 0.03)), xo = sine(outT);
-            const par = (b.y - pt.y) * 0.12, parC = (b.y - pt.y) * 0.06;
-            const dir = b.side; // +1: the bend is on the right, the card sits left of the road
-            // card: arrives from the road side, scales up a touch, leaves the other way
-            const co = Math.min(seg(inT, 0, 0.45), 1 - seg(outT, 0.15, 1));
+            const m = mOfP(p, b.uB);
+            const e = eq(inT), x = sine(outT);
+            // the card hangs from the screen and drifts gently with the road: 62% of the world's own motion is cancelled
+            const drift = (pt.y - b.y) * 0.62;
+            const co = Math.min(eq(seg(inT, 0, 0.8)), 1 - seg(outT, 0.15, 1));
             b.wrap.style.opacity = co.toFixed(3);
-            b.wrap.style.transform = `translate3d(${(dir * (1 - el) * 36 - dir * xo * 70).toFixed(1)}px,${par.toFixed(1)}px,0) scale(${lerp(0.94, 1, el).toFixed(3)})`;
-            // copy: fades where it stands as the camera moves on, so it never sweeps across the screen
-            const co2 = Math.min(cin, 1 - seg(outT, 0, 0.5));
+            b.wrap.style.transform = `translate3d(${(b.side * (1 - e) * 40 - b.side * x * 40).toFixed(1)}px,${drift.toFixed(1)}px,0) scale(${lerp(0.96, 1, e).toFixed(3)})`;
+            // copy: rises in just before the card, plays its handwritten line with the card, leaves with it
+            const cin = seg(u, b.uB - WIN - FADE, b.uB - WIN + 0.06);
+            const co2 = Math.min(eq(seg(cin, 0, 0.5)), 1 - seg(outT, 0, 0.7));
             b.copy.style.opacity = co2.toFixed(3);
-            const dcam = Math.max(0, camY - (b.y - 0.47 * FH));
-            b.copy.style.transform = `translate3d(0,${(parC + (outT > 0 ? dcam * 0.92 : 0)).toFixed(1)}px,0)`;
-            put(b.eb, eq(seg(cin, 0, 0.5)), 0, 8 * (1 - eq(seg(cin, 0, 0.5))));
-            const hh = eq(seg(cin, 0.15, 0.85));
-            b.h.style.transform = `translate3d(0,${(105 * (1 - hh)).toFixed(1)}%,0)`;
+            b.copy.style.transform = `translate3d(0,${drift.toFixed(1)}px,0)`;
+            b.h.style.transform = `translate3d(0,${(105 * (1 - eq(seg(cin, 0.1, 0.8)))).toFixed(1)}%,0)`;
             put(b.bd, eq(seg(cin, 0.35, 1)), 0, 10 * (1 - eq(seg(cin, 0.35, 1))));
-            const m = clamp((p - b.dock) / (b.e - b.dock));
-            put(b.nm, eq(seg(m, 0, 0.12)));
-            b.stl.style.transform = `scaleX(${eq(seg(m, 0.1, 0.22)).toFixed(3)})`;
-            // the big faint number: moves slower than the world (about 0.6x), a quiet layer of depth
-            put(b.num, co2, 0, -(b.y - pt.y) * 0.4);
-            SCENES[i](b.sec, m, t);
+            // "No more: ..." is written while the card starts to play, then struck out when the card has done its job
+            wipe(b.nm, eq(seg(m, 0.04, 0.2)));
+            b.stl.style.transform = `scaleX(${eq(seg(m, b.strike, b.strike + 0.07)).toFixed(3)})`;
+            // the big faint numeral: a quiet layer of depth, moves a little less than the card
+            put(b.num, co2, 0, drift * 0.7);
+            parts[b.i].scene(b.sec, m, t);
           });
-          put(cl1, eq(seg(p, 0.925, 0.955)), 0, 16 * (1 - eq(seg(p, 0.925, 0.955))));
-          put(cl2, eq(seg(p, 0.94, 0.968)), 0, 16 * (1 - eq(seg(p, 0.94, 0.968))));
-          vis(cl2, p >= 0.925); // hidden buttons can not take keyboard focus before they appear
+          put(cl1, eq(seg(u, 4.7, 4.95)), 0, 16 * (1 - eq(seg(u, 4.7, 4.95))));
+          put(cl2, eq(seg(u, 4.82, 5.05)), 0, 16 * (1 - eq(seg(u, 4.82, 5.05))));
+          vis(cl2, u >= 4.82); // hidden buttons can not take keyboard focus before they appear
         };
 
         // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
@@ -255,7 +259,6 @@ export function Journey() {
 
         const relayout = () => {
           fit();
-          beats.forEach((b) => { b.H = b.sec.querySelector<HTMLElement>(".jn-card")!.offsetHeight; });
           target = shown = st.progress;
           render(shown, 0);
         };
@@ -273,7 +276,7 @@ export function Journey() {
         };
       });
     },
-    { scope: root },
+    { scope: root, dependencies: [key], revertOnUpdate: true },
   );
 
   /* ----- phones, tablets, reduced motion: the same beats as a list, cards in their finished state ----- */
@@ -284,9 +287,13 @@ export function Journey() {
     const apply = () => {
       sections.forEach((sec, i) => {
         const avail = sec.clientWidth;
-        sceneFinal(i, sec);
-        const wrap = sec.querySelector<HTMLElement>("[data-r=wrap]")!;
-        const s = Math.min(1, avail / 460);
+        const q = refs(sec);
+        parts[i].scene(sec, 1, 0);
+        q.one("cur").style.opacity = "0";
+        wipe(q.one("nm"), 1);
+        q.one("stl").style.transform = "scaleX(1)";
+        const wrap = q.one("wrap");
+        const s = Math.min(1, avail / parts[i].width);
         const h = sec.querySelector<HTMLElement>(".jn-card")!.offsetHeight;
         wrap.style.setProperty("--s", s.toFixed(3));
         wrap.style.marginBottom = `${(h * (s - 1)).toFixed(1)}px`;
@@ -297,7 +304,7 @@ export function Journey() {
     ro.observe(stack);
     document.fonts?.ready.then(apply);
     return () => ro.disconnect();
-  }, []);
+  }, [parts]);
 
   return (
     <section ref={root} aria-labelledby="journey-title" className="jn relative">
@@ -306,7 +313,7 @@ export function Journey() {
         <div className="lp-container">
           <Header id="journey-title" />
           <div className="jn-stack-beats">
-            {BEATS.map((_, i) => <BeatBlock key={i} i={i} />)}
+            {BEATS.map((_, i) => <BeatBlock key={`${key}${i}`} i={i} bv={parts[i]} look={lookOf(v, i)} />)}
           </div>
           <div className="jn-stack-closing"><Closing cta={<Ctas />} /></div>
         </div>
@@ -328,7 +335,7 @@ export function Journey() {
               </svg>
               <div aria-hidden>
                 <Header />
-                {BEATS.map((_, i) => <BeatBlock key={i} i={i} />)}
+                {BEATS.map((_, i) => <BeatBlock key={`${key}${i}`} i={i} bv={parts[i]} look={lookOf(v, i)} />)}
               </div>
               <Closing cta={<Ctas />} />
             </div>
@@ -348,6 +355,7 @@ export function Journey() {
           </div>
         </div>
       </div>
+      <Switcher v={v} onChange={change} />
     </section>
   );
 }

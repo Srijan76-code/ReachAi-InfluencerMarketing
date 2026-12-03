@@ -76,7 +76,8 @@ export function setText(el: Cached | null | undefined, s: string | number) {
 export function vis(el: Cached | null | undefined, on: boolean) {
   if (!el) return;
   const e = el as Memo;
-  const v = on ? "visible" : "hidden";
+  // "inherit", not "visible": a child that is "on" must still hide with a hidden beat around it
+  const v = on ? "inherit" : "hidden";
   if (e._v === v) return;
   e._v = v;
   (e as HTMLElement).style.visibility = v;
@@ -94,4 +95,84 @@ export function relPos(el: HTMLElement, root: HTMLElement) {
     e = e.offsetParent as HTMLElement | null;
   }
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+/** clip-path wipe from the left, t 0..1 (handwriting appears this way) */
+export function wipe(el: Cached | null | undefined, t: number) {
+  if (!el) return;
+  const e = el as Memo;
+  const k = (100 * (1 - clamp(t))).toFixed(1);
+  if (e._s === k) return;
+  e._s = k;
+  (e as HTMLElement).style.clipPath = t >= 1 ? "none" : `inset(-4px ${k}% -4px -2px)`;
+}
+
+/** typing across several spans in order: one total t (0..1) spread by length */
+export function typeSegs(els: Array<Cached | null | undefined>, strs: readonly string[], t: number) {
+  const total = strs.reduce((n, s) => n + s.length, 0);
+  let left = Math.round(total * clamp(t));
+  els.forEach((el, i) => {
+    const n = Math.min(strs[i].length, Math.max(0, left));
+    left -= strs[i].length;
+    typeInto(el, strs[i], n / Math.max(1, strs[i].length));
+  });
+}
+
+/** cached data-r lookups for one beat root: one() and all() never throw, so a frame never breaks */
+type Refs = { one: (n: string) => HTMLElement; all: (n: string) => HTMLElement[]; sub: (el: ParentNode, sel: string) => HTMLElement };
+const REFS = new WeakMap<HTMLElement, Refs>();
+export function refs(root: HTMLElement): Refs {
+  let r = REFS.get(root);
+  if (r) return r;
+  const ones = new Map<string, HTMLElement>();
+  const alls = new Map<string, HTMLElement[]>();
+  r = {
+    one: (n) => {
+      let e = ones.get(n);
+      if (!e) {
+        e = root.querySelector<HTMLElement>(`[data-r="${n}"]`) ?? document.createElement("div");
+        ones.set(n, e);
+      }
+      return e;
+    },
+    all: (n) => {
+      let e = alls.get(n);
+      if (!e) {
+        e = Array.from(root.querySelectorAll<HTMLElement>(`[data-r="${n}"]`));
+        alls.set(n, e);
+      }
+      return e;
+    },
+    sub: (el, sel) => el.querySelector<HTMLElement>(sel) ?? document.createElement("div"),
+  };
+  REFS.set(root, r);
+  return r;
+}
+
+/** the fingertip inside the 32px hand icon */
+export const HAND_TIP = [14, 2] as const;
+
+/** quadratic curve for the hand: from (sx, sy) to the middle of `btn` (inside the card wrapper, unscaled px) */
+export function cursorPath(btn: HTMLElement, wrap: HTMLElement, t: number, sx: number, sy: number) {
+  const b = relPos(btn, wrap);
+  const ex = b.x + b.w * 0.5 + 60, ey = b.y + b.h * 0.5;
+  const C = { x: ex + 100, y: ey + 40 };
+  const u = 1 - t;
+  return { x: u * u * sx + 2 * u * t * C.x + t * t * ex, y: u * u * sy + 2 * u * t * C.y + t * t * ey, ex, ey, b };
+}
+
+export function placeCursor(cur: HTMLElement, x: number, y: number, o: number, scale: number, t: number) {
+  cur.style.opacity = o.toFixed(3);
+  cur.style.transform = `translate3d(${(x - HAND_TIP[0] + Math.sin(t * 1.7) * 1.2).toFixed(1)}px,${(y - HAND_TIP[1] + Math.cos(t * 2.1) * 1.2).toFixed(1)}px,0) scale(${scale.toFixed(3)})`;
+}
+
+/** ripple under a click: scale + fade, t 0..1 */
+export function ripple(el: HTMLElement, t: number) {
+  put(el, t > 0 && t < 1 ? 0.5 * (1 - t) : 0, 0, 0, t > 0 ? 0.15 + t * 1.5 : 0.15);
+}
+
+export function setLeftTop(el: HTMLElement, x: number, y: number) {
+  const xs = `${x.toFixed(1)}px`, ys = `${y.toFixed(1)}px`;
+  if (el.style.left !== xs) el.style.left = xs;
+  if (el.style.top !== ys) el.style.top = ys;
 }
