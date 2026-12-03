@@ -38,12 +38,12 @@ const DESIGN_H = 720;
 // the staircase, in world px. Step j has its node N_j at (AX + j*DX, AY + j*DY); the camera keeps the current node at
 // the anchor (AX, AY) of the 1280 x 720 screen. Every corner is an Apple-style smoothed corner (60%, see ../squircle.ts), so
 // nothing is ever sharp and the line, the cards and the buttons share one kind of curve.
-const AX = 540, AY = 36; // where the current node sits on screen
+const AX = 640, AY = 36; // where the current node sits on screen
 const DX = 800, DY = 586; // one step: run right, then drop
 const R = 100; // corner radius; with 60% smoothing a corner reaches P = 1.6 R along each edge
 const G = cornerGeom(R);
 const P = G.p;
-const LEAD_X = 280; // the line starts this far left of the first node
+const Y0 = 412; // where the road starts: a dot just under the title, on its centre line (the road has no tread before the first drop)
 const COPY_W = 250;
 const CARD_GAP = 40; // clear space between the line and a card (or the copy)
 // a card hugs its stair's bend: CARD_GAP from the riser on the left and CARD_GAP above the lower tread, so its bottom-left corner
@@ -58,11 +58,11 @@ const dotAt = (j: number): [number, number] => [nodeX(j) - P + MID[0], nodeY(j) 
 function stairD(k = 1, ox = 0, oy = 0) {
   const f = (x: number, y: number) => `${((x - ox) * k).toFixed(2)} ${((y - oy) * k).toFixed(2)}`;
   const cw = cornerCW(G, k), ccw = cornerCCW(G, k);
-  let d = `M${f(AX - LEAD_X, AY)}`;
+  let d = `M${f(nodeX(0), Y0)}`;
   for (let j = 0; j <= 4; j++) {
     const vx = nodeX(j), vy = nodeY(j), by = nodeY(j + 1);
-    // right then down (clockwise corner), drop, then down and right (counter-clockwise corner)
-    d += ` L${f(vx - P, vy)} ${cw} L${f(vx, by - P)} ${ccw}`;
+    // right then down (clockwise corner), drop, then down and right (counter-clockwise corner); the first drop starts at the title's dot
+    d += `${j === 0 ? "" : ` L${f(vx - P, vy)} ${cw}`} L${f(vx, by - P)} ${ccw}`;
   }
   return `${d} L${f(nodeX(5), nodeY(5))}`;
 }
@@ -139,9 +139,11 @@ export function Journey() {
           place();
           return { ...o, place };
         });
-        // the title waits on step 0 (camera at rest), the closing line on step 5
-        hdr.style.top = `${252}px`;
-        hdr.style.left = `${AX - CARD_GAP - COPY_W}px`; // same left edge as every step copy
+        // the title waits on step 0 (camera at rest), centred above the road's first dot; its lines rise in as the page scrolls in (see render)
+        hdr.style.top = "172px";
+        const hdrParts = [hdr.querySelector<HTMLElement>(".jn-eyebrow")!, ...Array.from(hdr.querySelectorAll<HTMLElement>("h2 span"))];
+        const startDot = world.querySelector<SVGCircleElement>(".jn-startdot")!;
+        const enterNow = () => clamp(1 + track.getBoundingClientRect().top / window.innerHeight); // 0 as the section's top reaches the screen's bottom, 1 when it sticks
         closing.style.left = `${nodeX(5) - AX}px`;
         closing.style.top = `${nodeY(5) - AY + 290}px`;
 
@@ -187,7 +189,7 @@ export function Journey() {
           vOff = (FH - DESIGN_H) / 2; // taller screens get equal space above and below
         };
 
-        const render = (p: number, t: number) => {
+        const render = (p: number, t: number, enter: number) => {
           const { u, cs, m: plays, cl } = clockOfP(p);
           const len = lenAtU(u);
           ink.style.strokeDashoffset = (TOT - len).toFixed(2);
@@ -209,6 +211,12 @@ export function Journey() {
 
           // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
           vis(hdr, cs < 1.05);
+          // the title: eyebrow, then each line, rises a little and appears while the stone page arrives under the closing ring; the dot follows
+          hdrParts.forEach((h, k) => {
+            const a = eq(seg(enter, 0.5 + 0.1 * k, 0.78 + 0.1 * k));
+            put(h, a, 0, 14 * (1 - a));
+          });
+          startDot.setAttribute("opacity", eq(seg(enter, 0.88, 1)).toFixed(3));
 
           beats.forEach((b) => {
             const active = Math.abs(cs - b.uB) < 1.05; // on screen, or about to slide in / just slid out
@@ -233,7 +241,7 @@ export function Journey() {
         };
 
         // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
-        let target = 0, shown = 0, near = true;
+        let target = 0, shown = 0, near = true, enterT = enterNow(), enterS = enterT;
         const st = ScrollTrigger.create({
           trigger: track,
           start: "top top",
@@ -248,11 +256,14 @@ export function Journey() {
           onToggle: (self) => { near = self.isActive; },
         });
         const tick = (_: number, dtMs: number) => {
-          if (!near && shown === target) return;
+          enterT = enterNow();
+          if (!near && shown === target && enterS === enterT) return;
           const dt = Math.min(0.1, dtMs / 1000);
           shown += (target - shown) * (1 - Math.exp(-dt * 7));
           if (Math.abs(target - shown) < 1e-5) shown = target;
-          render(shown, performance.now() / 1000);
+          enterS += (enterT - enterS) * (1 - Math.exp(-dt * 7));
+          if (Math.abs(enterT - enterS) < 1e-4) enterS = enterT;
+          render(shown, performance.now() / 1000, enterS);
         };
         gsap.ticker.add(tick);
 
@@ -260,7 +271,8 @@ export function Journey() {
           fit();
           beats.forEach((b) => b.place());
           target = shown = st.progress;
-          render(shown, 0);
+          enterT = enterS = enterNow();
+          render(shown, 0, enterS);
         };
         fit();
         relayout();
@@ -326,7 +338,7 @@ export function Journey() {
               <svg aria-hidden className="jn-route" width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}>
                 <path className="jn-ghost" d={ROAD} />
                 <path className="jn-ink" d={ROAD} />
-                <circle className="jn-startdot" cx={AX - LEAD_X} cy={AY} r={3.5} />
+                <circle className="jn-startdot" cx={nodeX(0)} cy={Y0} r={3.5} />
                 {[1, 2, 3, 4].map((j) => {
                   const [x, y] = dotAt(j);
                   return (

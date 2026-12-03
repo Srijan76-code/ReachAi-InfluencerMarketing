@@ -168,7 +168,7 @@ export function StatementWheel() {
             el.style.visibility = a > 0 || warm ? "visible" : "hidden"; el.style.opacity = String(warm ? 0.002 : a);
           });
           const XO = clamp01((tau - T_OUT) / EXIT_LEN);       // 0 until the ring opens, 1 when the screen is stone
-          const sa = smooth(0, 1, (X - 0.4) / 0.45) * (1 - smooth(0, 0.16, XO));   // the little picture inside the ring melts as the disc reaches it
+          const sa = smooth(0, 1, (X - 0.4) / 0.45) * (1 - smooth(0, 0.12, XO));   // the little picture and the dial melt away first, then the disc grows
           stage.style.visibility = sa > 0 || warm ? "visible" : "hidden"; stage.style.opacity = String(warm ? 0.002 : sa);
 
           const prog = Math.min(END_PROG, Math.max(0, (tau - T_PAIR) / PER_PAIR));
@@ -326,10 +326,9 @@ export function StatementWheel() {
           <div data-fill-icon className="absolute"><Icon id="zero" fit /></div>
         </div>
 
-        {/* 3 · the ring opens into the journey (owner's pick, Dec 4): a stone disc grows from the ring's centre while the ring's ticks swell
-            outward ahead of it; at the end the screen is the journey's own stone and the scene lets go. Both are driven by `exit` (stage/Ring.tsx). */}
+        {/* 3 · the ring opens into the journey (owner's pick, Dec 4; only the reveal, no swelling dial): a stone disc grows from the ring's
+            centre; at the end the screen is the journey's own stone and the scene lets go. Driven by `exit` (stage/Ring.tsx). */}
         <div data-exit className="pointer-events-none absolute rounded-full will-change-transform" style={{ visibility: "hidden", background: "var(--lp-bg)", transform: "scale(0)" }} />
-        <canvas data-exit-canvas className="pointer-events-none absolute inset-0 h-full w-full" style={{ visibility: "hidden" }} />
       </div>
       </div>
 
