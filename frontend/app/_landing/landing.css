@@ -1,7 +1,7 @@
 /* ReachAI landing page, scoped to .lp. A single hero, cloned from the reference. */
 
 .lp {
-  --lp-bg: #f2f0ea;        /* "Paper" (owner's pick): warm, a touch deeper than cream, less glare */
+  --lp-bg: #eae6de;        /* the reference's own warm stone (tyshahello.win, rgb 234 230 222; owner, Dec 2026) */
   --lp-paper: #f9f8f4;
   --lp-ink: #141413;
   --lp-ink-2: #8b8a87;
@@ -81,6 +81,9 @@
   background-size: 180px 180px;
   opacity: 0.07;
   mix-blend-mode: multiply;
+  /* fades out over the hero's foot on the same smooth S-curve as the portrait, so there is no tone step where the hero ends and the statement begins. --lp-foot is the portrait mask's length as it is on screen (170 design px times the stage scale), set by Hero.tsx */
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1.000) calc(100% - var(--lp-foot, 170px) * 1.000), rgba(0,0,0,0.957) calc(100% - var(--lp-foot, 170px) * 0.875), rgba(0,0,0,0.844) calc(100% - var(--lp-foot, 170px) * 0.750), rgba(0,0,0,0.684) calc(100% - var(--lp-foot, 170px) * 0.625), rgba(0,0,0,0.500) calc(100% - var(--lp-foot, 170px) * 0.500), rgba(0,0,0,0.316) calc(100% - var(--lp-foot, 170px) * 0.375), rgba(0,0,0,0.156) calc(100% - var(--lp-foot, 170px) * 0.250), rgba(0,0,0,0.043) calc(100% - var(--lp-foot, 170px) * 0.125), rgba(0,0,0,0.000) calc(100% - var(--lp-foot, 170px) * 0.000));
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,1.000) calc(100% - var(--lp-foot, 170px) * 1.000), rgba(0,0,0,0.957) calc(100% - var(--lp-foot, 170px) * 0.875), rgba(0,0,0,0.844) calc(100% - var(--lp-foot, 170px) * 0.750), rgba(0,0,0,0.684) calc(100% - var(--lp-foot, 170px) * 0.625), rgba(0,0,0,0.500) calc(100% - var(--lp-foot, 170px) * 0.500), rgba(0,0,0,0.316) calc(100% - var(--lp-foot, 170px) * 0.375), rgba(0,0,0,0.156) calc(100% - var(--lp-foot, 170px) * 0.250), rgba(0,0,0,0.043) calc(100% - var(--lp-foot, 170px) * 0.125), rgba(0,0,0,0.000) calc(100% - var(--lp-foot, 170px) * 0.000));
 }
 .lp-canvas { position: absolute; transform-origin: 0 0; }
 .lp-canvas > * { position: absolute; }
@@ -106,6 +109,7 @@
   transition: transform 0.18s var(--lp-ease), box-shadow 0.18s var(--lp-ease), background-color 0.18s var(--lp-ease);
 }
 .lp-btn-sm { height: 32px; padding: 0 15px; font-size: 12.5px; gap: 7px; }
+@media (max-width: 899px) { .lp-btn-sm { height: 40px; padding: 0 17px; font-size: 13px; } }   /* touch layouts: a 40px target at least */
 .lp-btn:active { transform: scale(0.98); }
 .lp-btn-ghost {
   background: var(--lp-paper);
@@ -193,3 +197,19 @@
 .lp-hand-line { display: block; white-space: nowrap; }
 
 .lp-hand-sm { font-size: 16px; line-height: 21px; }
+.lp-hand-lg { font-size: 28px; line-height: 34px; }   /* the notes on the big statement sentence */
+
+/* a small bob (used by the hero) */
+@keyframes lp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* The statement and problem and fix scene runs at every width; only its layout changes (docs/DESIGN_SYSTEM.md, "Sizes").
+   --sx side inset, --ps-cy the dark page's centre line, --ps-light-cy the sentence's, --fx the ring's centre, --d its size, --gw the words-and-card group's width. */
+.lp-ps { --sx: 72px; --ps-cy: max(50%, 430px); --ps-light-cy: 53%; --fx: calc(72px + (100% - 144px) * 2 / 3); --d: min(74vh, 660px); --gw: 47%; }
+/* tablets: the dial stays, its name label goes, the ring takes the room right of the dial */
+@media (max-width: 1099px) {
+  .lp-ps { --sx: 40px; --fx: calc((300px + 100% - 16px) / 2); --d: min(74vh, 660px, calc(100vw - 316px)); }
+}
+/* phones: no dial, no name label, no hand notes; the ring is centred and the group is a little wider inside it */
+@media (max-width: 767px) {
+  .lp-ps { --sx: 24px; --ps-cy: 52%; --ps-light-cy: 50%; --fx: 50%; --d: max(260px, min(calc(100vw - 24px), calc(100vh - 380px), 660px)); --gw: 58%; }
+}

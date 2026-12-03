@@ -1,22 +1,22 @@
 # Landing page animation guide (GSAP + ScrollTrigger + Lenis)
 
-For the **landing and marketing pages only**. App pages (campaigns, creators, deals) keep the calm Motion
-springs in `components/Feel.tsx` and the rules in `docs/UI_GUIDE.md`.
+Superseded topics moved to docs/DESIGN_SYSTEM.md.
+
+The toolkit for the **landing and marketing pages only**. App pages (campaigns, creators, deals) keep the calm Motion springs in `components/Feel.tsx` and the rules in `docs/UI_GUIDE.md`. How a scroll scene is built here (one clock, dwells, the window reveal, easing, reduced motion) is in `docs/DESIGN_SYSTEM.md` section 5; this file is the toolkit and the generic recipes.
 
 ## What we use, and for what
 | Tool | Job | Import from |
 |---|---|---|
-| **GSAP** | Animates anything: timelines, staggers, sequences | `@/lib/gsap` |
-| **ScrollTrigger** | Ties animation to scroll: play on enter, scrub with scroll, pin a section | `@/lib/gsap` |
-| **SplitText** | Splits a headline into lines/words/chars for line-by-line reveals | `@/lib/gsap` |
+| **GSAP** | Timelines, staggers, the shared ticker | `@/lib/gsap` |
+| **ScrollTrigger** | Pin a section, report scroll position, scrub or play on enter | `@/lib/gsap` |
+| **SplitText** | Split a headline into lines, words or chars | `@/lib/gsap` |
 | **useGSAP** | React hook: runs GSAP after render and cleans up on unmount | `@/lib/gsap` |
-| **Lenis** | Smooth scrolling for the whole page | `components/animations/SmoothScroll.tsx` |
-| **Motion** (already here) | Small UI interactions: hover, press, dialogs, lists | `motion/react` |
+| **Lenis** | Smooth scrolling for the whole page, driven by the GSAP ticker | `components/animations/SmoothScroll.tsx` |
+| **Motion** | Hero entrance, the handwriting, hover and press, dialogs, lists | `motion/react` |
 
-Rule of thumb: **scroll-driven storytelling = GSAP. Small UI feedback = Motion.** Don't mix both on the same element.
+Rule of thumb: scroll-driven storytelling is GSAP (and the one-clock scene driver). Small UI feedback and one-off entrances are Motion. Don't mix both on the same element.
 
-Always import from `@/lib/gsap`, not from `"gsap"`: that file registers the plugins and holds the shared
-timing (`EASE`, `DURATION`, `MEDIA`).
+Always import from `@/lib/gsap`, not from `"gsap"`: that file registers the plugins and holds the shared helpers (`EASE`, `DURATION`, `MEDIA`, `prefersReducedMotion`).
 
 ## Setup on a page
 ```tsx
@@ -27,20 +27,18 @@ export default function Home() {
   return <SmoothScroll>{/* sections */}</SmoothScroll>;
 }
 ```
+- Lenis runs on the GSAP ticker (`autoRaf: false`, `gsap.ticker.lagSmoothing(0)`) and tells ScrollTrigger on every scroll, so everything shares one frame clock.
 - Lenis is off when the visitor prefers reduced motion (native scroll).
 - Anything inside that must scroll on its own (a code block, a modal): add `data-lenis-prevent`.
 - Never wrap app pages: their tables and side panels scroll themselves.
 
 ## The rules
-1. **Animate only `transform` and `opacity`** (`x`, `y`, `scale`, `rotate`, `autoAlpha`). Never `width`, `height`,
-   `top`, `margin`: they make the page stutter.
-2. **Every animation has a reduced-motion path.** Wrap scroll effects in `gsap.matchMedia()` with `MEDIA.motionOk`;
-   with reduced motion, content is just shown, nothing pins or moves.
-3. **Always clean up.** Write effects inside `useGSAP(() => {...}, { scope: ref })`. It reverts tweens and
-   ScrollTriggers on unmount, and `scope` keeps selectors like `".card"` inside this component.
-4. **Scrubbed tweens use `ease: "none"`.** The scroll position is the clock.
-5. **Small moves.** Rise 16–32px, not whole screens. The fade does most of the work.
-6. **Pin on desktop only.** On phones, stack the content and use simple reveals (`MEDIA.desktop` / `MEDIA.mobile`).
+1. **Animate only `transform`, `opacity` and `clip-path`** (`x`, `y`, `scale`, `rotate`, `autoAlpha`). Never `width`, `height`, `top`, `margin`: they make the page stutter and reflow text.
+2. **Every animation has a reduced-motion path.** Wrap scroll effects in `gsap.matchMedia()` with `MEDIA.motionOk`; with reduced motion, content is just shown, nothing pins or moves.
+3. **Always clean up.** Write effects inside `useGSAP(() => {...}, { scope: ref })`. It reverts tweens and ScrollTriggers on unmount, and `scope` keeps selectors like `".card"` inside this component. Return a cleanup from every `mm.add` that adds a ticker callback or an event listener.
+4. **A scene has one clock.** Do not tween on the scroll. Read the scroll, smooth it once, and compute every part from it (DESIGN_SYSTEM 5.1). Where a plain GSAP scrub is enough (a phone fallback, a simple parallax), use `scrub: true` and `ease: "none"`; `scrub: 1` on top of Lenis makes the page stop and lurch.
+5. **Small moves.** Rise 16 to 32px, not whole screens. The fade does most of the work.
+6. **Pin on desktop only** (`MEDIA.desktop`, 768px and up). On phones, stack the content and use simple reveals. The landing page's pin is described in DESIGN_SYSTEM 5.x.
 7. **Meaning never lives only in motion.** The text must make sense with every animation off.
 8. **One "wow" per section.** One pinned or scrubbed moment, everything else quiet reveals.
 
@@ -53,6 +51,7 @@ import { Reveal } from "@/components/animations/Reveal";
 <Reveal><h2>Real problems, practical fixes</h2></Reveal>
 <Reveal stagger={0.08}>{cards}</Reveal>   {/* children one after another */}
 ```
+`Reveal` is built and works, but the landing page does not use it yet.
 
 ### 2. Headline revealed line by line
 ```tsx
@@ -69,63 +68,41 @@ useGSAP(() => {
   });
 }, { scope: ref });
 ```
+The hero does the same with Motion and a CSS mask (`.lp-mask`), which also works without GSAP.
 
-### 3. Pinned problem → solution sequence (the overlapping circles)
-Built: `frontend/components/landing/problem/StatementWheel.tsx` (the circles part of its pinned scene). Lesson from the first try: don't send the same element away and back on every step; move it once, then change only the words.
-The section stays on screen while the visitor scrolls through the five problems. The solution circle slides
-over the problem circle, then the text swaps to the next pair. The counter shows `01 / 05`.
-```tsx
-const root = useRef<HTMLElement>(null);
-useGSAP(() => {
-  const mm = gsap.matchMedia();
-  mm.add(`${MEDIA.motionOk} and ${MEDIA.desktop}`, () => {
-    const pairs = gsap.utils.toArray<HTMLElement>(".pair");
-    const tl = gsap.timeline({
-      defaults: { ease: EASE.scrub },
-      scrollTrigger: {
-        trigger: root.current,
-        pin: true,                          // hold the section in place
-        scrub: 1,                           // follow the scroll, 1s catch-up
-        end: () => `+=${pairs.length * 100}%`,  // one screen of scrolling per pair
-        snap: 1 / (pairs.length - 1),       // settle on a whole pair
-      },
-    });
-    pairs.forEach((pair, i) => {
-      tl.from(pair.querySelector(".solution"), { xPercent: 60, autoAlpha: 0 })   // circles meet
-        .from(pair.querySelector(".solution-text"), { y: 24, autoAlpha: 0 }, "<0.2");
-      if (i < pairs.length - 1) tl.to(pair, { autoAlpha: 0, y: -24 });          // hand over to the next
-    });
-  });
-  // Phones and reduced motion: no pin; pairs simply stack, each one revealed with <Reveal>.
-}, { scope: root });
-```
-Tip: `mix-blend-mode: difference` on the solution circle makes the overlap flip colour for free.
+### 3. A scene that follows the scroll (the landing way)
+Not a recipe to paste: read `components/landing/problem/StatementWheel.tsx` (the driver) and `scene.ts` (the pure functions). In short:
+- `ScrollTrigger.create({ trigger, pin: true, start: "top top", end })` only reports the scroll and holds the section.
+- A function on `gsap.ticker` computes `u` from the scroll, smooths it once, and sets `element.style` for every part.
+- Extra reading time is added with a dwell (a smoothstep of extra scroll length), never by stopping.
 
-### 4. Scrubbed parallax (a picture drifting slower than the page)
+### 4. Window reveal (a shape grows into the next scene)
+Clip a full-screen layer with `clip-path: inset(... round r)` from one element's box to the whole screen, with the picture inside counter-scaled so its crop matches the source. The real next page sits underneath, already laid out. Measure the source box with everything open and again after each `refresh`. Built in `createFill` in `components/landing/problem/Statement.tsx`; details in DESIGN_SYSTEM 5.4.
+
+### 5. Scrubbed parallax (a picture drifting slower than the page)
 ```tsx
 gsap.to(".shot", {
   yPercent: -15, ease: EASE.scrub,
   scrollTrigger: { trigger: ".shot", start: "top bottom", end: "bottom top", scrub: true },
 });
 ```
+Not used on the landing page yet. At most one parallax layer, 10% or less.
 
-### 5. Horizontal strip (Find → Price → Reach out → Agree → Track → Pay)
+### 6. Horizontal strip (Find, Price, Reach out, Agree, Track, Pay)
 ```tsx
 const track = root.current!.querySelector(".track") as HTMLElement;
 gsap.to(track, {
   x: () => -(track.scrollWidth - window.innerWidth), ease: EASE.scrub,
   scrollTrigger: {
-    trigger: root.current, pin: true, scrub: 1,
+    trigger: root.current, pin: true, scrub: true,
     end: () => `+=${track.scrollWidth - window.innerWidth}`,
     invalidateOnRefresh: true,  // recompute on resize
   },
 });
 ```
+Not built yet. If built, use the one-clock driver instead if anything else on the screen has to follow it.
 
-### 7. One shape grows into the next scene (pill → circle)
-Put a full-size layer over the stage and animate its `clip-path: inset(... round r)` from one element's box to another's. Measure both boxes in function values with `invalidateOnRefresh: true`, so resizes and late fonts stay right. Hide the small source element at the same moment the layer appears. Built in `StatementWheel.tsx`.
-
-### 6. Count a number up when it enters (e.g. "$12 / month")
+### 7. Count a number up when it enters (e.g. "$12 / month")
 ```tsx
 const obj = { v: 0 };
 gsap.to(obj, {
@@ -134,6 +111,7 @@ gsap.to(obj, {
   scrollTrigger: { trigger: el, start: "top 85%", once: true },
 });
 ```
+Inside a scene that has a clock, do not start timed counters: compute the number from the clock.
 
 ### 8. A route the pen draws (sticky stage, one pure-function frame)
 Built: `frontend/components/landing/journey/Journey.tsx`. Use it when a long sequence must not feel like another pinned scene.
@@ -149,22 +127,24 @@ Built: `frontend/components/landing/journey/Journey.tsx`. Use it when a long seq
 | `start: "top 80%"` | Starts when the element's top reaches 80% down the screen |
 | `end: "+=200%"` | Lasts two screens of scrolling |
 | `once: true` | Play once, never reverse (reveals) |
-| `scrub: true` / `scrub: 1` | Tie progress to scroll (number = seconds of smoothing) |
-| `pin: true` | Hold the trigger in place while the animation plays |
-| `snap` | Settle on set points when scrolling stops |
+| `scrub: true` | Tie progress to scroll (Lenis already smooths it; do not add `scrub: 1`) |
+| `pin: true` | Hold the trigger in place while the scroll runs |
+| `anticipatePin: 1` | Start pinning a frame early to avoid a jump |
 | `markers: true` | Shows start/end lines while building. **Remove before committing** |
 | `invalidateOnRefresh: true` | Recalculate function values on resize |
 
 ## Debugging
-- Section jumps when pinned: the pinned element's parent needs no `overflow: hidden`, and don't pin an element that
-  has its own CSS `transform`.
-- Positions wrong after images or fonts load: call `ScrollTrigger.refresh()` once they're in.
+- Section jumps when pinned: the pinned element's parent needs no `overflow: hidden`, and don't pin an element that has its own CSS `transform`.
+- Positions wrong after images or fonts load: call `ScrollTrigger.refresh()` once they're in (the landing driver refreshes on the next frame and re-measures on every `refresh`).
 - Works in dev, breaks after navigating: the animation wasn't inside `useGSAP` (no cleanup).
+- Scene lags or catches up slowly while testing: a hidden browser pane runs the ticker slowly. Test in a visible tab.
 
 ## Checklist before merging a section
 - [ ] Imports come from `@/lib/gsap`
-- [ ] Only transform and opacity animate
+- [ ] Only transform, opacity and clip-path animate
+- [ ] One clock per scene; no timers fired at scroll thresholds
 - [ ] Reduced motion: nothing pins or moves, all text readable
-- [ ] Phone width (375px): no pin, no sideways scroll
+- [ ] Phone width (390px): no pin, no sideways scroll
 - [ ] No `markers: true` left in
-- [ ] `npx tsc --noEmit` and `npm run build` pass
+- [ ] `npx tsc --noEmit`, `npx eslint` on touched files, and `npm run build` pass
+- [ ] The Definition of Done in `docs/DESIGN_SYSTEM.md` section 6

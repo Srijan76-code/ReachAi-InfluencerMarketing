@@ -13,13 +13,14 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Off for people who asked for less motion: native scrolling, nothing smoothed.
-    setEnabled(!prefersReducedMotion());
+    const id = requestAnimationFrame(() => setEnabled(!prefersReducedMotion()));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   useEffect(() => {
     if (!enabled) return;
     const update = (time: number) => lenisRef.current?.lenis?.raf(time * 1000);
-    gsap.ticker.add(update);
+    gsap.ticker.add(update, false, true);     // first in the frame: Lenis moves the page, then every scene reads that scroll in the same tick
     gsap.ticker.lagSmoothing(0);
     return () => gsap.ticker.remove(update);
   }, [enabled]);
@@ -27,7 +28,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   if (!enabled) return <>{children}</>;
 
   return (
-    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.1, anchors: true }}>
+    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.07, wheelMultiplier: 0.8, anchors: true }}>
       <ScrollTriggerSync />
       {children}
     </ReactLenis>

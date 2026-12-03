@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe1e8"/><stop offset=".45" stop-color="#8fb0bd"/><stop offset="1" stop-color="#3b5662"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe3ea"/><stop offset="1" stop-color="#5f93a3"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a3a2f"/><stop offset=".5" stop-color="#5d4a3b"/><stop offset="1" stop-color="#3b2e25"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".7" cy=".28" r=".5">
+      <stop offset="0" stop-color="#fff6e6" stop-opacity=".9"/><stop offset="1" stop-color="#fff6e6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="180" height="240" fill="url(#sky)"/>
+  <rect width="180" height="240" fill="url(#sun)"/>
+  <path d="M0 118 L26 92 L48 108 L78 74 L108 104 L134 86 L180 116 L180 150 L0 150Z" fill="#6f8f9c" opacity=".55"/>
+  <path d="M0 132 L30 112 L60 128 L96 100 L130 126 L160 108 L180 124 L180 160 L0 160Z" fill="#4a6b78" opacity=".8"/>
+  <rect y="150" width="180" height="90" fill="#243842"/>
+  <g filter="url(#soft)" opacity=".55"><ellipse cx="90" cy="150" rx="70" ry="10" fill="#e9f3f6"/><ellipse cx="60" cy="128" rx="40" ry="7" fill="#e9f3f6"/></g>
+  <rect x="34" y="150" width="112" height="70" rx="14" fill="url(#wood)"/>
+  <g stroke="#2c2119" stroke-width="1" opacity=".5"><path d="M34 170h112M34 190h112M34 208h112"/></g>
+  <ellipse cx="90" cy="150" rx="56" ry="13" fill="#2f241c"/>
+  <ellipse cx="90" cy="152" rx="50" ry="10" fill="url(#water)"/>
+  <g fill="none" stroke="#eaf6f9" stroke-width=".8" opacity=".7"><ellipse cx="90" cy="152" rx="30" ry="5.5"/><ellipse cx="90" cy="152" rx="16" ry="3"/></g>
+  <g fill="none" stroke="#f1f8fa" stroke-width="1.6" stroke-linecap="round" opacity=".5" filter="url(#soft)"><path d="M70 140c-8-14 8-22 0-36"/><path d="M92 140c-8-16 9-26 1-44"/><path d="M112 140c-7-12 6-20 0-32"/></g>
+</svg>
