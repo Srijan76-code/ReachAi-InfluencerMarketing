@@ -1,9 +1,9 @@
 // Words and example data for the founder journey section ("The whole campaign").
 // Title and closing line were picked by the owner (Dec 2026). Every name and number in the cards is an EXAMPLE:
-// one made-up story (Dana's product "Pingboard", three made-up creators) that stays the same in every card, with
-// numbers that add up: agreed $150 + $270 + $560 = $980, 14 + 19 + 11 = 44 signups, $980 / 44 = $22.27 each.
-// What each beat claims is checked against the product docs: ReachAI never sends a DM, never agrees a price on its
-// own and never moves money; tracking works for YouTube posts only today; a results email is NOT built yet.
+// one made-up story (Pingboard, three made-up creators) that stays the same in every card: Tomás 19 signups at $14.21,
+// Jonas 14 at $10.71, Nia 11 at $50.91. What each beat claims is checked against the product docs: ReachAI never sends
+// a DM, never agrees a price on its own and never moves money; tracking works for YouTube posts only today; a results
+// email is NOT built yet.
 
 export const JOURNEY = {
   label: "The whole campaign",

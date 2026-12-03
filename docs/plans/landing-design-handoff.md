@@ -29,7 +29,7 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 | GSAP setup (plugins, `EASE`, `DURATION`, `MEDIA`) | `frontend/lib/gsap.ts` |
 | Smooth scroll (Lenis, landing only) | `frontend/components/animations/SmoothScroll.tsx` |
 | Browser check (screenshots, overlap audit, video) | `frontend/scripts/landing-check.cjs` |
-| Section 3 route (sticky stage, pen, cards, words) | `frontend/components/landing/journey/` |
+| Section 3 route (sticky stage, road, four beats, cards, words) | `frontend/components/landing/journey/` |
 
 ## Owner's decisions (latest wins)
 
@@ -46,7 +46,7 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 - Scroll feel: **no snapping**; `scrub: 1`; each problem and each fix holds ~1.1 timeline units (`HOLD_PROBLEM`, `HOLD_FIX` in `StatementWheel.tsx`); the field eases toward the scroll position every frame.
 - Phones and reduced motion: no pin; the statement, then the pairs as cards in a dark band.
 
-**Section 3: the founder's journey** (owner picked "A · Route" of four animated prototypes, Dec 2026; title "Know which creator brought each signup.", eyebrow "The whole campaign"; made-up example data kept, labelled on screen; Agree says "Agreeing is always your click"). One pen draws one route through eight stops (Brief, Find, Price, Reach, Agree, Track, Pay, Rebook) and the camera follows it; light section. Details in `docs/LANDING_PAGE.md` (Section 3). **Not picked, don't propose again unless asked:** B "One creator" (a crowd of 31 dots narrows to one creator, a ledger of chips fills), C "Notebook" (one long native-scroll page with a drawn spine, the cheapest and most robust, the research's top pick), D "Rewind" (starts on the answer, scrubs backwards on a timeline).
+**Section 3: the founder's journey** (owner picked "A · Route" of four prototypes, then the "Snake" road with four beats, Dec 2026; title "Know which creator brought each signup.", eyebrow "The whole campaign"; made-up example data kept, labelled on screen). One S-shaped road draws itself down the page and docks at four beats (Find, Reach out, Agree, Track and rebook), each with a card that plays while it holds; light section. Details in `docs/LANDING_PAGE.md` (Section 3). **Not picked, don't propose again unless asked:** the eight-stop pen route, B "One creator", C "Notebook", D "Rewind".
 
 **Tried and rejected (don't propose again):** "Coming soon" hero; orange accent; pen-story ledger; stacked cards; eclipse; light/dark theme switch on the landing; two small overlapping circles with any word animation (fade, sweep, grow, mask rise, blur, flip, iris) or an orbit/progress ring/breath; lens reveal; 3D coin; three rings (too busy); glass-cards and vortex variants of chaos → order; a vertical dividing line in the dark scene.
 
@@ -80,7 +80,7 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 
 ## Next steps
 - **D4 in the roadmap:** the sections after section 3: product close-ups, use it from your AI (MCP), comparison, pricing + FAQ, final call to action, footer (Docs, Demo, Agents, Pricing, Privacy). Section 3 (journey) is built; the next section is dark. Alternate light and dark; inside `.lp-container`; research + options + videos first.
-- Words in section 3 to re-confirm with the owner: the eight headlines and sentences, the closing line "Likes don’t pay. Now you know what did." and the intro note "Follow one founder’s first campaign. One product, three creators." (all in `components/landing/journey/content.ts`).
+- Words in section 3 to re-confirm with the owner: the four headlines, sentences and "No more" lines, the closing line "Likes don’t pay. Now you know what did." and the note "An example campaign. Names and numbers are made up." (all in `components/landing/journey/content.ts`).
 - Docs that look stale next to the product: `frontend/content/docs/faq.mdx` says tracking is "YouTube today" and `index.mdx` still quotes "$49/mo planned" while pricing says $12 and $29.
 - Phone version of section 2 is plain stacked cards: worth a designed mobile pass.
 - At 1280×720 the arc hides the number above the current one (it would touch the title); fine for now.
