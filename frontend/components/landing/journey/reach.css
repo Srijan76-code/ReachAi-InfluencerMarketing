@@ -1,32 +1,45 @@
-/* Reach out: this card's own styles. Shared pieces (card, field, pill, button, avatar, bubble) live in journey.css. */
-/* follow-up row (Reach out) */
-.jn .jn-fu { display: flex; align-items: center; justify-content: space-between; height: 32px; margin-top: 14px; }
-.jn .jn-fu .l { display: flex; align-items: center; gap: 8px; }
-.jn .jn-fu svg.clk { width: 20px; height: 20px; }
-.jn .jn-tog { display: flex; align-items: center; gap: 8px; font-weight: 500; }
-.jn .jn-tog .tr { position: relative; width: 36px; height: 20px; border-radius: 999px; background: rgba(20, 20, 19, 0.16); overflow: hidden; }
-.jn .jn-tog .tr .fill { position: absolute; inset: 0; background: var(--jn-good); opacity: 0; }
-.jn .jn-tog .tr .kn { position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.3); }
+/* Reach out: this card's own styles. Shared pieces (card, caret, photo) live in journey.css.
+   One grid: four equal columns. The video takes the first, the email the other three, and each channel mark is
+   centred under one column, so the first mark sits right under the video. Padding 32 keeps every box clear of the
+   96px card corner (the nearest corner of any box is 21px or more from the curve).
+   Type: 14 (what you read), 12 (labels, the video's title), 11 (the tag on the video). Spacing: 4 8 12 16 24 32. */
 
-/* ---- beat 2, Reach out ---- */
-.jn .ra-top { display: flex; gap: 18px; }
-.jn .ra-video { position: relative; width: 118px; height: 200px; flex: none; border-radius: 20px; corner-shape: var(--sq); overflow: hidden; background: var(--jn-soft); }
+.jn .jn-layer.ra { --gap: 12px; padding: 32px; font-size: 14px; line-height: 20px; }
+
+/* ---- the email, with the video beside it ---- */
+.jn .ra-top { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gap); }
+.jn .ra-video { position: relative; grid-column: 1; overflow: hidden; border-radius: 24px; corner-shape: var(--sq); background: var(--jn-soft); }
 .jn .ra-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.jn .ra-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.62) 100%); }
-.jn .ra-play { position: absolute; z-index: 1; left: 50%; top: 46%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(255, 255, 255, 0.88); }
-.jn .ra-play::after { content: ""; position: absolute; left: 11px; top: 9px; border: 6px solid transparent; border-left: 9px solid var(--jn-ink); }
-.jn .ra-vt { position: absolute; z-index: 1; left: 9px; right: 9px; bottom: 9px; color: #fff; font-size: 11px; line-height: 14px; font-weight: 500; }
-.jn .ra-from { position: absolute; z-index: 2; left: 7px; top: 7px; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; background: #fff; color: var(--jn-good); font-size: 10px; font-weight: 500; opacity: 0; white-space: nowrap; }
-.jn .ra-mail { flex: 1; min-width: 0; }
-.jn .ra-to { display: flex; align-items: center; gap: 10px; }
-.jn .ra-to .jn-t3 { line-height: 13px; }
+.jn .ra-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.66) 100%); }
+.jn .ra-play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+.jn .ra-play circle { fill: rgba(255, 255, 255, 0.9); }
+.jn .ra-play path { fill: var(--jn-ink); stroke: var(--jn-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.jn .ra-vt { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; color: #fff; font-size: 12px; line-height: 16px; font-weight: 500; text-wrap: balance; }
+.jn .ra-from { position: absolute; z-index: 2; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: #fff; color: var(--jn-good); font-size: 11px; line-height: 1; font-weight: 500; opacity: 0; white-space: nowrap; }
+.jn .ra-from svg { flex: none; }
+
+.jn .ra-mail { grid-column: 2 / 5; min-width: 0; display: flex; flex-direction: column; }
+.jn .ra-head { display: grid; row-gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--jn-line); }
+.jn .ra-row { display: flex; align-items: center; height: 24px; min-width: 0; }
+.jn .ra-row .lab { font-size: 12px; line-height: 16px; color: var(--jn-sub); }
+.jn .ra-row > .lab:first-child { width: 56px; flex: none; }
+.jn .ra-row .who { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
+.jn .ra-row .who .jn-ph { box-shadow: none; }
+.jn .ra-row .val { font-weight: 500; white-space: nowrap; }
 .jn .ra-via { margin-left: auto; }
-.jn .ra-sub { margin-top: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--jn-line); font-size: 13px; font-weight: 500; min-height: 30px; }
-.jn .ra-sub .jn-t3 { font-weight: 400; margin-right: 4px; }
-.jn .ra-body { margin-top: 10px; font-size: 13.5px; line-height: 21px; min-height: 126px; }
-.jn .ra-body .hl { background: linear-gradient(transparent 64%, rgba(47, 125, 87, 0.28) 64%); }
-.jn .ra-chans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
-.jn .ra-ch { --on: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 1px solid var(--jn-line); border-radius: 20px; corner-shape: var(--sq); text-align: center; }
-.jn .ra-ch .ic { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--jn-ink) calc(var(--on) * 100%), var(--jn-soft)); color: color-mix(in srgb, var(--jn-bg) calc(var(--on) * 100%), var(--jn-ink)); }
-.jn .ra-ch .nm { font-size: 12.5px; font-weight: 500; }
-.jn .ra-ch .st { font-size: 11px; line-height: 14px; color: var(--jn-sub); min-height: 28px; }
+.jn .ra-body { margin-top: 24px; line-height: 22px; min-height: 66px; }
+.jn .ra-body .hl { margin: 0 -3px; padding: 0 3px; border-radius: 6px; corner-shape: var(--sq); background: rgba(47, 125, 87, 0.14); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.jn .ra-body .hl:empty { background: none; padding: 0; margin: 0; }
+
+/* ---- the channels: marks only, each on its own round tile; the tile that sends turns to ink ---- */
+.jn .ra-chans { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gap); margin-top: 24px; }
+.jn .ra-ch { --on: 0; justify-self: center; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--jn-ink) calc(var(--on) * 100%), var(--jn-soft)); color: color-mix(in srgb, var(--jn-bg) calc(var(--on) * 100%), color-mix(in srgb, var(--jn-ink) 66%, transparent)); }
+
+/* ---- the follow-up ---- */
+.jn .ra-fu { display: flex; align-items: center; justify-content: space-between; height: 24px; margin-top: 24px; padding-top: 24px; box-sizing: content-box; border-top: 1px solid var(--jn-line); }
+.jn .ra-fu .l { display: flex; align-items: center; gap: 8px; }
+.jn .ra-fu svg.clk { width: 20px; height: 20px; flex: none; }
+.jn .ra-fu .tog { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+.jn .ra-fu .tr { position: relative; width: 40px; height: 24px; border-radius: 999px; background: rgba(20, 20, 19, 0.16); overflow: hidden; }
+.jn .ra-fu .fill { position: absolute; inset: 0; background: var(--jn-good); opacity: 0; }
+.jn .ra-fu .kn { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.3); }

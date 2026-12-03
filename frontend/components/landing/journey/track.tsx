@@ -13,6 +13,9 @@ const TOTAL = { signups: CREATORS.reduce((n, c) => n + c.signups, 0), spent: CRE
 const PER = TOTAL.spent / TOTAL.signups;
 const tone = (c: Creator) => (c.verdict === "Rebook" ? "good" : "bad");
 
+/** the one-line reason under each name (short, so every row has the same shape) */
+const WHY: Record<Creator["key"], string> = { tomas: "Most signups", jonas: "Cheapest signups", nia: "Fewest signups" };
+
 const PayNote = () => (
   <div className="tk-pay jn-t3" data-r="pay">
     <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l2 2 3.6-4" /></svg>
@@ -20,10 +23,14 @@ const PayNote = () => (
   </div>
 );
 
+/** the summary: the one big number on the left, two supporting figures on the right sharing the table's right edge */
 const Totals = () => (
   <div className="tk-top" data-r="tot">
-    <div className="tk-big"><b className="jn-mono" data-r="t1">0</b><span className="jn-t3">signups in 14 days</span></div>
-    <div className="tk-big r"><b className="jn-mono" data-r="t2">$0.00</b><span className="jn-t3">per signup</span></div>
+    <div className="tk-hero"><b className="jn-mono" data-r="t1">0</b><span className="jn-t3">signups in 14 days</span></div>
+    <dl className="tk-sub">
+      <div><dt className="jn-t3">Spent</dt><dd className="jn-mono" data-r="t3">$0</dd></div>
+      <div><dt className="jn-t3">Per signup</dt><dd className="jn-mono" data-r="t2">$0.00</dd></div>
+    </dl>
   </div>
 );
 
@@ -45,6 +52,7 @@ function totals(root: HTMLElement, m: number, a: number, b: number) {
   const k = eq(seg(m, a + 0.02, b));
   setText(r.one("t1"), fmtN(TOTAL.signups * k));
   setText(r.one("t2"), "$" + (PER * k).toFixed(2));
+  setText(r.one("t3"), "$" + fmtN(TOTAL.spent * k));
 }
 
 function Scoreboard() {
@@ -52,28 +60,32 @@ function Scoreboard() {
     <div className="jn-card">
       <div className="jn-layer tk">
         <Totals />
-        <div className="tk-head jn-t3" data-r="head"><span /><span>Creator</span><span>Views against signups</span><span>Per signup</span><span /></div>
-        {ORDER.map((c) => (
-          <div className="tk-row" data-r="row" data-tone={tone(c)} key={c.key}>
-            <Photo c={c} size={40} />
-            <div className="tk-nm">
-              <div className="jn-t2m">{c.first}</div>
-              <div className="jn-t3 tk-why" data-r="why">{c.verdictWhy}</div>
-            </div>
-            <div className="tk-bars">
-              <div className="tk-bar v"><i data-r="vb" /></div>
-              <div className="tk-bar s"><i data-r="sb" /></div>
-              <span className="jn-t3 tk-bl"><span className="jn-mono" data-v={c.views}>0</span> views · <span className="jn-mono" data-v={c.signups}>0</span> signups</span>
-            </div>
-            <div className="jn-mono tk-ps" data-v={c.perSignup} data-f="$">$0.00</div>
-            <span className="tk-v">
-              <Pill tone={tone(c)} data-r="verdict">{c.verdict}</Pill>
-              {c.verdict === "Rebook" && (
+        <div className="tk-head jn-t3" data-r="head">
+          <span className="h-cr">Creator</span>
+          <span className="h-lg"><span className="tk-key v">Views</span><span className="tk-key s">Signups</span></span>
+          <span className="h-r">Per signup</span>
+          <span className="h-r">Status</span>
+        </div>
+        <div className="tk-rows">
+          {ORDER.map((c) => (
+            <div className="tk-row" data-r="row" data-tone={tone(c)} key={c.key}>
+              <Photo c={c} size={40} />
+              <div className="tk-nm">
+                <div className="jn-t2m">{c.first}</div>
+                <div className="jn-t3 tk-why" data-r="why">{WHY[c.key]}</div>
+              </div>
+              <div className="tk-bars">
+                <div className="tk-line v"><div className="tk-bar v"><i data-r="vb" /></div><span className="jn-mono" data-v={c.views}>0</span></div>
+                <div className="tk-line s"><div className="tk-bar s"><i data-r="sb" /></div><span className="jn-mono" data-v={c.signups}>0</span></div>
+              </div>
+              <div className="jn-mono tk-ps" data-v={c.perSignup} data-f="$">$0.00</div>
+              <div className="tk-v">
+                <Pill tone={tone(c)} data-r="verdict">{c.verdict}</Pill>
                 <span className="tk-act" data-r="act"><span className="a1">Record ${c.paid} paid</span><span className="a2"><Check size={11} w={2.2} />Paid</span></span>
-              )}
-            </span>
-          </div>
-        ))}
+              </div>
+            </div>
+          ))}
+        </div>
         <PayNote />
       </div>
     </div>
@@ -92,7 +104,9 @@ const sceneScore: Scene = (root, m) => {
     countRow(row, k);
     r.sub(row, ".tk-bar.v i").style.transform = `scaleX(${((c.views / MAX_VIEWS) * k).toFixed(4)})`;
     r.sub(row, ".tk-bar.s i").style.transform = `scaleX(${((c.signups / MAX_SIGNUPS) * k).toFixed(4)})`;
-    put(r.all("verdict")[i], eq(seg(m, a + 0.17, a + 0.22)), 0, 0, lerp(0.85, 1, eq(seg(m, a + 0.17, a + 0.22))));
+    // the verdict first sits in the middle of its slot, then lifts to make room for the pay action below it
+    const lift = eq(seg(m, 0.8 + 0.04 * i, 0.84 + 0.04 * i));
+    put(r.all("verdict")[i], eq(seg(m, a + 0.17, a + 0.22)), 0, 15 * (1 - lift), lerp(0.85, 1, eq(seg(m, a + 0.17, a + 0.22))));
     // the verdict lands: good rows tint, the skipped row dims
     highlight(row, sine(seg(m, 0.7 + 0.03 * i, 0.78 + 0.03 * i)));
     put(r.all("why")[i], eq(seg(m, 0.76 + 0.03 * i, 0.82 + 0.03 * i)));
@@ -109,4 +123,4 @@ const sceneScore: Scene = (root, m) => {
   });
 };
 
-export const TRACK: BeatVariant = { Card: Scoreboard, scene: sceneScore, width: 560 };
+export const TRACK: BeatVariant = { Card: Scoreboard, scene: sceneScore, width: 620 };

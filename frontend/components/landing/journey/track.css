@@ -1,26 +1,53 @@
-/* Track: this card's own styles. Shared pieces (card, field, pill, button, avatar, bubble) live in journey.css. */
-/* ---- beat 4, Track ---- */
-.jn .tk-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
-.jn .tk-big { display: flex; flex-direction: column; gap: 2px; }
-.jn .tk-big.r { align-items: flex-end; }
-.jn .tk-big b { font-weight: 500; font-size: 34px; line-height: 38px; letter-spacing: -0.035em; }
-.jn .tk-head, .jn .tk-row { display: grid; grid-template-columns: 40px 112px 1fr 64px 108px; column-gap: 12px; align-items: center; }
-.jn .tk-head { padding: 0 8px 6px; }
-.jn .tk-row { --hi: 0; padding: 10px 8px; margin: 0 -8px; border-top: 1px solid var(--jn-line); border-radius: 16px; corner-shape: var(--sq); background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 9%), transparent); }
-.jn .tk-row[data-tone="bad"] > :not(.tk-v) { opacity: calc(1 - var(--hi) * 0.4); }
+/* Track: this card's own styles. Shared pieces (card, field, pill, button, avatar) live in journey.css.
+   Grid: the card pads 48 left and right; every text edge (big number, column heads, avatars, the note) sits on that line,
+   and the row tiles reach 16 beyond it so the tint never touches the text. Top and bottom pad 32. The card corner reaches
+   96, so nothing sits inside the curve: the nearest content corner is 48 in and 32 up, well outside it. */
+.jn .jn-layer.tk { padding: 32px 48px; }
+
+/* ---- summary: one big number (left) and two supporting figures (right), bottoms on one baseline ---- */
+.jn .tk-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+.jn .tk-hero { display: flex; flex-direction: column; }
+.jn .tk-hero b { font-weight: 500; font-size: 44px; line-height: 48px; letter-spacing: -0.035em; }
+.jn .tk-sub { display: flex; flex-direction: column; gap: 4px; width: 148px; margin: 0 0 -1px; } /* -1: the last figure shares the big number's label baseline */
+.jn .tk-sub > div { display: flex; justify-content: space-between; align-items: baseline; }
+.jn .tk-sub dt { margin: 0; }
+.jn .tk-sub dd { margin: 0; font-size: 14.5px; line-height: 20px; font-weight: 500; text-align: right; }
+
+/* ---- the table: one grid for the head and every row ---- */
+.jn .tk-head, .jn .tk-row { display: grid; grid-template-columns: 40px 104px minmax(0, 1fr) 56px 112px; column-gap: 16px; align-items: center; }
+.jn .tk-head { margin-bottom: 8px; }
+.jn .tk-head .h-cr { grid-column: 1 / 3; }
+.jn .tk-head .h-r { text-align: right; white-space: nowrap; }
+.jn .tk-head .h-lg { display: flex; gap: 16px; }
+.jn .tk-key { display: inline-flex; align-items: center; gap: 6px; }
+.jn .tk-key::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(20, 20, 19, 0.3); }
+.jn .tk-key.s::before { background: var(--jn-ink); }
+
+.jn .tk-rows { display: flex; flex-direction: column; gap: 8px; }
+.jn .tk-row { --hi: 0; height: 72px; margin: 0 -16px; padding: 0 16px; border-radius: 20px; corner-shape: var(--sq); background: var(--jn-soft); }
+.jn .tk-row[data-tone="good"] { background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 10%), var(--jn-soft)); }
+/* the skipped row only dims its pictures; its text stays at full contrast */
+.jn .tk-row[data-tone="bad"] :is(.jn-ph, .tk-bar) { opacity: calc(1 - var(--hi) * 0.5); }
 .jn .tk-nm { min-width: 0; }
-.jn .tk-why { font-size: 11.5px; line-height: 15px; }
-.jn .tk-bars { min-width: 0; }
-.jn .tk-bar { height: 6px; border-radius: 3px; background: rgba(20, 20, 19, 0.06); overflow: hidden; margin-bottom: 4px; }
+.jn .tk-why { white-space: nowrap; }
+
+.jn .tk-bars { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.jn .tk-line { display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 8px; align-items: center; font-size: 12px; line-height: 16px; }
+.jn .tk-line > span { text-align: right; color: var(--jn-sub); }
+.jn .tk-line.s > span { color: var(--jn-ink); font-weight: 500; }
+.jn .tk-bar { height: 6px; border-radius: 3px; background: rgba(20, 20, 19, 0.07); overflow: hidden; }
 .jn .tk-bar i { display: block; height: 100%; width: 100%; border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0); }
 .jn .tk-bar.v i { background: rgba(20, 20, 19, 0.3); }
 .jn .tk-bar.s i { background: var(--jn-ink); }
-.jn .tk-bl { display: block; font-size: 11px; line-height: 14px; white-space: nowrap; }
-.jn .tk-ps { text-align: right; font-weight: 500; }
+
+.jn .tk-ps { text-align: right; font-size: 14.5px; line-height: 20px; font-weight: 500; }
+
+/* status: the verdict pill over the pay action, both on the right edge */
 .jn .tk-v { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.jn .tk-v .jn-pill { font-size: 12px; }
 .jn .tk-act { display: grid; justify-items: end; }
-.jn .tk-act > * { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
-.jn .tk-act .a1 { border: 1px solid var(--jn-line2); }
+.jn .tk-act > * { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; corner-shape: var(--sq); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.jn .tk-act .a1 { border-color: var(--jn-line2); }
 .jn .tk-act .a2 { color: var(--jn-good); opacity: 0; }
-.jn .tk-pay { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-.jn .tb .tk-top { margin-top: 14px; margin-bottom: 0; }
+
+.jn .tk-pay { display: flex; align-items: center; gap: 8px; margin-top: 24px; }

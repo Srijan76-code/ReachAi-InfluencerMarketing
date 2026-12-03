@@ -1,14 +1,12 @@
 // Beat 2, Reach out. One message written from their video, sent from Gmail, then a follow-up.
 import { PITCH, TOMAS } from "./content";
 import { clamp, eq, put, refs, seg, sine, typeInto, typeSegs, vis } from "./anim";
-import { ChannelMark, type Channel } from "./icons";
 import { Check, Photo, type BeatVariant, type Scene } from "./parts";
+import { REACH_CHANNELS, ReachMark } from "./reach-marks";
 import "./reach.css";
 
-const CHANNELS: Channel[] = ["email", "instagram", "x", "linkedin"];
-
 const FollowUp = () => (
-  <div className="jn-fu" data-r="fu">
+  <div className="ra-fu" data-r="fu">
     <div className="l">
       <svg className="clk" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
         <circle cx="10" cy="10" r="8" />
@@ -16,7 +14,7 @@ const FollowUp = () => (
       </svg>
       <span>{PITCH.followUp}</span>
     </div>
-    <div className="jn-tog"><span>{PITCH.autopilot}</span><span className="tr"><span className="fill" data-r="fill" /><span className="kn" data-r="kn" /></span></div>
+    <div className="tog"><span>{PITCH.autopilot}</span><span className="tr"><span className="fill" data-r="fill" /><span className="kn" data-r="kn" /></span></div>
   </div>
 );
 
@@ -40,23 +38,30 @@ function ReachCard() {
           <div className="ra-video" data-r="vid">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={TOMAS.post} alt="" draggable={false} />
-            <span className="ra-play" aria-hidden />
+            <svg className="ra-play" viewBox="0 0 36 36" aria-hidden><circle cx="18" cy="18" r="18" /><path d="M14.6 11.6 25 18 14.6 24.4z" /></svg>
             <span className="ra-vt">{TOMAS.postTitle}</span>
             <span className="ra-from" data-r="from"><Check size={10} w={2.2} />In their video</span>
           </div>
           <div className="ra-mail">
-            <div className="ra-to"><Photo c={TOMAS} size={28} /><div><div className="jn-t3">To</div><div className="jn-t2m">{TOMAS.name}</div></div><span className="jn-t3 ra-via">via Gmail</span></div>
-            <div className="ra-sub"><span className="jn-t3">Subject</span> <span data-r="sub" /></div>
+            <div className="ra-head">
+              <div className="ra-row ra-to">
+                <span className="lab">To</span>
+                <span className="who"><Photo c={TOMAS} size={20} />{TOMAS.name}</span>
+                <span className="lab ra-via">via Gmail</span>
+              </div>
+              <div className="ra-row">
+                <span className="lab">Subject</span>
+                <span className="val" data-r="sub" />
+              </div>
+            </div>
             <div className="ra-body"><span data-r="s1" /><span className="hl" data-r="s2" /><span data-r="s3" /><i className="jn-caret" data-r="c1" /></div>
           </div>
         </div>
         <div className="ra-chans">
-          {CHANNELS.map((c) => (
-            <div className="ra-ch" data-r="chan" key={c}>
-              <span className="ic"><ChannelMark channel={c} size={18} /></span>
-              <span className="nm">{PITCH.channels[c].label}</span>
-              <span className={`st${c === "email" ? " go" : ""}`} data-r="st">{PITCH.channels[c].note}</span>
-            </div>
+          {REACH_CHANNELS.map((c) => (
+            <span className="ra-ch" data-r="chan" role="img" aria-label={c.label} key={c.key}>
+              <ReachMark channel={c.key} />
+            </span>
           ))}
         </div>
         <FollowUp />
@@ -76,14 +81,11 @@ const scene: Scene = (root, m) => {
   r.all("chan").forEach((c, i) => {
     const a = 0.52 + 0.025 * i;
     const o = eq(seg(m, a, a + 0.05));
-    put(c, o, 0, 5 * (1 - o), 1);
-    // only Gmail is sent by ReachAI: it lights up in full ink; the others stay quiet ("You send it")
-    const on = i === 0 ? sine(seg(m, 0.62, 0.68)) : 0;
-    c.style.setProperty("--on", on.toFixed(3));
-    const st = r.all("st")[i];
-    st.style.color = i === 0 ? `color-mix(in srgb,var(--jn-good) ${(on * 100).toFixed(0)}%,var(--jn-sub))` : "";
+    put(c, o, 0, 0, 0.88 + 0.12 * o);
+    // only Gmail is sent by ReachAI: its tile turns to full ink; the others stay quiet
+    c.style.setProperty("--on", (i === 0 ? sine(seg(m, 0.62, 0.68)) : 0).toFixed(3));
   });
   followUp(root, m, 0.74, 0.84);
 };
 
-export const REACH: BeatVariant = { Card: ReachCard, scene, width: 500 };
+export const REACH: BeatVariant = { Card: ReachCard, scene, width: 580 };

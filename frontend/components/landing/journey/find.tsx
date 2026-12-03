@@ -18,10 +18,10 @@ const VOTE_AT = [0.79, 0.82, 0.86, 0.9];
 
 function FindCard() {
   return (
-    <div className="jn-card">
+    <div className="jn-card fd">
       {/* A: the form */}
-      <div className="jn-layer jn-spread" data-r="a">
-        <div className="jn-t2m">New campaign</div>
+      <div className="jn-layer fd-a" data-r="a">
+        <div className="fd-head"><span className="fd-title">New campaign</span></div>
         <div>
           <div className="jn-lbl">Your site</div>
           <div className="jn-field">
@@ -31,13 +31,16 @@ function FindCard() {
             <Pill tone="good" data-r="chip"><Check />Read your site</Pill>
           </div>
         </div>
-        <div className="jn-prod" data-r="prod">
-          <span className="jn-mono-logo">P</span>
-          <div className="jn-prod-t">
-            <div className="jn-t2m" data-r="pn" />
-            <div className="jn-t3" data-r="pd" />
+        <div className="fd-slot">
+          <div className="fd-hint" data-r="hint">We read your site and fill in the rest.</div>
+          <div className="fd-prod" data-r="prod">
+            <span className="fd-logo">P</span>
+            <div className="fd-prod-t">
+              <div className="fd-name" data-r="pn" />
+              <div className="fd-small" data-r="pd" />
+            </div>
+            <Pill data-r="pp">{TYPED.price}</Pill>
           </div>
-          <Pill data-r="pp">{TYPED.price}</Pill>
         </div>
         <div>
           <div className="jn-lbl">Budget</div>
@@ -51,66 +54,68 @@ function FindCard() {
       </div>
 
       {/* B: the ranked list */}
-      <div className="jn-layer" data-r="b">
-        <div className="jn-hrow">
-          <span className="jn-t2m"><span data-r="n1">31</span> creators kept, <span data-r="n2">347</span> checked</span>
-          <span className="jn-t3">Fit</span>
+      <div className="jn-layer fd-b" data-r="b">
+        <div className="fd-head">
+          <span className="fd-title"><span className="jn-mono" data-r="n1">31</span> creators kept, <span className="jn-mono" data-r="n2">347</span> checked</span>
+          <span className="fd-small">Best fit first</span>
         </div>
-        <div className="jn-rows">
+        <div className="fd-rows">
           {CREATORS.map((c) => (
-            <div className="jn-crow" data-r="row" key={c.key}>
-              <Photo c={c} size={44} />
-              <div className="jn-cmain">
-                <div className="jn-nm"><span className="jn-t2m">{c.name}</span>{c.tags.map((t) => <Pill key={t.label} tone={t.tone}>{t.label}</Pill>)}</div>
-                <div className="jn-why">{c.why}</div>
-                <div className="jn-meta">{c.meta}</div>
-                <div className="jn-bar"><i /></div>
+            <div className="fd-crow" data-r="row" key={c.key}>
+              <Photo c={c} size={48} />
+              <div className="fd-cmain">
+                <div className="fd-nm"><span className="fd-name">{c.name}</span>{c.tags.map((t) => <Pill key={t.label} tone={t.tone}>{t.label}</Pill>)}</div>
+                <div className="fd-why">{c.why}</div>
+                <div className="fd-small">{c.meta}</div>
+                <div className="fd-bar"><i /></div>
               </div>
-              <div className="jn-sc jn-mono" data-r="sc">{c.fit}</div>
+              <div className="fd-sc"><span className="jn-mono" data-r="sc">{c.fit}</span><span className="fd-small">Fit</span></div>
             </div>
           ))}
         </div>
-        <div className="jn-fitnote jn-t3" data-r="note">Fit = how well their content and audience match your buyer, not how many followers they have.</div>
+        <div className="fd-small" data-r="note">Fit means their audience matches your buyer, not their follower count.</div>
       </div>
 
       {/* C: the shortlist, shared */}
-      <div className="jn-layer" data-r="c">
-        <div className="jn-hrow">
-          <span className="jn-t2m">Shared with your team</span>
-          <span className="jn-linkchip" data-r="lk"><LinkIcon />{SHARE.link}</span>
+      <div className="jn-layer fd-c" data-r="c">
+        <div>
+          <div className="fd-head">
+            <span className="fd-title">Shared with your team</span>
+            <span className="fd-link" data-r="lk"><LinkIcon />{SHARE.link}</span>
+          </div>
+          <div className="fd-team" data-r="team">
+            <span className="fd-avs">{TEAM.map((p) => <Initials key={p.key} text={p.initials} tone={p.tone} size={28} />)}</span>
+            <span className="fd-small">{TEAM[0].name} and {TEAM[1].name} are looking now</span>
+          </div>
         </div>
-        <div className="jn-team" data-r="team">
-          <span className="jn-avs">{TEAM.map((p) => <Initials key={p.key} text={p.initials} tone={p.tone} />)}</span>
-          <span className="jn-t3">{TEAM[0].name} and {TEAM[1].name} are looking now</span>
-        </div>
-        <div className="jn-srows">
+        <div className="fd-srows">
           {CREATORS.map((c, ci) => (
-            <div className="jn-srow" data-r="srow" key={c.key}>
+            <div className="fd-srow" data-r="srow" key={c.key}>
               <Photo c={c} size={32} />
-              <span className="jn-t2m">{c.name}</span>
-              <span className="jn-votes">
+              <span className="fd-name">{c.name}</span>
+              <span className="fd-votes">
                 {VOTES.filter((v) => v[0] === ci).map(([, ti, kind]) => (
-                  <span className="jn-vote" data-r="vote" key={ti}>
-                    <Initials text={TEAM[ti].initials} tone={TEAM[ti].tone} size={26} />
-                    <span className={`jn-badge ${kind}`}>{kind === "ok" ? <Check size={8} w={2.4} /> : "?"}</span>
+                  <span className="fd-vote" data-r="vote" key={ti}>
+                    <Initials text={TEAM[ti].initials} tone={TEAM[ti].tone} size={28} />
+                    <span className={`fd-badge ${kind}`}>{kind === "ok" ? <Check size={8} w={2.4} /> : "?"}</span>
                   </span>
                 ))}
               </span>
             </div>
           ))}
         </div>
-        <div className="jn-cmts">
+        <div className="fd-cmts">
           {SHARE.comments.map((c) => {
             const p = TEAM.find((t) => t.key === c.by) ?? TEAM[0];
             return (
-              <div className="jn-cmt" data-r="cmt" key={c.by}>
-                <Initials text={p.initials} tone={p.tone} size={26} />
-                <div className="jn-bub"><span className="jn-dots" data-r="dots"><i /><i /><i /></span><span data-r="ct">{c.text}</span></div>
+              <div className="fd-cmt" data-r="cmt" key={c.by}>
+                <Initials text={p.initials} tone={p.tone} size={28} />
+                <div className="fd-bub"><span className="fd-dots" data-r="dots"><i /><i /><i /></span><span data-r="ct">{c.text}</span></div>
               </div>
             );
           })}
         </div>
-        <div className="jn-decide" data-r="decide"><Thumb size={13} /><span className="jn-mono">2</span> approved<span className="sep" />{SHARE.decision}</div>
+        <div className="fd-decide" data-r="decide"><Thumb size={14} /><span className="jn-mono">2</span> approved<span className="sep" />{SHARE.decision}</div>
       </div>
     </div>
   );
@@ -120,12 +125,13 @@ const scene: Scene = (root, m, t) => {
   const r = refs(root);
   const wrap = r.one("wrap");
   const W = wrap.querySelector<HTMLElement>(".jn-card")?.offsetWidth ?? 500;
-  const H = wrap.querySelector<HTMLElement>(".jn-card")?.offsetHeight ?? 400;
+  const H = wrap.querySelector<HTMLElement>(".jn-card")?.offsetHeight ?? 420;
   const btn = r.one("btn");
 
   // A: form
   typeInto(r.one("url"), TYPED.url, seg(m, 0.02, 0.11));
   vis(r.one("c1"), m > 0.02 && m < 0.14);
+  put(r.one("hint"), 1 - eq(seg(m, 0.14, 0.18)));
   const chip = eq(seg(m, 0.12, 0.15));
   put(r.one("chip"), chip, 0, 0, lerp(0.9, 1, chip));
   const pr = eq(seg(m, 0.15, 0.2));
@@ -158,7 +164,7 @@ const scene: Scene = (root, m, t) => {
     const o = eq(seg(m, a, a + 0.04));
     put(row, o, 0, 10 * (1 - o), 1);
     const k = eq(seg(m, a + 0.02, a + 0.1));
-    r.sub(row, ".jn-bar i").style.transform = `scaleX(${((CREATORS[i].fit / 100) * k).toFixed(4)})`;
+    r.sub(row, ".fd-bar i").style.transform = `scaleX(${((CREATORS[i].fit / 100) * k).toFixed(4)})`;
     setText(r.all("sc")[i], Math.round(CREATORS[i].fit * k));
   });
   put(r.one("note"), eq(seg(m, 0.6, 0.64)));
@@ -189,4 +195,4 @@ const scene: Scene = (root, m, t) => {
   put(r.one("decide"), dec, 0, 6 * (1 - dec), clamp(lerp(0.96, 1, dec)));
 };
 
-export const FIND: BeatVariant = { Card: FindCard, scene, width: 500, cursor: true };
+export const FIND: BeatVariant = { Card: FindCard, scene, width: 540, cursor: true };

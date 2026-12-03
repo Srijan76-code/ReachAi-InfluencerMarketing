@@ -59,8 +59,8 @@
 .jn .jn-hdr .jn-hand { margin-top: 24px; }
 
 /* the title is the copy of step 0: it sits left of the first drop, like every beat's copy */
-.jn .jn-world .jn-hdr { left: 100px; width: 300px; text-align: left; }
-.jn .jn-world .jn-hdr h2 { font-size: 44px; width: auto; margin: 16px 0 0; }
+.jn .jn-world .jn-hdr { left: 100px; width: 250px; text-align: left; }
+.jn .jn-world .jn-hdr h2 { font-size: 36px; width: auto; margin: 16px 0 0; }
 
 /* all four corners of a card are the one that hugs the line's bend: line corner radius 100, card 40 px away, so 60 (reach 1.6 x 60 = 96) */
 .jn .jn-world .jn-card { border-radius: 96px; }

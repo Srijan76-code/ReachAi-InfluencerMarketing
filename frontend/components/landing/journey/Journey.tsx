@@ -38,8 +38,8 @@ const DESIGN_H = 720;
 // the staircase, in world px. Step j has its node N_j at (AX + j*DX, AY + j*DY); the camera keeps the current node at
 // the anchor (AX, AY) of the 1280 x 720 screen. Every corner is an Apple-style smoothed corner (60%, see ../squircle.ts), so
 // nothing is ever sharp and the line, the cards and the buttons share one kind of curve.
-const AX = 540, AY = 72; // where the current node sits on screen
-const DX = 700, DY = 550; // one step: run right, then drop
+const AX = 540, AY = 36; // where the current node sits on screen
+const DX = 800, DY = 586; // one step: run right, then drop
 const R = 100; // corner radius; with 60% smoothing a corner reaches P = 1.6 R along each edge
 const G = cornerGeom(R);
 const P = G.p;
@@ -140,7 +140,7 @@ export function Journey() {
           return { ...o, place };
         });
         // the title waits on step 0 (camera at rest), the closing line on step 5
-        hdr.style.top = `${AY + 180}px`;
+        hdr.style.top = `${252}px`;
         hdr.style.left = `${AX - CARD_GAP - COPY_W}px`; // same left edge as every step copy
         closing.style.left = `${nodeX(5) - AX}px`;
         closing.style.top = `${nodeY(5) - AY + 290}px`;
@@ -216,7 +216,8 @@ export function Journey() {
             vis(b.copy, active);
             if (!active) return;
             const m = plays[b.i];
-            b.wrap.style.opacity = "1";
+            // once the camera has all but reached the next step, the last sliver of this card at the top edge goes quietly
+            b.wrap.style.opacity = (1 - eq(seg(cs, b.uB + 0.86, b.uB + 0.99))).toFixed(3);
             b.wrap.style.transform = "none";
             // the copy is already there when the camera arrives; only its handwritten line is written, with the card
             b.copy.style.opacity = "1";

@@ -8,10 +8,9 @@ import { PARTS } from "@/components/landing/journey/beats";
 import { BeatBlock } from "@/components/landing/journey/JourneyWorld";
 import "@/components/landing/journey/journey.css";
 
-export function JourneyLab() {
-  const sp = typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search);
-  const [card, setCard] = useState(Number(sp.get("card") ?? 0));
-  const [m, setM] = useState(Number(sp.get("m") ?? 1));
+export function JourneyLab({ initialCard, initialM }: { initialCard: number; initialM: number }) {
+  const [card, setCard] = useState(initialCard);
+  const [m, setM] = useState(initialM);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const sec = box.current?.querySelector<HTMLElement>(".jn-beat");
