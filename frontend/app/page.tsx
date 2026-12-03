@@ -4,6 +4,7 @@ import { hand } from "./_landing/handFont";
 import { Hero } from "./_landing/Hero";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { StatementWheel } from "@/components/landing/problem/StatementWheel";
+import { Journey } from "@/components/landing/journey/Journey";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
         <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,401&display=swap" precedence="default" />
         <Hero />
         <StatementWheel />
+        <Journey />
       </main>
     </SmoothScroll>
   );

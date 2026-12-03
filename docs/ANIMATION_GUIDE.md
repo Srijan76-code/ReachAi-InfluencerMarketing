@@ -135,6 +135,14 @@ gsap.to(obj, {
 });
 ```
 
+### 8. A route the pen draws (sticky stage, one pure-function frame)
+Built: `frontend/components/landing/journey/Journey.tsx`. Use it when a long sequence must not feel like another pinned scene.
+- A tall track (`height: N * 100svh`) with a `position: sticky; top: 0; height: 100svh` stage inside it. No `pin: true`: a pin fights Lenis. Ancestors must not use `overflow: hidden` (use `overflow-x: clip`).
+- ONE `ScrollTrigger.create({ trigger: track, start: "top top", end: "bottom bottom", invalidateOnRefresh: true, onUpdate: s => draw(s.progress) })`. `draw(p)` is a pure function of progress: it sets every transform, opacity and `stroke-dashoffset` from `p`, so resizes, late fonts and re-measures can never leave anything half-moved (this replaces the "every tween is a fromTo" rule for this kind of scene). Lenis already smooths the scroll, so no extra scrub lag.
+- Recompute geometry in `layout()` on `ScrollTrigger.addEventListener("refresh", …)` and call `draw` again; remove the listener and kill the trigger in the matchMedia cleanup.
+- Holds: map progress to a stop position that holds, then eases to the next (`stopPos`). Give each stop about 0.6 of its slice to hold.
+- The motion tree is `hidden md:block md:motion-reduce:hidden` and `aria-hidden`; the plain list is `md:sr-only md:motion-reduce:not-sr-only`. Always write the compound `md:motion-reduce:` form.
+
 ## ScrollTrigger cheat sheet
 | Option | Meaning |
 |---|---|
