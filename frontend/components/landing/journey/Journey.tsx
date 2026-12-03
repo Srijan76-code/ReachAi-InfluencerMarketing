@@ -9,11 +9,11 @@
 // How it moves (docs/ANIMATION_GUIDE.md recipe 8): a tall track with a position:sticky stage (not a GSAP pin, which
 // fights Lenis) and ONE ScrollTrigger that only sets a target progress. A ticker eases the shown progress toward it.
 // render(p) is a pure function of the shown progress (timeline.ts has the one clock), so a resize, a late font or an
-// anchor jump can never leave anything half-moved. The ink never stops: it only slows around a node while that beat's
-// card plays, then speeds up to the next. The camera does the same (slow at a node, quick between nodes). A card
-// appears just after the camera leaves the last step and plays while the ink passes its node, so every card's
-// animation ends exactly when the next beat begins. Only transform and opacity change per frame, plus
-// stroke-dashoffset, clip-path on the handwritten line, and the card's own text.
+// anchor jump can never leave anything half-moved. Per step: the camera holds on the step while the ink draws
+// without a pause from its dot down the drop and along the tread to the next dot, and the card plays over that same
+// stretch (one shared progress, so both finish together); then the camera slides to the next step. Nothing fades.
+// Only transform and opacity change per frame, plus stroke-dashoffset, clip-path on the handwritten line, and the
+// card's own text.
 //
 // Phones, tablets under 1180px and reduced motion: no pin, the same four beats as a plain list with every card in
 // its finished state. On desktop that list is what screen readers read; the animated route is aria-hidden.
