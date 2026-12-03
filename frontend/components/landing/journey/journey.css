@@ -28,7 +28,7 @@
 .jn * { box-sizing: border-box; }
 
 /* reset for the journey's own markup only (the closing buttons keep the site's styles) */
-.jn :where(.jn-world, .jn-stack, .jn-hdr, .jn-mini) :where(*:not(.lp-container)) { margin: 0; padding: 0; }
+.jn :where(.jn-world, .jn-stack, .jn-hdr) :where(*:not(.lp-container)) { margin: 0; padding: 0; }
 .jn .jn-closing h2 { margin: 0; padding: 0; }
 
 .jn .jn-hand {
@@ -81,9 +81,11 @@
 .jn .jn-mask { overflow: hidden; padding-bottom: 4px; }
 .jn .jn-copy h3 { font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: -0.035em; }
 .jn .jn-copy .jn-body { margin-top: 12px; color: var(--jn-sub); }
-.jn .jn-copy .jn-nomore { margin-top: 16px; }
-.jn .jn-st { position: relative; display: inline-block; }
-.jn .jn-st i { position: absolute; left: -2px; right: -2px; top: 54%; height: 1.5px; background: var(--jn-sub); transform-origin: 0 50%; transform: scaleX(0); }
+.jn .jn-copy .jn-nomore { margin-top: 36px; }
+.jn .jn-arrow { display: block; margin-top: 8px; margin-left: 6px; color: var(--jn-sub); overflow: visible; }
+.jn .jn-arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.jn .jn-lab { position: absolute; z-index: 2; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--jn-sub); white-space: nowrap; text-align: right; transition: color 0.4s ease; }
+.jn .jn-lab.on { color: var(--jn-ink); }
 
 /* card: the real app's look, a hairline edge and almost no shadow. Layers share one grid cell, so the card is exactly
    as tall as its tallest layer (no dead space). */
@@ -265,13 +267,6 @@
 .jn .jn-cta.p { background: var(--jn-ink); color: var(--jn-bg); }
 
 /* mini route: the same path, small, with the four labelled bends */
-.jn .jn-mini { position: absolute; right: 24px; top: 24px; z-index: 20; width: 112px; height: 176px; }
-.jn .jn-mini svg { position: absolute; right: 0; top: 0; overflow: visible; }
-.jn .jn-mini .jn-ml { position: absolute; left: 0; width: 56px; text-align: right; font-size: 12px; line-height: 16px; color: var(--jn-sub); margin-top: -8px; }
-.jn .jn-mini .jn-ml.on { color: var(--jn-ink); font-weight: 500; }
-.jn .jn-mg { fill: none; stroke: rgba(20, 20, 19, 0.22); stroke-width: 1.5; stroke-linecap: round; }
-.jn .jn-mi { fill: none; stroke: var(--jn-ink); stroke-width: 1.5; }
-.jn .jn-md { fill: var(--jn-bg); stroke: rgba(20, 20, 19, 0.4); stroke-width: 1.25; }
 
 /* stacked list: phones / tablets and reduced motion (no sticky stage, no cursors) */
 .jn .jn-stack { padding: 96px 0; }
@@ -293,7 +288,6 @@
 /* before the script runs (and between beats) nothing of the animated world shows except the title */
 .jn .jn-world .jn-cardwrap, .jn .jn-world .jn-copy, .jn .jn-world .jn-num { visibility: hidden; }
 .jn .jn-world .jn-closing h2, .jn .jn-world .jn-closing .btns { opacity: 0; }
-.jn .jn-md.done { fill: var(--jn-ink); }
 
 /* a clear keyboard focus ring on the closing buttons */
 .jn .jn-cta:focus-visible { outline: 2px solid var(--jn-ink); outline-offset: 3px; }

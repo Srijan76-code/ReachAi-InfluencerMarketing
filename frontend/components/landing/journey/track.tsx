@@ -108,5 +108,4 @@ const sceneScore: Scene = (root, m) => {
   });
 };
 
-/** strike: where in the beat (0..1) the "No more" line is struck out */
-export const TRACK: BeatVariant = { Card: Scoreboard, scene: sceneScore, width: 560, strike: 0.72 };
+export const TRACK: BeatVariant = { Card: Scoreboard, scene: sceneScore, width: 560 };

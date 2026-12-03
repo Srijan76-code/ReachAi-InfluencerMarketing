@@ -85,5 +85,4 @@ const scene: Scene = (root, m) => {
   followUp(root, m, 0.74, 0.84);
 };
 
-/** strike: where in the beat (0..1) the "No more" line is struck out */
-export const REACH: BeatVariant = { Card: ReachCard, scene, width: 500, strike: 0.64 };
+export const REACH: BeatVariant = { Card: ReachCard, scene, width: 500 };

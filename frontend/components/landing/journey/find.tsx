@@ -188,5 +188,4 @@ const scene: Scene = (root, m, t) => {
   put(r.one("decide"), dec, 0, 6 * (1 - dec), clamp(lerp(0.96, 1, dec)));
 };
 
-/** strike: where in the beat (0..1) the "No more" line is struck out, once the list has landed */
-export const FIND: BeatVariant = { Card: FindCard, scene, width: 500, cursor: true, strike: 0.58 };
+export const FIND: BeatVariant = { Card: FindCard, scene, width: 500, cursor: true };

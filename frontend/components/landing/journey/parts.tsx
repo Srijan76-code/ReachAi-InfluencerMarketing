@@ -4,7 +4,7 @@ import type { Creator } from "./content";
 
 export type Scene = (root: HTMLElement, m: number, t: number) => void;
 /** one variant of one beat: its markup, how it plays, and the width of its card */
-export type BeatVariant = { Card: () => ReactNode; scene: Scene; width: number; cursor?: boolean; strike: number };
+export type BeatVariant = { Card: () => ReactNode; scene: Scene; width: number; cursor?: boolean };
 
 export const Check = ({ size = 12, w = 1.8 }: { size?: number; w?: number }) => (
   <svg width={size} height={size} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden>

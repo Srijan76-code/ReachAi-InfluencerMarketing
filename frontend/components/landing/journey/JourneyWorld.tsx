@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { BEATS, JOURNEY } from "./content";
 import { Cursor, type BeatVariant } from "./parts";
 
-/** the copy of one beat: headline, one sentence and the handwritten "No more" line that is struck out as the card plays */
+/** the copy of one beat: headline, one sentence, and a handwritten line with a small curved arrow toward the card */
 function Copy({ i }: { i: number }) {
   const b = BEATS[i];
   return (
@@ -15,13 +15,11 @@ function Copy({ i }: { i: number }) {
         <h3 data-r="h">{b.headline}</h3>
       </div>
       <p className="jn-body" data-r="bd">{b.text}</p>
-      <p className="jn-nomore jn-hand" data-r="nm">
-        {JOURNEY.noMore}{" "}
-        <span className="jn-st">
-          {b.no}
-          <i data-r="stl" />
-        </span>
-      </p>
+      <p className="jn-nomore jn-hand" data-r="nm">{b.note}</p>
+      <svg className="jn-arrow" viewBox="0 0 64 36" width="52" height="29" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path data-r="ap" pathLength={1} d="M3 5 C 12 30, 38 34, 58 14" />
+        <path data-r="ap" pathLength={1} d="M48.5 11.5 L58 14 L55 23" />
+      </svg>
     </div>
   );
 }

@@ -12,7 +12,6 @@ export const JOURNEY = {
   end: "Likes don’t pay. Now you know what did.",
   primary: "Start free",
   secondary: "See the demo",
-  noMore: "No more:",
 } as const;
 
 export type BeatKey = "find" | "reach" | "agree" | "track";
@@ -26,15 +25,15 @@ export type Beat = {
   headline: string;
   /** one short sentence */
   text: string;
-  /** what the founder no longer does (handwritten, struck through) */
-  no: string;
+  /** the handwritten line under the copy: what the founder is spared, in its own words */
+  note: string;
 };
 
 export const BEATS: Beat[] = [
-  { key: "find", n: 1, name: "Find", headline: "Paste your site. Get creators who fit.", text: "We read your page, then rank creators by how well they match your buyer.", no: "scrolling channels and guessing" },
-  { key: "reach", n: 2, name: "Reach out", headline: "A personal message to each, written for you.", text: "From their real videos. Follow-ups run by themselves.", no: "writing pitches one by one" },
-  { key: "agree", n: 3, name: "Agree", headline: "You say yes. Nothing is agreed without you.", text: "ReachAI reads each reply and drafts your move. You approve it.", no: "haggling by email" },
-  { key: "track", n: 4, name: "Track and rebook", headline: "See who actually brought signups.", text: "Posts are found and counted each day. Add one snippet to count signups.", no: "pasting links and checking by hand" },
+  { key: "find", n: 1, name: "Find", headline: "Paste your site. Get creators who fit.", text: "We read your page, then rank creators by how well they match your buyer.", note: "Never scroll channels and guess again." },
+  { key: "reach", n: 2, name: "Reach out", headline: "A personal message to each, written for you.", text: "From their real videos. Follow-ups run by themselves.", note: "Forget writing pitches one by one." },
+  { key: "agree", n: 3, name: "Agree", headline: "You say yes. Nothing is agreed without you.", text: "ReachAI reads each reply and drafts your move. You approve it.", note: "Say goodbye to haggling by email." },
+  { key: "track", n: 4, name: "Track and rebook", headline: "See who actually brought signups.", text: "Posts are found and counted each day. Add one snippet to count signups.", note: "No more pasting links and checking by hand." },
 ];
 
 /** The three made-up creators. Photos and post stills are placeholders: replace the files, keep the names. */

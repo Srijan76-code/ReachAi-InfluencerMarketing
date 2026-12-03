@@ -126,5 +126,4 @@ const scene: Scene = (root, m, t) => {
   threadScene(root, m, t);
 };
 
-/** strike: where in the beat (0..1) the "No more" line is struck out */
-export const AGREE: BeatVariant = { Card: AgreeCard, scene, width: 560, cursor: true, strike: 0.84 };
+export const AGREE: BeatVariant = { Card: AgreeCard, scene, width: 560, cursor: true };
