@@ -30,7 +30,7 @@ import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
 import { BEAT_U, clockOfP } from "./timeline";
 import "./journey.css";
 
-const SCREENS = 17; // scroll length of the whole route, in screen heights: about 2.9 per step, the same for every step
+const SCREENS = 14; // scroll length of the whole route, in screen heights: about 2.6 per step, the same for every step
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
 const DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
