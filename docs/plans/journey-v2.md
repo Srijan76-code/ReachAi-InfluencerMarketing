@@ -73,6 +73,6 @@ Full prompts go in `docs/plans/portrait-prompts.md` once the options are picked.
 6. Audit, checks and docs (10).
 
 ## Status (Dec 3)
-- Built and checked at 1440x900, 1280x720 and 390: Find (form, list, team share), Reach A/B/C, Agree A/B, Track A/B/C, app and frameless looks.
-- Open: the owner picks the winners (Reach, Agree, Track, card style), then delete `Switcher.tsx`, `variants.ts` and the losing variants; the owner replaces the placeholder photos in `frontend/public/landing/creators/` (prompts in `portrait-prompts.md`).
-- Not checked: reduced motion, 1920x1080, 1024x768, a real fast scroll in a visible window.
+- Owner's picks: Reach A (from their video), Agree A (inbox and thread), Track C (close the loop), app-window cards. Losing variants, the frameless look and the comparison switcher are deleted.
+- Scroll fix (owner, Dec 3): the road is FIXED in the centre; only the ink moves. No camera, no drift, nothing drawn behind a card. Cards and copy swap sides each beat.
+- Open: the owner replaces the placeholder photos in `frontend/public/landing/creators/` (prompts in `portrait-prompts.md`); re-check phone (390) and reduced motion after the fixed-road change; PR.

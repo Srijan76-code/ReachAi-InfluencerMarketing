@@ -1,7 +1,5 @@
-// Beat 4, Track and rebook. Three ways to tell it, for the owner to compare:
-//  A  a scoreboard: the sum, then one row per creator with views against signups, the cost of one signup and a verdict
-//  B  a funnel per creator: views, clicks, signups, cost, with the conversion between each step
-//  C  like A, but it ends in actions: record the payment, rebook
+// Beat 4, Track and rebook. A scoreboard: the sum, then one row per creator with views against signups, the cost of one
+// signup and a verdict, ending in actions (record the payment you made, rebook).
 // Numbers add up: 19 + 14 + 11 = 44 signups, $270 + $150 + $560 = $980, $980 / 44 = $22.27.
 import { CREATORS, TOMAS, JONAS, NIA, type Creator } from "./content";
 import { eq, fmtN, lerp, put, refs, seg, setText, sine } from "./anim";
@@ -48,9 +46,7 @@ function totals(root: HTMLElement, m: number, a: number, b: number) {
   setText(r.one("t2"), "$" + (PER * k).toFixed(2));
 }
 
-/* ---------------- A (and C): the scoreboard ---------------- */
-
-function Scoreboard({ actions }: { actions?: boolean }) {
+function Scoreboard() {
   return (
     <div className="jn-card">
       <div className="jn-layer tk">
@@ -71,7 +67,7 @@ function Scoreboard({ actions }: { actions?: boolean }) {
             <div className="jn-mono tk-ps" data-v={c.perSignup} data-f="$">$0.00</div>
             <span className="tk-v">
               <Pill tone={tone(c)} data-r="verdict">{c.verdict}</Pill>
-              {actions && c.verdict === "Rebook" && (
+              {c.verdict === "Rebook" && (
                 <span className="tk-act" data-r="act"><span className="a1">Record ${c.paid} paid</span><span className="a2"><Check size={11} w={2.2} />Paid</span></span>
               )}
             </span>
@@ -83,7 +79,7 @@ function Scoreboard({ actions }: { actions?: boolean }) {
   );
 }
 
-const sceneScore = (actions: boolean): Scene => (root, m) => {
+const sceneScore: Scene = (root, m) => {
   const r = refs(root);
   put(r.one("head"), eq(seg(m, 0.04, 0.09)));
   r.all("row").forEach((row, i) => {
@@ -102,69 +98,15 @@ const sceneScore = (actions: boolean): Scene => (root, m) => {
   });
   totals(root, m, 0.44, 0.66);
   put(r.one("pay"), eq(seg(m, 0.9, 0.95)));
-  if (actions) {
-    r.all("act").forEach((a, i) => {
-      const s = 0.8 + 0.04 * i;
-      const o = eq(seg(m, s, s + 0.04));
-      put(a, o, 0, 4 * (1 - o), 1);
-      const paid = sine(seg(m, 0.9 + 0.03 * i, 0.94 + 0.03 * i));
-      r.sub(a, ".a1").style.opacity = String(1 - paid);
-      r.sub(a, ".a2").style.opacity = String(paid);
-    });
-  }
-};
-
-/* ---------------- B: a funnel per creator ---------------- */
-
-const pct = (a: number, b: number) => (a / b) * 100;
-
-function Funnel() {
-  return (
-    <div className="jn-card">
-      <div className="jn-layer tk tb">
-        <div className="jn-hrow"><span className="jn-t2m">From view to signup</span><span className="jn-t3">first 14 days, YouTube posts</span></div>
-        {ORDER.map((c) => (
-          <div className="tb-band" data-r="row" data-tone={tone(c)} key={c.key}>
-            <div className="tb-who">
-              <Photo c={c} size={34} />
-              <div><div className="jn-t2m">{c.name}</div><div className="jn-t3 tk-why" data-r="why">{c.verdictWhy}</div></div>
-              <Pill tone={tone(c)} data-r="verdict">{c.verdict}</Pill>
-            </div>
-            <div className="tb-steps">
-              <div className="tb-st"><b className="jn-mono" data-v={c.views}>0</b><span className="jn-t3">views</span></div>
-              <div className="tb-ar"><span className="jn-mono jn-t3" data-v={pct(c.clicks, c.views)} data-f="%">0%</span><i /></div>
-              <div className="tb-st"><b className="jn-mono" data-v={c.clicks}>0</b><span className="jn-t3">clicks</span></div>
-              <div className="tb-ar"><span className="jn-mono jn-t3" data-v={pct(c.signups, c.clicks)} data-f="%">0%</span><i /></div>
-              <div className="tb-st"><b className="jn-mono" data-v={c.signups}>0</b><span className="jn-t3">signups</span></div>
-              <div className="tb-ar"><i /></div>
-              <div className="tb-st end"><b className="jn-mono" data-v={c.perSignup} data-f="$">$0.00</b><span className="jn-t3">each</span></div>
-            </div>
-          </div>
-        ))}
-        <Totals />
-        <PayNote />
-      </div>
-    </div>
-  );
-}
-
-const sceneFunnel: Scene = (root, m) => {
-  const r = refs(root);
-  r.all("row").forEach((row, i) => {
-    const a = 0.04 + 0.15 * i;
-    const o = eq(seg(m, a, a + 0.05));
-    put(row, o, 0, 8 * (1 - o), 1);
-    countRow(row, eq(seg(m, a + 0.02, a + 0.2)));
-    put(r.all("verdict")[i], eq(seg(m, a + 0.2, a + 0.25)));
-    highlight(row, sine(seg(m, 0.66 + 0.03 * i, 0.74 + 0.03 * i)));
-    put(r.all("why")[i], eq(seg(m, 0.72 + 0.03 * i, 0.78 + 0.03 * i)));
+  r.all("act").forEach((a, i) => {
+    const s = 0.8 + 0.04 * i;
+    const o = eq(seg(m, s, s + 0.04));
+    put(a, o, 0, 4 * (1 - o), 1);
+    const paid = sine(seg(m, 0.9 + 0.03 * i, 0.94 + 0.03 * i));
+    r.sub(a, ".a1").style.opacity = String(1 - paid);
+    r.sub(a, ".a2").style.opacity = String(paid);
   });
-  totals(root, m, 0.5, 0.64);
-  put(r.one("pay"), eq(seg(m, 0.9, 0.95)));
 };
 
-export const TRACK: Record<"a" | "b" | "c", BeatVariant> = {
-  a: { Card: () => <Scoreboard />, scene: sceneScore(false), width: 560, strike: 0.72 },
-  b: { Card: Funnel, scene: sceneFunnel, width: 560, strike: 0.68 },
-  c: { Card: () => <Scoreboard actions />, scene: sceneScore(true), width: 560, strike: 0.72 },
-};
+/** strike: where in the beat (0..1) the "No more" line is struck out */
+export const TRACK: BeatVariant = { Card: Scoreboard, scene: sceneScore, width: 560, strike: 0.72 };

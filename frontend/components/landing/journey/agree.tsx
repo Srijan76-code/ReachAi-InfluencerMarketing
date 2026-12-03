@@ -1,7 +1,6 @@
 // Beat 3, Agree. The real conversation, in natural sentences: the creator's reply, ReachAI reading what it means, a draft
-// counter that waits for YOUR approval, their answer, and your Agree click. Two layouts to compare:
-//  A  a deals list on the left (Your turn / Waiting / Agreed) and the open thread on the right
-//  B  a strip of creators on top and one wide chat below
+// counter that waits for YOUR approval, their answer, and your Agree click. A deals list on the left (Your turn / Waiting /
+// Agreed) and the open thread on the right.
 import { CREATORS, THREAD, TOMAS } from "./content";
 import { cursorPath, eq, placeCursor, put, refs, ripple, seg, setLeftTop, sine, typeInto } from "./anim";
 import { ChannelMark } from "./icons";
@@ -51,7 +50,7 @@ function setState(el: HTMLElement, s: ["wait" | "turn" | "agreed", string]) {
   if (el.textContent !== s[1]) el.textContent = s[1];
 }
 
-/** the part both layouts share: the thread plays on the beat clock; `layout` only changes who else is shown */
+/** the thread plays on the beat clock */
 const threadScene = (root: HTMLElement, m: number, t: number) => {
   const r = refs(root);
   const wrap = r.one("wrap");
@@ -98,9 +97,7 @@ const threadScene = (root: HTMLElement, m: number, t: number) => {
   placeCursor(r.one("cur"), cp.x, cp.y, show, 1 - 0.14 * (useSecond ? press2 : press1), t);
 };
 
-/* ---------------- A: list + thread ---------------- */
-
-function AgreeA() {
+function AgreeCard() {
   return (
     <div className="jn-card">
       <div className="jn-layer ag a">
@@ -119,7 +116,7 @@ function AgreeA() {
   );
 }
 
-const sceneA: Scene = (root, m, t) => {
+const scene: Scene = (root, m, t) => {
   const r = refs(root);
   const list = r.all("li");
   list.forEach((li, i) => put(li, eq(seg(m, 0.01 + 0.03 * i, 0.06 + 0.03 * i)), 0, 0, 1));
@@ -129,37 +126,5 @@ const sceneA: Scene = (root, m, t) => {
   threadScene(root, m, t);
 };
 
-/* ---------------- B: strip + one chat ---------------- */
-
-function AgreeB() {
-  return (
-    <div className="jn-card">
-      <div className="jn-layer ag b">
-        <div className="ag-strip">
-          {CREATORS.map((c) => (
-            <div className={`ag-chip${c.key === "tomas" ? " open" : ""}`} data-r="li" key={c.key}>
-              <Photo c={c} size={30} />
-              <div><div className="jn-t2m">{c.first}</div><div className="ag-s" data-r="ls" data-s={c.key === "nia" ? "turn" : "wait"}>{c.key === "nia" ? "Your turn" : "Waiting"}</div></div>
-            </div>
-          ))}
-        </div>
-        <Thread />
-      </div>
-    </div>
-  );
-}
-
-const sceneB: Scene = (root, m, t) => {
-  const r = refs(root);
-  r.all("li").forEach((li, i) => put(li, eq(seg(m, 0.01 + 0.03 * i, 0.06 + 0.03 * i)), 0, 0, 1));
-  const ls = r.all("ls");
-  const s = STATE(m);
-  setState(ls[0], [s[0], s[0] === "wait" ? "Waiting" : s[1]]);
-  if (m > 0.3) setState(ls[1], ["turn", "Your turn"]);
-  threadScene(root, m, t);
-};
-
-export const AGREE: Record<"a" | "b", BeatVariant> = {
-  a: { Card: AgreeA, scene: sceneA, width: 560, cursor: true, strike: 0.84 },
-  b: { Card: AgreeB, scene: sceneB, width: 520, cursor: true, strike: 0.84 },
-};
+/** strike: where in the beat (0..1) the "No more" line is struck out */
+export const AGREE: BeatVariant = { Card: AgreeCard, scene, width: 560, cursor: true, strike: 0.84 };

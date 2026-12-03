@@ -1,32 +1,30 @@
 "use client";
 
-// The whole campaign, told as one route. Owner picked direction D, "Snake" (Dec 2026): an S-shaped road that draws
-// itself down the page (no pen, no pointer: the road is the only thing that moves), four beats (Find, Reach out,
-// Agree, Track and rebook), each docking at a bend with a big faint number behind it. Light section.
+// The whole campaign, told as one route. Owner picked direction D, "Snake" (Dec 2026): a slim S-shaped road with four
+// bends (Find, Reach out, Agree, Track and rebook). The road is FIXED in the middle of the screen and never moves
+// (owner, Dec 3): only its ink draws along it as you scroll, so the card is the one thing to watch. Cards and copy sit
+// on either side of it and swap sides on each beat; a big faint numeral sits behind the copy. Light section.
 //
 // How it moves (docs/ANIMATION_GUIDE.md recipe 8): a tall track with a position:sticky stage (not a GSAP pin, which
 // fights Lenis) and ONE ScrollTrigger that only sets a target progress. A ticker eases the shown progress toward it.
 // render(p) is a pure function of the shown progress (timeline.ts has the one clock), so a resize, a late font or an
-// anchor jump can never leave anything half-moved. The road NEVER stops (owner, Dec 3): it only slows around a bend
-// while that beat's card plays, then speeds up to the next. A card appears just before its bend, plays while the road
-// passes it (drifting gently, hung from the screen), and leaves as the next one arrives, so every card's animation
-// ends exactly when the next beat begins. Only transform and opacity change per frame, plus stroke-dashoffset,
-// clip-path on the handwritten line, and the card's own text.
+// anchor jump can never leave anything half-moved. The ink never stops: it only slows around a bend while that beat's
+// card plays, then speeds up to the next. A card appears just before its bend, plays while the ink passes it, and
+// leaves as the next one arrives, so every card's animation ends exactly when the next beat begins. Only transform and
+// opacity change per frame, plus stroke-dashoffset, clip-path on the handwritten line, and the card's own text.
 //
 // Phones, tablets under 1180px and reduced motion: no pin, the same four beats as a plain list with every card in
 // its finished state. On desktop that list is what screen readers read; the animated route is aria-hidden.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
 import { clamp, eq, lerp, put, refs, seg, sine, vis, wipe } from "./anim";
-import { resolve } from "./beats";
+import { PARTS as parts } from "./beats";
 import { BEATS } from "./content";
 import { BeatBlock, Closing, Header } from "./JourneyWorld";
-import { Switcher } from "./Switcher";
 import { BEAT_U, FADE, WIN, mOfP, uOfP } from "./timeline";
-import { DEFAULTS, lookOf, readVariants, variantKey, type Variants } from "./variants";
 import "./journey.css";
 
 const SCREENS = 11; // scroll length of the whole route, in screen heights (the problem scene is about 8.8)
@@ -34,15 +32,18 @@ const SCREENS = 11; // scroll length of the whole route, in screen heights (the 
 const DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
 const DESIGN_H = 720;
-const SIDES = [1, -1, 1, -1] as const; // which side of the road each bend is on (+1: right, so the card sits left of it)
-const CARD_RIGHT = 936; // right edge of a card that sits left of its bend
-const CARD_LEFT = 344; // left edge of a card that sits right of its bend
+const SIDES = [1, -1, 1, -1] as const; // which side of the road the card is on (+1: left of the road, copy on the right)
+const ROAD_X = 640; // the road is a slim S around the middle of the screen
+const SWING = 24; // how far a bend leans to one side
+const GAP = 34; // clear space between the road and a card or the copy
+const EDGE_L = ROAD_X - SWING - GAP; // a card on the left ends here
+const EDGE_R = ROAD_X + SWING + GAP; // a card on the right starts here
+const COPY_W = 300;
+const MID_Y = 360; // cards and copy sit on the middle of the 720 px design height
 
-/* ---------- geometry (world = 1280 x 4560 design px) ---------- */
-const MID = 640, LX = 150, RX = 1130, Y0 = 372;
-const YB = [1072, 1832, 2592, 3352];
-const Y5 = 4052;
-const NODES: Array<[number, number]> = [[MID, Y0], [RX, YB[0]], [LX, YB[1]], [RX, YB[2]], [LX, YB[3]], [MID, Y5]];
+/* ---------- geometry (the road is fixed: 1280 x 720 design px) ---------- */
+const YB = [150, 290, 430, 570];
+const NODES: Array<[number, number]> = [[ROAD_X, 40], ...YB.map((y, i): [number, number] => [ROAD_X + SIDES[i] * SWING, y]), [ROAD_X, 680]];
 
 function pathD(k = 1, ox = 0, oy = 0) {
   const f = (x: number, y: number) => `${((x - ox) * k).toFixed(2)} ${((y - oy) * k).toFixed(2)}`;
@@ -55,11 +56,10 @@ function pathD(k = 1, ox = 0, oy = 0) {
 }
 const ROAD = pathD();
 
-// the small route in the top right corner: the same road, scaled, with the four bends named
-const MK = 0.045, MOX = LX - 6, MOY = Y0;
-const MINI_W = Math.ceil((RX - LX + 12) * MK), MINI_H = Math.ceil((Y5 - Y0) * MK);
+// the small route in the top right corner: the same road, scaled up a little, with the four bends named
+const MK = 0.2, MOX = ROAD_X - SWING - 6, MOY = NODES[0][1];
+const MINI_W = Math.ceil((SWING * 2 + 12) * MK), MINI_H = Math.ceil((NODES[5][1] - MOY) * MK);
 const MINI = pathD(MK, MOX, MOY);
-
 
 function StartButton({ children }: { children: React.ReactNode }) {
   return (
@@ -79,19 +79,6 @@ const Ctas = () => (
 
 export function Journey() {
   const root = useRef<HTMLElement>(null);
-  const [v, setV] = useState<Variants>(DEFAULTS);
-  // TEMPORARY (comparison switcher): read the picks from the URL after hydration so server and client markup match
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setV(readVariants(window.location.search)); }, []);
-  const parts = useMemo(() => resolve(v), [v]);
-  const key = variantKey(v);
-  const change = (next: Variants) => {
-    setV(next);
-    const q = new URLSearchParams(window.location.search);
-    (Object.keys(next) as (keyof Variants)[]).forEach((k) => q.set(k, next[k]));
-    window.history.replaceState(null, "", `?${q.toString()}${window.location.hash}`);
-  };
-
   /* ----- desktop: the animated route ----- */
   useGSAP(
     () => {
@@ -102,6 +89,7 @@ export function Journey() {
         const stage = el.querySelector<HTMLElement>("[data-stage]")!;
         const frame = stage.querySelector<HTMLElement>(".jn-frame")!;
         const world = stage.querySelector<HTMLElement>(".jn-world")!;
+        const route = world.querySelector<SVGSVGElement>(".jn-route")!;
         const ink = world.querySelector<SVGPathElement>(".jn-ink")!;
         const dots = Array.from(world.querySelectorAll<SVGCircleElement>(".jn-nodedot"));
         const hdr = world.querySelector<HTMLElement>("[data-r=hdr]")!;
@@ -116,21 +104,20 @@ export function Journey() {
           const sec = world.querySelectorAll<HTMLElement>(".jn-beat")[i];
           const q = refs(sec);
           const side = SIDES[i];
-          const y = YB[i];
           const width = parts[i].width;
-          const cardX = side > 0 ? CARD_RIGHT - width : CARD_LEFT;
-          const copyX = side > 0 ? 64 : CARD_LEFT + width + 36;
-          const o = { uB, i, sec, y, side, strike: parts[i].strike, wrap: q.one("wrap"), copy: q.one("copy"), num: q.one("num"), h: q.one("h"), bd: q.one("bd"), nm: q.one("nm"), stl: q.one("stl") };
+          const cardX = side > 0 ? EDGE_L - width : EDGE_R;
+          const copyX = side > 0 ? EDGE_R : EDGE_L - COPY_W;
+          const o = { uB, i, sec, side, strike: parts[i].strike, wrap: q.one("wrap"), copy: q.one("copy"), num: q.one("num"), h: q.one("h"), bd: q.one("bd"), nm: q.one("nm"), stl: q.one("stl") };
           o.wrap.style.left = `${cardX}px`;
-          o.wrap.style.top = `${y}px`;
+          o.wrap.style.top = `${MID_Y}px`;
           o.wrap.style.transformOrigin = side > 0 ? "100% 50%" : "0% 50%";
           o.copy.style.left = `${copyX}px`;
-          o.copy.style.top = `${y}px`;
-          o.num.style.left = `${copyX + 150 + (side > 0 ? -50 : 50)}px`; // behind the copy column, pushed away from the card
-          o.num.style.top = `${y}px`;
+          o.copy.style.top = `${MID_Y}px`;
+          o.num.style.left = `${copyX + COPY_W / 2 + side * 50}px`; // behind the copy column, pushed away from the card
+          o.num.style.top = `${MID_Y}px`;
           return o;
         });
-        closing.style.top = `${Y5 + 40}px`;
+        closing.style.top = `${MID_Y - 70}px`;
 
         // lengths along the road: total, and at each bend (prefix paths measured separately, so the bends are exact)
         const TOT = ink.getTotalLength();
@@ -160,29 +147,25 @@ export function Journey() {
           const j = Math.min(4, Math.max(0, Math.floor(u)));
           return lerp(NL[j], NL[j + 1], clamp(u - j));
         };
-        // where on screen the road's tip sits (47% down, a little lower at the start, a little higher at the end)
-        const camFrac = (len: number) => 0.47 + 0.13 * (1 - eq(seg(len, NL[0], NL[1]))) - 0.11 * sine(seg(len, NL[4], NL[5]));
-
-        let SC = 1, FH = DESIGN_H;
+        let SC = 1;
         const fit = () => {
           const vw = stage.clientWidth, vh = stage.clientHeight;
           SC = Math.min(vw / W, vh / DESIGN_H);
-          FH = vh / SC;
+          const FH = vh / SC;
           frame.style.height = `${FH}px`;
           frame.style.transform = `scale(${SC})`;
           frame.style.left = `${(vw - W * SC) / 2}px`;
+          // the world never moves: it is only centred in the frame (taller screens get equal space above and below)
+          world.style.transform = `translate3d(0,${((FH - DESIGN_H) / 2).toFixed(2)}px,0)`;
         };
 
         let activeLabel = -1;
         const render = (p: number, t: number) => {
           const u = uOfP(p);
           const len = lenAtU(u);
-          const pt = ink.getPointAtLength(len);
           ink.style.strokeDashoffset = (TOT - len).toFixed(2);
-          // camera: the road's tip stays near the middle of the screen
-          const camY = pt.y - camFrac(len) * FH;
-          const camX = (pt.x - MID) * 0.06;
-          world.style.transform = `translate3d(${(-camX).toFixed(2)}px,${(-camY).toFixed(2)}px,0)`;
+          // the road itself stands still; it shows once the title has gone and leaves before the closing line
+          put(route, eq(seg(u, 0.12, 0.4)) * (1 - eq(seg(u, 4.55, 4.85))));
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
           // the small route
           mi.style.strokeDashoffset = (MTOT * (1 - len / TOT)).toFixed(2);
@@ -209,23 +192,20 @@ export function Journey() {
             if (!active) return;
             const m = mOfP(p, b.uB);
             const e = eq(inT), x = sine(outT);
-            // the card hangs from the screen and drifts gently with the road: 62% of the world's own motion is cancelled
-            const drift = (pt.y - b.y) * 0.62;
             const co = Math.min(eq(seg(inT, 0, 0.8)), 1 - seg(outT, 0.15, 1));
             b.wrap.style.opacity = co.toFixed(3);
-            b.wrap.style.transform = `translate3d(${(b.side * (1 - e) * 40 - b.side * x * 40).toFixed(1)}px,${drift.toFixed(1)}px,0) scale(${lerp(0.96, 1, e).toFixed(3)})`;
+            b.wrap.style.transform = `translate3d(${(b.side * (1 - e) * 40 - b.side * x * 40).toFixed(1)}px,0,0) scale(${lerp(0.96, 1, e).toFixed(3)})`;
             // copy: rises in just before the card, plays its handwritten line with the card, leaves with it
             const cin = seg(u, b.uB - WIN - FADE, b.uB - WIN + 0.06);
             const co2 = Math.min(eq(seg(cin, 0, 0.5)), 1 - seg(outT, 0, 0.7));
             b.copy.style.opacity = co2.toFixed(3);
-            b.copy.style.transform = `translate3d(0,${drift.toFixed(1)}px,0)`;
             b.h.style.transform = `translate3d(0,${(105 * (1 - eq(seg(cin, 0.1, 0.8)))).toFixed(1)}%,0)`;
             put(b.bd, eq(seg(cin, 0.35, 1)), 0, 10 * (1 - eq(seg(cin, 0.35, 1))));
             // "No more: ..." is written while the card starts to play, then struck out when the card has done its job
             wipe(b.nm, eq(seg(m, 0.04, 0.2)));
             b.stl.style.transform = `scaleX(${eq(seg(m, b.strike, b.strike + 0.07)).toFixed(3)})`;
-            // the big faint numeral: a quiet layer of depth, moves a little less than the card
-            put(b.num, co2, 0, drift * 0.7);
+            // the big faint numeral behind the copy
+            put(b.num, co2);
             parts[b.i].scene(b.sec, m, t);
           });
           put(cl1, eq(seg(u, 4.7, 4.95)), 0, 16 * (1 - eq(seg(u, 4.7, 4.95))));
@@ -276,7 +256,7 @@ export function Journey() {
         };
       });
     },
-    { scope: root, dependencies: [key], revertOnUpdate: true },
+    { scope: root },
   );
 
   /* ----- phones, tablets, reduced motion: the same beats as a list, cards in their finished state ----- */
@@ -304,7 +284,7 @@ export function Journey() {
     ro.observe(stack);
     document.fonts?.ready.then(apply);
     return () => ro.disconnect();
-  }, [parts]);
+  }, []);
 
   return (
     <section ref={root} aria-labelledby="journey-title" className="jn relative">
@@ -313,7 +293,7 @@ export function Journey() {
         <div className="lp-container">
           <Header id="journey-title" />
           <div className="jn-stack-beats">
-            {BEATS.map((_, i) => <BeatBlock key={`${key}${i}`} i={i} bv={parts[i]} look={lookOf(v, i)} />)}
+            {BEATS.map((_, i) => <BeatBlock key={i} i={i} bv={parts[i]} />)}
           </div>
           <div className="jn-stack-closing"><Closing cta={<Ctas />} /></div>
         </div>
@@ -323,7 +303,7 @@ export function Journey() {
         <div data-stage className="jn-stage">
           <div className="jn-frame">
             <div className="jn-world">
-              <svg aria-hidden className="jn-route" width={W} height={4560} viewBox={`0 0 ${W} 4560`}>
+              <svg aria-hidden className="jn-route" width={W} height={DESIGN_H} viewBox={`0 0 ${W} ${DESIGN_H}`}>
                 <path className="jn-ghost" d={ROAD} />
                 <path className="jn-ink" d={ROAD} />
                 {NODES.slice(1, 5).map(([x, y], i) => (
@@ -335,7 +315,7 @@ export function Journey() {
               </svg>
               <div aria-hidden>
                 <Header />
-                {BEATS.map((_, i) => <BeatBlock key={`${key}${i}`} i={i} bv={parts[i]} look={lookOf(v, i)} />)}
+                {BEATS.map((_, i) => <BeatBlock key={i} i={i} bv={parts[i]} />)}
               </div>
               <Closing cta={<Ctas />} />
             </div>
@@ -355,7 +335,6 @@ export function Journey() {
           </div>
         </div>
       </div>
-      <Switcher v={v} onChange={change} />
     </section>
   );
 }

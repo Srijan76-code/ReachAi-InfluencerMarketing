@@ -43,7 +43,7 @@
 .jn .jn-track { position: relative; }
 .jn .jn-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .jn .jn-frame { position: absolute; top: 0; left: 0; width: 1280px; overflow: hidden; transform-origin: 0 0; }
-.jn .jn-world { position: absolute; left: 0; top: 0; width: 1280px; height: 4560px; will-change: transform; }
+.jn .jn-world { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; will-change: transform; }
 
 /* route */
 .jn .jn-route { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
@@ -88,8 +88,6 @@
 .jn .jn-layer { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; padding: 28px; min-width: 0; }
 .jn .jn-layer.jn-spread { justify-content: space-between; }
 /* frameless: no box at all; a feathered patch of the page colour hides the road behind the pieces */
-.jn .jn-beat[data-look="free"] .jn-card { background: transparent; border-color: transparent; box-shadow: none; }
-.jn .jn-beat[data-look="free"] .jn-cardwrap::before { content: ""; position: absolute; inset: 8px; z-index: -1; border-radius: 28px; background: var(--jn-bg); box-shadow: 0 0 36px 30px var(--jn-bg); }
 
 .jn .jn-t3 { font-size: 12px; line-height: 16px; color: var(--jn-sub); }
 .jn .jn-t2m { font-size: 14.5px; font-weight: 500; line-height: 20px; }
@@ -194,24 +192,7 @@
 .jn .ra-ch .nm { font-size: 12.5px; font-weight: 500; }
 .jn .ra-ch .st { font-size: 11px; line-height: 14px; color: var(--jn-sub); min-height: 28px; }
 
-.jn .rb-tabs { display: flex; gap: 8px; }
-.jn .rb-tab { --on: 0; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border: 1px solid var(--jn-line2); border-radius: 999px; font-size: 13px; font-weight: 500; background: color-mix(in srgb, var(--jn-ink) calc(var(--on) * 100%), transparent); color: color-mix(in srgb, var(--jn-bg) calc(var(--on) * 100%), var(--jn-ink)); }
-.jn .rb-box { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--jn-line); border-radius: 14px; background: var(--jn-soft); }
-.jn .rb-to { display: flex; align-items: center; gap: 10px; }
-.jn .rb-hint { margin-left: auto; }
-.jn .rb-sub { margin-top: 10px; min-height: 16px; }
-.jn .rb-sub span { margin-right: 4px; }
-.jn .rb-msgs { display: grid; margin-top: 8px; min-height: 124px; }
-.jn .rb-msg { grid-area: 1 / 1; font-size: 14px; line-height: 22px; }
-.jn .rb-foot { display: grid; margin-top: 12px; min-height: 20px; }
-.jn .rb-note { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--jn-sub); }
-.jn .rb-note.go { color: var(--jn-good); }
 
-.jn .rc-rows { margin-top: 8px; }
-.jn .rc-row { display: grid; grid-template-columns: 44px 1fr auto; column-gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--jn-line); }
-.jn .rc-line { min-height: 40px; font-size: 13.5px; line-height: 20px; margin-top: 2px; }
-.jn .rc-from { margin-top: 2px; }
-.jn .rc-st { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: rgba(47, 125, 87, 0.14); color: var(--jn-good); font-size: 12px; font-weight: 500; }
 
 /* ---- beat 3, Agree ---- */
 .jn .ag { display: grid; }
@@ -245,12 +226,6 @@
 .jn .ag-end > * { grid-area: 1 / 1; }
 .jn .ag-dock { display: flex; gap: 8px; align-items: center; }
 .jn .ag-dock .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--jn-line2); border-radius: 10px; background: var(--jn-soft); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.jn .ag.b { padding: 24px; }
-.jn .ag-strip { display: flex; gap: 8px; margin-bottom: 14px; }
-.jn .ag-chip { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 1px solid var(--jn-line); border-radius: 999px; }
-.jn .ag-chip.open { background: var(--jn-soft); border-color: var(--jn-line2); }
-.jn .ag-chip .jn-t2m { font-size: 13px; line-height: 16px; }
-.jn .ag.b .ag-msg { max-width: 82%; }
 
 /* ---- beat 4, Track ---- */
 .jn .tk-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
@@ -276,18 +251,6 @@
 .jn .tk-act .a1 { border: 1px solid var(--jn-line2); }
 .jn .tk-act .a2 { color: var(--jn-good); opacity: 0; }
 .jn .tk-pay { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-.jn .tb-band { --hi: 0; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--jn-line); border-radius: 14px; background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 9%), transparent); }
-.jn .tb-band[data-tone="bad"] .tb-steps { opacity: calc(1 - var(--hi) * 0.4); }
-.jn .tb-who { display: flex; align-items: center; gap: 10px; }
-.jn .tb-who > .jn-pill { margin-left: auto; }
-.jn .tb-steps { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
-.jn .tb-st { display: flex; flex-direction: column; min-width: 56px; }
-.jn .tb-st b { font-weight: 500; font-size: 17px; line-height: 22px; }
-.jn .tb-st.end { align-items: flex-end; }
-.jn .tb-ar { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 52px; }
-.jn .tb-ar .jn-mono { font-size: 10.5px; line-height: 13px; min-height: 13px; }
-.jn .tb-ar i { position: relative; display: block; width: 30px; height: 1px; background: var(--jn-line2); }
-.jn .tb-ar i::after { content: ""; position: absolute; right: -1px; top: -3px; border: 3.5px solid transparent; border-left: 5px solid var(--jn-line2); border-right: 0; }
 .jn .tb .tk-top { margin-top: 14px; margin-bottom: 0; }
 
 /* closing */
@@ -339,11 +302,3 @@
   .jn .jn-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .jn .jn-stack-closing { display: none; }
 }
-
-/* TEMPORARY comparison switcher (localhost only) */
-.jn-switch { position: fixed; right: 16px; bottom: 16px; z-index: 100; display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: rgba(20, 20, 19, 0.92); color: #f6f4ef; font-family: system-ui, sans-serif; font-size: 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); }
-.jn-switch .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.jn-switch .row > span { width: 62px; opacity: 0.6; }
-.jn-switch button { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(246, 244, 239, 0.28); color: inherit; background: transparent; cursor: pointer; }
-.jn-switch button.on { background: #f6f4ef; color: #141413; border-color: #f6f4ef; }
-@media (max-width: 1179px) { .jn-switch { display: none; } }

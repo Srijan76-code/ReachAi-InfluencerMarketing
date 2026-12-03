@@ -5,7 +5,6 @@
 import type { ReactNode } from "react";
 import { BEATS, JOURNEY } from "./content";
 import { Cursor, type BeatVariant } from "./parts";
-import type { CardLook } from "./variants";
 
 /** the copy of one beat: headline, one sentence and the handwritten "No more" line that is struck out as the card plays */
 function Copy({ i }: { i: number }) {
@@ -28,10 +27,10 @@ function Copy({ i }: { i: number }) {
 }
 
 /** one beat: big faint numeral (the only number: the beat is not labelled again), copy, card (+ hand cursor where it clicks) */
-export function BeatBlock({ i, bv, look }: { i: number; bv: BeatVariant; look: CardLook }) {
+export function BeatBlock({ i, bv }: { i: number; bv: BeatVariant }) {
   const Card = bv.Card;
   return (
-    <div className="jn-beat" data-beat={i} data-look={look}>
+    <div className="jn-beat" data-beat={i}>
       <div className="jn-num" data-r="num" aria-hidden>{BEATS[i].n}</div>
       <Copy i={i} />
       <div className="jn-cardwrap" data-r="wrap" style={{ ["--w" as string]: `${bv.width}px` }}>
