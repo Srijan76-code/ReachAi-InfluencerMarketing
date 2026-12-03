@@ -1,9 +1,12 @@
 /* Track: this card's own styles. Shared pieces (card, pill, photo) live in journey.css.
-   The card is 480 wide, padded 24 on every side. Three type sizes only: 22 (the totals), 14 (names and numbers), 12 (everything small).
-   Height: 24 pad + 32 switch + 16 + 184 rows (three of 56 with 8 between) + 16 + 56 totals + 24 pad. The rows never move: the switch only
-   changes what the right side of each row says, so the card keeps one size and one shape. Row text starts 12 inside the row, and
-   the totals sit on that same 12 line. */
-.jn .jn-layer.tk { padding: 24px; height: 350px; }
+   The card is 480 wide and pads 32 at the sides (its corner reaches 96, so nothing sits inside the curve), 28 top and bottom.
+   Three type sizes only: 22 (the totals), 14 (names and the main figure), 12 (everything small). Proportional figures
+   everywhere (no tabular numerals: they turn Satoshi's digits slab-like).
+   Height: 28 pad + 32 switch + 16 + 240 middle + 16 + 57 totals + 28 pad. Both views fill the same 240 middle, so the card
+   keeps one size and one shape:
+     Creators   3 rows of 72 with 12 between,
+     Analytics  chart 112 + 16 + 3 rows of 32 with 8 between. */
+.jn .jn-layer.tk { padding: 28px 32px; }
 
 /* ---- the switch, centred ---- */
 .jn .tk-bar { display: flex; justify-content: center; height: 32px; margin-bottom: 16px; }
@@ -11,36 +14,44 @@
 .jn .tk-seg > span { position: relative; z-index: 1; text-align: center; font-size: 14px; line-height: 26px; font-weight: 500; }
 .jn .tk-seg-pill { position: absolute; left: 3px; top: 3px; width: 92px; height: 26px; border-radius: 9px; corner-shape: var(--sq); background: rgba(255, 255, 255, 0.72); box-shadow: 0 0 0 1px var(--jn-line); }
 
-/* ---- the rows: photo, name over a small line, then the right side (two layers that take turns) ---- */
-.jn .tk-rows { display: flex; flex-direction: column; gap: 8px; height: 184px; }
-.jn .tk-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 184px; align-items: center; column-gap: 12px; height: 56px; padding: 0 12px; border-radius: 16px; corner-shape: var(--sq); background: var(--jn-soft); box-shadow: 0 0 0 1px var(--jn-line); }
-.jn .tk-nm { min-width: 0; }
+/* ---- the middle: two layers in one cell, so the card never changes size ---- */
+.jn .tk-mid { display: grid; height: 240px; }
+.jn .tk-mid > * { grid-area: 1 / 1; min-width: 0; }
 .jn .tk-t { font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
 .jn .tk-s { font-size: 12px; line-height: 16px; color: var(--jn-sub); white-space: nowrap; }
-.jn .tk-stack { display: grid; }
-.jn .tk-stack > * { grid-area: 1 / 1; }
-.jn .tk-rt { justify-items: end; }
 
-/* creators layer: signups over what one cost, then the verdict (a 92 slot, so the pills line up) */
-.jn .tk-ga { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
-.jn .tk-sg { text-align: right; }
-.jn .tk-ga .jn-pill { justify-content: center; width: 92px; font-size: 12px; }
+/* creators: photo, name over views, signups over what one cost, the verdict (a 92 slot, so the pills line up) */
+.jn .tk-cr { display: flex; flex-direction: column; gap: 12px; }
+.jn .tk-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 116px 92px; align-items: center; column-gap: 12px; height: 72px; padding: 0 16px; border-radius: 20px; corner-shape: var(--sq); background: var(--jn-soft); box-shadow: 0 0 0 1px var(--jn-line); }
+.jn .tk-row .jn-ph { width: 40px; height: 40px; }
+.jn .tk-nm, .jn .tk-st { min-width: 0; text-align: left; }
+.jn .tk-num { display: inline-block; min-width: 2ch; text-align: right; }
+.jn .tk-row .jn-pill { justify-content: center; width: 92px; font-size: 12px; }
+.jn .tk-row .tk-s { color: #5a5954; } /* a touch darker than the page grey so it stays AA on the tint */
 
-/* analytics layer: a short line that climbs, then the running count */
-.jn .tk-gb { display: flex; align-items: center; justify-content: flex-end; gap: 12px; opacity: 0; }
-.jn .tk-cnt { width: 28px; text-align: right; }
-.jn .tk-spark { display: block; overflow: visible; }
-.jn .tk-base { stroke: var(--jn-line2); stroke-width: 1; }
-.jn .tk-ln { fill: none; stroke: var(--jn-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.jn .tk-ln.nia { stroke: rgba(20, 20, 19, 0.4); }
-.jn .tk-hd { fill: var(--jn-ink); stroke: var(--jn-bg); stroke-width: 2; opacity: 0; }
-.jn .tk-hd.nia { fill: rgba(20, 20, 19, 0.4); }
-.jn .tk-row [data-r="sb"] { opacity: 0; }
+/* analytics: the chart, then a row per creator */
+.jn .tk-an { display: flex; flex-direction: column; gap: 16px; opacity: 0; }
+.jn .tk-chart { position: relative; flex: none; width: 414px; height: 112px; }
+.jn .tk-chart svg { position: absolute; inset: 0; display: block; overflow: visible; }
+.jn .tk-grid { stroke: var(--jn-line); stroke-width: 1; }
+.jn .tk-axis { stroke: var(--jn-line2); stroke-width: 1; }
+.jn .tk-ax { font-size: 12px; fill: var(--jn-sub); font-family: inherit; }
+.jn .tk-total { fill: none; stroke: var(--jn-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jn .tk-head { fill: var(--jn-ink); stroke: var(--jn-bg); stroke-width: 2; opacity: 0; }
+/* a creator's photo sits on the line on the day their post went live */
+.jn .tk-mark { position: absolute; width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 2px var(--jn-bg); opacity: 0; }
+.jn .tk-mark .jn-ph { width: 20px; height: 20px; }
 
-/* ---- totals: always at the bottom, on the rows' text line, one hairline above ---- */
-.jn .tk-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; padding: 15px 12px 0; border-top: 1px solid var(--jn-line); }
-.jn .tk-fig { display: flex; flex-direction: column; align-items: center; }
-.jn .tk-fig:first-child { align-items: flex-start; }
-.jn .tk-fig:last-child { align-items: flex-end; }
+.jn .tk-prog { display: flex; flex-direction: column; gap: 8px; }
+.jn .tk-pr { display: grid; grid-template-columns: 24px 48px minmax(0, 1fr) 24px 92px; align-items: center; column-gap: 12px; height: 32px; }
+.jn .tk-pr .jn-ph { width: 24px; height: 24px; }
+.jn .tk-trk { display: block; height: 6px; border-radius: 3px; background: rgba(20, 20, 19, 0.08); overflow: hidden; }
+.jn .tk-trk i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--jn-ink); }
+.jn .tk-cnt { text-align: right; }
+.jn .tk-pr .jn-pill { justify-content: center; width: 92px; font-size: 12px; opacity: 0; }
+
+/* ---- totals: always at the bottom, three equal columns on the same left edges, one hairline above ---- */
+.jn .tk-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--jn-line); }
+.jn .tk-fig { display: flex; flex-direction: column; }
 .jn .tk-fig b { font-weight: 500; font-size: 22px; line-height: 24px; letter-spacing: -0.02em; }
 .jn .tk-fig span { font-size: 12px; line-height: 16px; color: var(--jn-sub); white-space: nowrap; }

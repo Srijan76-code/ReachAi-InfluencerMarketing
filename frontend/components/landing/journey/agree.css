@@ -1,39 +1,51 @@
-/* Agree: this card's own styles. Shared pieces (card, pill, button, avatar) live in journey.css.
-   ONE conversation, three rows, one button. The card is 460 wide and pads 48 left and right (its corner reaches 96, so
-   nothing sits inside the curve), 32 top and bottom. Fixed height 368:
-     32 pad + 64 header (48 + 16 + hairline) + 16 + 172 rows (3 x 52 + 2 x 8) + 16 + 36 button + 32 pad.
-   Every text edge sits on the 48 line; the row tints reach 16 beyond it. Spacing: 8 / 12 / 16 / 32.
-   Three text sizes: 20 (price), 13 (names, button), 12 (secondary, pills). Every rounded box uses corner-shape: var(--sq). */
-.jn .jn-layer.ag { padding: 32px 48px; height: 368px; box-sizing: border-box; }
+/* Agree: this card's own styles. Shared pieces (card, pill, button, photo) live in journey.css.
+   500 x 380. A slim rail of creators on the left (96 wide, tinted, its outer corners follow the card's 96 curve), the
+   conversation on the right. Chat content sits 32 from the rail and 48 from the right edge (the corner reaches 96, so
+   nothing sits inside the curve), 36 from the top and 32 from the bottom. Chat column, top to bottom:
+     36 header + 16 + 195 messages (4 bubbles of 36 with 12 between) + 16 + 49 foot (hairline, 12, 36 button).
+   Three type sizes: 14 (the name), 13 (bubbles, button), 12 (small text, pills). Every rounded box uses corner-shape: var(--sq). */
+.jn .jn-layer.ag { display: grid; grid-template-columns: 96px minmax(0, 1fr); padding: 0; height: 380px; }
 
-/* ---- header: who, and whose turn it is ---- */
-.jn .ag-hd { flex: none; display: flex; align-items: center; gap: 12px; height: 64px; padding-bottom: 16px; border-bottom: 1px solid var(--jn-line); }
-.jn .ag-hd .ag-nm { min-width: 0; }
-.jn .ag-n { font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+/* ---- the rail: three creators, Tomás is the open conversation ---- */
+.jn .ag-rail { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; border-radius: 96px 0 0 96px; corner-shape: var(--sq); background: var(--jn-soft); box-shadow: inset -1px 0 0 var(--jn-line); }
+.jn .ag-who { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; }
+.jn .ag-pic { position: relative; display: block; width: 40px; height: 40px; }
+.jn .ag-pic .jn-ph { width: 40px; height: 40px; }
+.jn .ag-pic .ag-sel { box-shadow: 0 0 0 2px var(--jn-bg), 0 0 0 3.5px var(--jn-ink); }
+.jn .ag-wn { font-size: 12px; line-height: 16px; color: var(--jn-sub); }
+.jn .ag-who.on .ag-wn { color: var(--jn-ink); font-weight: 500; }
+.jn .ag-ok { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--jn-good); color: #fff; box-shadow: 0 0 0 2px var(--jn-bg); opacity: 0; }
+
+/* ---- the chat column ---- */
+.jn .ag-chat { display: flex; flex-direction: column; min-width: 0; padding: 36px 48px 32px 32px; }
+.jn .ag-hd { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 36px; }
+.jn .ag-nm { min-width: 0; display: flex; flex-direction: column; }
+.jn .ag-n { font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
 .jn .ag-s { font-size: 12px; line-height: 16px; color: var(--jn-sub); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.jn .ag-hd .ag-nm { margin-right: auto; display: flex; flex-direction: column; }
-.jn .ag-hd .ag-nm .ag-s { margin-top: 0; }
 /* the three states share one cell and cross-fade; right-aligned so a longer word grows to the left */
-.jn .ag-state { display: grid; justify-items: end; align-items: center; }
+.jn .ag-state { display: grid; justify-items: end; align-items: center; flex: none; }
 .jn .ag-state > .jn-pill { grid-area: 1 / 1; height: 24px; padding: 0 10px; font-size: 12px; }
 
-/* ---- rows ---- */
-.jn .ag-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-.jn .ag-row { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; margin: 0 -16px; padding: 0 16px; }
-.jn .ag-face { position: absolute; inset: 0; border-radius: 20px; corner-shape: var(--sq); pointer-events: none; }
-.jn .ag-face.fill { --hi: 0; background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 10%), var(--jn-soft)); box-shadow: inset 0 0 0 1px var(--jn-line); }
+/* ---- the messages: theirs on the left (light with a hairline), yours on the right (ink) ---- */
+.jn .ag-msgs { flex: none; display: flex; flex-direction: column; gap: 12px; height: 195px; margin-top: 16px; }
+.jn .ag-msg { display: flex; align-items: center; gap: 8px; height: 36px; }
+.jn .ag-msg.me { justify-content: flex-end; }
+.jn .ag-b { position: relative; padding: 0 14px; height: 36px; display: inline-flex; align-items: center; font-size: 13px; line-height: 20px; white-space: nowrap; }
+.jn .ag-face { position: absolute; inset: 0; pointer-events: none; border-radius: 18px; corner-shape: var(--sq); }
+.jn .ag-msg.them .ag-face { border-radius: 18px 18px 18px 6px; }
+.jn .ag-msg.me .ag-face { border-radius: 18px 18px 6px 18px; }
+.jn .ag-face.fill { background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 0 0 1px var(--jn-line); }
 .jn .ag-face.dash { border: 1px dashed var(--jn-line2); }
-.jn .ag-row > :not(.ag-face) { position: relative; }
-.jn .ag-row .jn-ph { width: 32px; height: 32px; }
-.jn .ag-you { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--jn-ink); color: var(--jn-bg); font-size: 12px; font-weight: 500; line-height: 1; }
-.jn .ag-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.jn .ag-line { display: flex; align-items: center; gap: 8px; height: 20px; }
-.jn .ag-price { flex: none; min-width: 56px; text-align: right; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.jn .ag-line .jn-pill { height: 20px; padding: 0 8px; font-size: 12px; }
+.jn .ag-face.ink { background: var(--jn-ink); }
+.jn .ag-tx { position: relative; }
+.jn .ag-b.ink { color: var(--jn-bg); }
+/* your draft: the text is ink on the dashed outline and turns light as the bubble fills (--k 0..1) */
+.jn .ag-b[data-r="db"] { --k: 0; color: color-mix(in srgb, var(--jn-bg) calc(var(--k) * 100%), var(--jn-ink)); }
+.jn .ag-full { visibility: hidden; }
+.jn .ag-typed { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.jn .ag-msg .jn-pill { height: 20px; padding: 0 8px; font-size: 12px; }
 
-/* ---- foot: the limit on the left, the one button on the right ---- */
-.jn .ag-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 36px; }
-.jn .ag-lim { display: inline-flex; align-items: center; gap: 8px; }
-.jn .ag-foot .jn-btn { width: 168px; flex: none; }
-/* secondary text inside a tinted row: a touch darker than the page's grey so it stays AA on the tint */
-.jn .ag-row .ag-s { color: #5a5954; }
+/* ---- foot: the limit on the left, the one button on the right, one hairline above ---- */
+.jn .ag-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--jn-line); }
+.jn .ag-lim { min-width: 0; }
+.jn .ag-foot .jn-btn { width: 140px; flex: none; }
