@@ -1,29 +1,42 @@
-// The one clock of the journey. The route is measured in "road units" u: u = 0 is the start under the title,
-// u = 1..4 are the four steps (the beats), u = 5 is the closing line. Scroll maps to u at ONE constant speed (owner,
-// Dec 3: the scroll speed and delay must feel the same all the way through), so every step takes the same amount of
-// scrolling and the ink moves at the same pace everywhere. The camera holds still on a step for 55% of that scroll
-// (while its card plays) and moves to the next step for the other 45% (owner's pick), easing in and out.
-// Everything on screen is a pure function of p, so a resize or a late font can never leave anything half-moved.
+// The one clock of the journey (owner, Dec 4: "hold, draw, then slide"). Scroll maps to a clock measured in steps; one step is
+// always the same amount of scrolling. Inside one step three things happen one after the other, and nothing fades:
+//   1. PLAY  the camera and the line rest on the step's dot (the top of its drop) while its card plays,
+//   2. INK   the line draws down the drop, round the corner and along the tread to the next dot, everything else holds still,
+//   3. PAN   the camera slides to the next step; the cards and copy move with the world, nothing dissolves.
+// The title is step 0 (no card: INK then PAN), the closing line follows the last PAN. Everything on screen is a pure function
+// of the scroll progress p, so a resize or a late font can never leave anything half-moved.
 import { clamp } from "./anim";
 
-export const BEAT_U = [1, 2, 3, 4] as const; // the road unit of each step
-export const WIN = 0.275; // the camera holds on a step, and its card plays, while the route is within +-WIN of it (55% of a step)
-export const FADE = 0.1; // the card fades in just before the window and out just after it, while the camera moves
-const LEAD = 0.18; // a short still lead-in so the title can be read before the route moves
-export const U_END = 5.3;
+export const BEAT_U = [1, 2, 3, 4] as const; // the step number of each card: its dot is the top of drop u
+export const PLAY = 0.4; // share of one step: the card plays while the line waits on its dot
+export const INK = 0.33; // the line draws to the next dot
+export const PAN = 0.27; // the camera slides to the next step
+const LEAD = 0.15; // a short still lead-in so the title can be read before the line moves
+const CLOSE = 0.7; // the closing line: it appears, then rests
+export const T_END = LEAD + INK + PAN + 4 + CLOSE; // clock length of the whole route (title slot, four steps, closing)
 
-/** scroll "distance" at road unit u: a straight line, slope 1 everywhere */
-export const F = (u: number) => LEAD + u;
-export const F_END = F(U_END);
+export type Clock = {
+  u: number; // how far the line is drawn, in steps (0 = start, k = at the dot of step k, 5 = the end)
+  cs: number; // where the camera is, in steps (0..5)
+  m: number[]; // each card's play progress, 0..1 (BEAT_U order)
+  cl: number; // the closing line, 0..1
+};
 
-/** road unit reached at scroll progress p (0..1) */
-export function uOfP(p: number): number {
-  return clamp(clamp(p) * F_END - LEAD, 0, U_END);
-}
+const smooth = (x: number) => { const k = clamp(x); return k * k * (3 - 2 * k); };
 
-/** 0..1 progress of the card of step `u` (the animation window), linear in scroll */
-export function mOfP(p: number, u: number): number {
-  const f = clamp(p) * F_END;
-  const a = F(u - WIN), b = F(u + WIN);
-  return clamp((f - a) / (b - a));
+/** the state of the whole route at scroll progress p (0..1) */
+export function clockOfP(p: number): Clock {
+  const s = clamp(p) * T_END;
+  // the title slot: the line draws from the start to the first dot, then the camera slides to the first step
+  let u = clamp((s - LEAD) / INK);
+  let cs = smooth((s - LEAD - INK) / PAN);
+  const m: number[] = [];
+  const base = LEAD + INK + PAN; // the clock when step 1 starts to play
+  for (let k = 1; k <= 4; k++) {
+    const b = base + (k - 1);
+    m.push(clamp((s - b) / PLAY));
+    if (s >= b + PLAY) u = k + clamp((s - b - PLAY) / INK);
+    if (s >= b + PLAY + INK) cs = k + smooth((s - b - PLAY - INK) / PAN);
+  }
+  return { u, cs, m, cl: clamp((s - base - 4) / (CLOSE * 0.7)) };
 }

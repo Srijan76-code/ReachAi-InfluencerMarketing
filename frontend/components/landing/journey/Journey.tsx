@@ -22,12 +22,12 @@ import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
-import { clamp, eq, lerp, put, refs, seg, sine, vis, wipe } from "./anim";
+import { clamp, eq, lerp, put, refs, seg, vis, wipe } from "./anim";
 import { PARTS as parts } from "./beats";
 import { BEATS } from "./content";
 import { BeatBlock, Closing, Header } from "./JourneyWorld";
 import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
-import { BEAT_U, FADE, WIN, mOfP, uOfP } from "./timeline";
+import { BEAT_U, clockOfP } from "./timeline";
 import "./journey.css";
 
 const SCREENS = 14; // scroll length of the whole route, in screen heights: about 2.6 per step, the same for every step
@@ -77,16 +77,6 @@ const MINI = stairD(MK, MOX, MOY);
 const mx = (x: number) => (x - MOX) * MK, my = (y: number) => (y - MOY) * MK;
 const SPINE = 0.35 * W; // where the vertical line sits across the screen (owner, Dec 3: 35 / 65): copy left of it, card right
 
-
-/** the camera: where the world is, in steps (0..5). It holds still on every step while that step's card plays
- *  (route within +-WIN of the step) and moves to the next during the rest of the scroll, easing in and out. */
-const camS = (u: number) => {
-  const x = clamp(u, 0, 5);
-  if (x <= WIN) return 0;
-  const k = Math.min(4, Math.floor(x - WIN));
-  const f = clamp((x - k - WIN) / (1 - 2 * WIN));
-  return k + f * f * (3 - 2 * f);
-};
 
 /** Composition: while the camera rests on a step, the vertical line sits at 35% of the screen width (owner, Dec 3), the same
  *  shift for every step, eased between steps with the camera. The title (start) and the closing line (end) rest unshifted. */
@@ -198,11 +188,10 @@ export function Journey() {
         };
 
         const render = (p: number, t: number) => {
-          const u = uOfP(p);
+          const { u, cs, m: plays, cl } = clockOfP(p);
           const len = lenAtU(u);
           ink.style.strokeDashoffset = (TOT - len).toFixed(2);
           // the camera glides down the stairs; every step keeps its node at the anchor when the camera rests on it
-          const cs = camS(u);
           world.style.transform = `translate3d(${(shiftAt(cs) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
           // the small route: its ink follows the big one, the nearest step's name is dark
@@ -218,34 +207,28 @@ export function Journey() {
           }
           mdots.forEach((d, i) => d.classList.toggle("done", len >= NL[i + 1] - 0.5));
 
-          put(hdr, 1 - sine(seg(u, 0.1, 0.3)));
+          // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
+          vis(hdr, cs < 1.05);
 
           beats.forEach((b) => {
-            const inT = seg(u, b.uB - WIN - FADE, b.uB - WIN);
-            const outT = seg(u, b.uB + WIN, b.uB + WIN + FADE);
-            const active = inT > 0 && outT < 1;
+            const active = Math.abs(cs - b.uB) < 1.05; // on screen, or about to slide in / just slid out
             vis(b.wrap, active);
             vis(b.copy, active);
             if (!active) return;
-            const m = mOfP(p, b.uB);
-            const e = eq(inT);
-            const co = Math.min(eq(seg(inT, 0, 0.8)), 1 - seg(outT, 0.15, 1));
-            b.wrap.style.opacity = co.toFixed(3);
-            b.wrap.style.transform = `scale(${lerp(0.96, 1, e).toFixed(3)})`;
-            // copy: rises in just before the card, plays its handwritten line with the card, leaves with it
-            const cin = seg(u, b.uB - WIN - FADE, b.uB - WIN + 0.06);
-            const co2 = Math.min(eq(seg(cin, 0, 0.5)), 1 - seg(outT, 0, 0.7));
-            b.copy.style.opacity = co2.toFixed(3);
-            b.h.style.transform = `translate3d(0,${(105 * (1 - eq(seg(cin, 0.1, 0.8)))).toFixed(1)}%,0)`;
-            put(b.bd, eq(seg(cin, 0.35, 1)), 0, 10 * (1 - eq(seg(cin, 0.35, 1))));
-            // the handwritten line is written while the card starts to play, then underlined twice with the pen
+            const m = plays[b.i];
+            b.wrap.style.opacity = "1";
+            b.wrap.style.transform = "none";
+            // the copy is already there when the camera arrives; only its handwritten line is written, with the card
+            b.copy.style.opacity = "1";
+            b.h.style.transform = "none";
+            put(b.bd, 1);
             wipe(b.nm, eq(seg(m, 0.06, 0.24)));
             b.ap.forEach((a, k) => { a.style.strokeDashoffset = (1 - eq(seg(m, 0.24 + 0.07 * k, 0.33 + 0.07 * k))).toFixed(3); });
             parts[b.i].scene(b.sec, m, t);
           });
-          put(cl1, eq(seg(u, 4.55, 4.85)), 0, 16 * (1 - eq(seg(u, 4.55, 4.85))));
-          put(cl2, eq(seg(u, 4.7, 4.95)), 0, 16 * (1 - eq(seg(u, 4.7, 4.95))));
-          vis(cl2, u >= 4.7); // hidden buttons can not take keyboard focus before they appear
+          put(cl1, eq(seg(cl, 0, 0.6)), 0, 16 * (1 - eq(seg(cl, 0, 0.6))));
+          put(cl2, eq(seg(cl, 0.3, 1)), 0, 16 * (1 - eq(seg(cl, 0.3, 1))));
+          vis(cl2, cl > 0.3); // hidden buttons can not take keyboard focus before they appear
         };
 
         // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
