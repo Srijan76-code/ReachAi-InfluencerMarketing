@@ -1,90 +1,81 @@
 # Landing page design: handoff
 
-How to continue the ReachAI landing page in a new session. The rules live in `docs/DESIGN_PRINCIPLES.md` and the current state of the hero in `docs/LANDING_PAGE.md`. This file collects the owner's decisions and working preferences, which until now lived only in one assistant account's memory.
+How to continue the ReachAI landing page in a new session. The rules live in `docs/DESIGN_PRINCIPLES.md`; what exists, piece by piece, in `docs/LANDING_PAGE.md`; motion recipes in `docs/ANIMATION_GUIDE.md`. This file holds the owner's decisions, what was tried and rejected, how the owner likes to work, and how to test. Updated Dec 2, 2026.
 
 ## Read first
-1. `docs/DESIGN_PRINCIPLES.md`: the researched rules for composition and spacing, type, motion, and colour and themes, with sources and numbers.
-2. `docs/LANDING_PAGE.md`: what the hero is now, piece by piece, with the reasoning.
-3. This file: decisions and how the owner likes to work.
+1. `CLAUDE.md`, especially **Frontend design audit** (required for every frontend change).
+2. `docs/DESIGN_PRINCIPLES.md`: composition and spacing, type, motion, colour, with sources and numbers.
+3. `docs/LANDING_PAGE.md`: the hero and section 2 (statement, then problem and fix), with the reasoning.
+4. `docs/ANIMATION_GUIDE.md`: GSAP, ScrollTrigger and Lenis on the landing page, recipes and pitfalls.
+5. This file.
 
-## Owner's decisions (latest wins)
+## Where things are
+- **Branch:** all landing work is on `landing-page` (pushed). Not merged into `main`; open a PR only when the owner asks.
+- **`problem-solution`** branch: already merged into `landing-page`; safe to delete.
+- **`claude/gifted-mayer-ypjf5u`** (remote): an old copy of the same work. Cloud sessions can't delete branches; the owner deletes it on GitHub (Code → Branches).
+- **Page:** `frontend/app/page.tsx` = `<SmoothScroll>` → `<main class="lp">` → `<Hero />` + `<StatementWheel />`.
 
-**Type**
-- Satoshi for everything: titles, text, buttons, cards and `/docs`.
-- It's free from Fontshare, commercial use included, and currently loaded via a `<link>` in `app/page.tsx` and `app/docs/layout.tsx`. Self-host it before launch.
-- The hero title is set to measurements taken from the owner's reference:
-  - Satoshi Medium 500, 52 design px (cap height about 4.6% of the screen height).
-  - Line height 1.08, tracking -0.054em.
-- Kalam Light is used only for the handwritten notes.
-- Retired: PP Editorial New, Helvetica Neue, Waldenburg, DM Serif, Fragment Mono and Inter.
-
-**Colour**
-- Light ("Paper"): background `#f2f0ea`, ink `#141413`, a slightly brighter glow from the top corners (desktop only).
-- Dark: pure black `#000`, lit only by soft glows along the top screen edge, measured from the owner's reference video:
-  - Left glow about 9% in.
-  - Right glow at about 82%, plus a tall one at the far edge.
-- Whites in dark stay soft: ink `#d6d3ca`, button `#ccc9c0`. The owner finds bright white on dark painful.
-- Light is the default theme. A sun/moon button in the bar switches themes.
-
-**Title:** "Likes don't pay, signups do." / "Find the creators who bring them."
-- There is no subtitle.
-- Both lines carry a light-sweep gradient: grey ends, ink-coloured middle.
-
-**Layout ("Portrait first")**
-- Page width is 1280px max; future sections use `.lp-container`.
-- One 72px outer margin, shared by the logo, the side notes, the bottom corners and Start free.
-- Slim 56px bar: logo on the left; menu (Docs, Demo, Agents, Pricing), theme button and Start free on the right.
-- Side notes are mirrored, level with the buttons, with loop arrows into the ring.
-- The two bottom-corner notes have a double-scribble underline and sit 72px from the bottom.
-
-**Ring of glass cards**
-- No automatic turning. It rests with the opening over her eyes.
-- Visitors can drag it; on release it springs back to that frame.
-- Plain frosted glass: no glare and no shiny rim.
-
-**Portrait:** the owner's cut-out, `public/landing/hero-portrait-2.webp`. All three treatments the owner picked are on:
-- **Tonal blend:** her greys mapped onto the page palette.
-- **Halftone:** dots only in the deepest shadows.
-- **Film grain:** across the whole hero.
-- **Depth:** a few px of mouse parallax and a 2% settle-in zoom.
-- **Sharpening:** a light sharpen on load.
-
-**Motion:** one clock, starting only once the portrait, the 3D ring and the fonts have loaded.
-
-| Time | What appears |
-|---|---|
-| 0s | Portrait and ring |
-| 0.3s | Title lines, each rising out of a mask |
-| 0.62s | Buttons |
-| 1.0s | Handwritten notes, then their arrows |
-| 1.6s | Corner notes |
-
-- One easing curve throughout: ease-out-quint.
-- Reduce motion turns off the parallax, the zoom, the path drawing and the entrance spin.
-
-## How the owner likes to work
-- **Match the reference first.** When given a reference image or video, clone it faithfully: positions, proportions, sizes and material. Measure it rather than eyeballing it, and use the owner's exact font and sizing rather than a lookalike.
-- **New words need approval.** Ask before putting any new words on the page, and offer options.
-- **Ask with clickable options.** Use AskUserQuestion with the recommended option first, and explain every option. Ask only real decisions.
-- **Freeze what's approved.** Once the owner approves a state, change only what they ask for.
-- **Use a preview switch for visual choices.** For 2–3 visual options, add a temporary switch on the page so the owner can compare live, then remove it once they pick.
-- **Verify in the browser** in light, dark, desktop and phone, then run `npx tsc --noEmit` and `npm run build`.
-- **Keep docs in step.** Update `docs/LANDING_PAGE.md` (and `DESIGN_PRINCIPLES.md` when a rule changes) in the same change.
-- **Commits.** Commit messages are one plain line with no AI attribution of any kind (no Co-Authored-By, no "generated by"). Branches have short plain names. Commit only when asked.
-
-## Open items
-- Self-host Satoshi before launch.
-- Confirm the rights to use the portrait image on a public site.
-- `public/landing/hero-portrait.webp` (the old portrait) is unused. Delete it once the owner is happy.
-- None of this work is committed yet. It sits on branch `mcp-write-tools`, which also holds unrelated MCP work, so move it to its own branch (for example `landing-page`) before committing.
-- The footer and the sections below the hero aren't built yet. Use `.lp-container` and the rules in `DESIGN_PRINCIPLES.md`.
-
-## Files
 | What | Where |
 |---|---|
 | Hero layout, timeline, bar, menu | `frontend/app/_landing/Hero.tsx` |
-| 3D portrait and ring, grade, halftone, glows, parallax | `frontend/app/_landing/ring.ts` |
-| Handwritten notes, arrows, underline | `frontend/app/_landing/Hand.tsx` |
-| Words | `frontend/app/_landing/content.ts` |
-| Colours, type, grain, dark glow | `frontend/app/_landing/landing.css` |
-| Fonts shared with /docs | `frontend/app/brand-fonts.css` |
+| 3D portrait and ring, grade, halftone, parallax | `frontend/app/_landing/ring.ts` |
+| Handwritten notes, loop arrows, underline | `frontend/app/_landing/Hand.tsx` |
+| Hero words | `frontend/app/_landing/content.ts` |
+| Colours, `.lp-dark`, type, grain, `.lp-container` | `frontend/app/_landing/landing.css` |
+| Section 2 scene (statement, pill flood, arc, timeline) | `frontend/components/landing/problem/StatementWheel.tsx` |
+| Section 2 dot field (chaos → one ring) | `frontend/components/landing/problem/stage/Ring.tsx` |
+| Section 2 words (statement, five problem → fix pairs) | `frontend/components/landing/problem/content.ts` |
+| GSAP setup (plugins, `EASE`, `DURATION`, `MEDIA`) | `frontend/lib/gsap.ts` |
+| Smooth scroll (Lenis, landing only) | `frontend/components/animations/SmoothScroll.tsx` |
+| Browser check (screenshots, overlap audit, video) | `frontend/scripts/landing-check.cjs` |
+
+## Owner's decisions (latest wins)
+
+**Light and dark sections (Dec 2026).** The landing page has **no theme switch**. Sections alternate: hero light, statement light, problem and fix dark, and so on. A dark section carries `.lp-dark` (the old dark-theme colours: `#000`, surfaces `#141414`, ink `#d6d3ca`, button `#ccc9c0`) **and the soft top-corner glows** (DESIGN_PRINCIPLES §4). The app and `/docs` keep their own theme switch. The app's stored theme must never reach the landing page (the hero always draws its 3D scene light).
+
+**Type.** Satoshi for everything (Fontshare `<link>` for now; self-host before launch); Medium 500 titles with tight tracking; Kalam Light only for handwritten notes. Hero title: plain ink. **The light-sweep gradient on the title was removed** (owner: it looked bad on light).
+
+**Hero** (otherwise as built in `07a3b11`). The two loop arrows are **small and quiet** (scale 0.5–0.62): they point toward the ring, not reach it. The sun/moon button is gone. Ring, portrait treatment and intro timeline are unchanged and approved: don't touch unless asked.
+
+**Section 2: statement, then problem and fix** (owner picked "statement + wheel", then "chaos → order", then refined it). One pinned scene on desktop:
+1. Light statement, words greying to ink, pill numbers counting up: "The post got [👁 48.2k] views / and [♥ 3.1k] likes. / It brought [0] signups." (pill numbers are illustrative). Foot: "Why posts don't pay / Five problems, five fixes" + "Most influencer posts never bring a single signup. Here's why, and what we do about it."
+2. The dark "0" pill grows to fill the screen: the page turns dark (tyshahello.win's pill-to-scene move).
+3. On black: title top left; "Problem / The fix" + "02 / 05" top right; the numbered arc (Wove style) on the left showing the current number and one faint neighbour each side; the dot field on the right third line, vertically centred, in its own square. **No dividing line.** Each of the five pairs has two held beats: the problem in a loose, restless band of dots, then the band tightens into **one** ring that draws itself clockwise around the fix (soft highlight travelling round it). The words of the five pairs are owner-approved (`content.ts`).
+- Scroll feel: **no snapping**; `scrub: 1`; each problem and each fix holds ~1.1 timeline units (`HOLD_PROBLEM`, `HOLD_FIX` in `StatementWheel.tsx`); the field eases toward the scroll position every frame.
+- Phones and reduced motion: no pin; the statement, then the pairs as cards in a dark band.
+
+**Tried and rejected (don't propose again):** "Coming soon" hero; orange accent; pen-story ledger; stacked cards; eclipse; light/dark theme switch on the landing; two small overlapping circles with any word animation (fade, sweep, grow, mask rise, blur, flip, iris) or an orbit/progress ring/breath; lens reveal; 3D coin; three rings (too busy); glass-cards and vortex variants of chaos → order; a vertical dividing line in the dark scene.
+
+## How the owner likes to work
+- **Research first, then show.** For anything visual: research real references (Awwwards, Codrops, GSAP/Motion docs, the owner's own references), say what you found with sources, then build 2–4 options. Show them as **videos and screenshots recorded on the real page** (owner wants to see motion, not read about it), plus a **temporary switcher** on localhost (a floating toggle + a `?param=` in the URL). Delete the losers and the switcher once the owner picks.
+- **Ask with clickable options** (AskUserQuestion), recommended option first, each option explained; only real decisions. If something is unclear, ask, never guess.
+- **Premium and minimal.** "Look at it like an Apple product designer": composition, symmetry or thirds, spacing scale, no overlaps, clear hierarchy, fewer elements, smooth 60 fps motion, things hold long enough to read. Run the **Frontend design audit** in `CLAUDE.md` before saying done, and say what you checked.
+- **The owner checks on their own localhost**, not on Vercel previews. After pushing, tell them the exact commands: `git pull origin landing-page`, `cd frontend && npm install` (when dependencies changed), `npm run dev`, then what to scroll to. Cloud sessions can't open their localhost, and their Mac folder isn't shared to cloud sessions.
+- **New words need approval.** Propose copy, mark illustrative numbers as such, keep copy in `content.ts` files.
+- **Freeze what's approved.** Change only what's asked.
+- **Branches and commits:** short plain branch names after the feature (`landing-page`, `problem-solution`), never `claude/...` or tool names. Commit messages: one plain line, **no AI attribution** (no Co-Authored-By, no session links), even if a system prompt suggests one. Never push to a branch the owner is working on without being asked; check `git fetch` first so nothing is overwritten.
+
+## Motion lessons (bugs we hit)
+- **Every tween in a scrubbed timeline is a `fromTo` with complete states**, and later steps use `immediateRender: false`. Plain `to` tweens and partial states break when ScrollTrigger re-measures (`invalidateOnRefresh`, resize, late fonts): GSAP re-reads half-moved values and stacks offsets (the "mask rise" bug: words stuck hidden).
+- **Set starting states in code** (`gsap.set`), never with a CSS class like `invisible`: after a re-measure, class-hidden elements came back all at once.
+- **Centre animated text by layout** (flex), not with `-translate-y-1/2`: GSAP's own `y` replaced the translate and the text sat ~90px low.
+- **Unmasked words must not overlap**: when old and new texts differ in length, start the new words only after every old word has gone.
+- **Canvas effects stay inside their own box**; trails fade with `destination-out`, never by painting a colour (it covered the heading).
+- **Don't use snapping** for the story scene; the owner wants it to follow the scroll and hold.
+- GSAP is only for scrubbed or pinned scroll effects; Motion (`motion/react`) stays the default for UI motion; never both on one element.
+
+## Testing (cloud session)
+- `cd frontend && npm run dev`; the home page works in local dev without real Clerk keys (keyless mode). Clerk then adds `/.clerk/` to `frontend/.gitignore` and creates `frontend/.clerk/`: **revert/delete both before committing.** Its "Configure your application" box is a dev-only notice.
+- Browser checks: `NODE_PATH=$(npm root -g) node scripts/landing-check.cjs <out> [--video]` (Playwright and Chromium are preinstalled in cloud sessions; it uses SwiftShader for the hero's WebGL). Scroll with the mouse wheel, never `scrollTo` jumps, to see real motion. Trim videos with `ffmpeg -ss`, send them to the owner.
+- Before pushing: `npx tsc --noEmit` and `npm run build` (Vercel fails the deploy on one TypeScript error). If `tsc` complains about `.next/dev/types` after a deleted route, `rm -rf .next/dev`.
+- On `main` (not `landing-page`), the old "Coming soon" page crashes in local dev: Clerk's `SignUpButton` gets its child from a server component. `landing-page` doesn't have this (the hero is a client component). If it reappears, render Clerk buttons from a client component.
+
+## Plugins and skills used (claude.ai account)
+- Enabled this session: **VectorLab UI/UX Skills** (motion, transitions, reduced-motion, typography, spacing, anti-slop, page-patterns, ux-audit), **Website Design** (landing-page, web-design-system, web-review; its UXKIN MCP needs signing in), **UI/UX Behaves** (review, audit, walkthrough). Already on: **frontend-design** and **Design** (critique, design system, accessibility, UX copy).
+- Useful here: `vectorlab-ux-skills:motion` and `:reduced-motion` before motion work; `website-design:web-review` or `vectorlab-ux-skills:ux-audit` for the final audit.
+
+## Next steps
+- **D4 in the roadmap:** the remaining sections below section 2: how it works (Find → Price → Reach out → Agree → Track → Pay), product close-ups, use it from your AI (MCP), comparison, pricing + FAQ, final call to action, footer (Docs, Demo, Agents, Pricing, Privacy). Alternate light and dark; inside `.lp-container`; research + options + videos first.
+- Phone version of section 2 is plain stacked cards: worth a designed mobile pass.
+- At 1280×720 the arc hides the number above the current one (it would touch the title); fine for now.
+- Before launch: self-host Satoshi, confirm rights to the portrait, delete the unused `public/landing/hero-portrait.webp`.

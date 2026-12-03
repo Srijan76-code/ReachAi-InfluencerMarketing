@@ -11,6 +11,7 @@ styling controls by hand, and never use the browser's own dropdowns (they ignore
   focus; emerald = good, amber = watch, rose = bad.
 - **Radius:** 6px (`rounded-md`) for controls, 8px (`rounded-lg`) for cards and rows, 4px for badges.
 - **Motion:** Motion springs via `components/Feel.tsx`; press feedback is automatic; respect reduced motion.
+  Landing and marketing pages use GSAP + ScrollTrigger + Lenis instead: see `docs/ANIMATION_GUIDE.md`.
 
 ## Type scale
 | Use | Class |

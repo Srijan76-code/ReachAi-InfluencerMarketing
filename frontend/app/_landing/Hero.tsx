@@ -8,9 +8,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Moon, Play, Sun } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useTheme } from "next-themes";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { COPY } from "./content";
 import { HandNote, LoopArrow } from "./Hand";
@@ -39,30 +38,12 @@ const L = { title: 104, cta: 32, scene: -16 };          // 48px of air under the
 const TITLE = { size: 52, lead: 56 };                           // measured from the owner's reference: Satoshi Medium, cap ≈ 4.6% of the screen height, leading 1.08
 const BTN_H = 40;
 
-/** The title: two lines of Satoshi Medium (owner's reference); in dark each line gets a light-sweep gradient. */
+/** The title: two lines of Satoshi Medium (owner's reference), plain ink. */
 function titleLines(): [React.ReactNode, React.ReactNode] {
   const [l1, l2] = COPY.headline;
   return [<span key="a" className="t-line">{l1}</span>, <span key="b" className="t-line">{l2}</span>];
 }
 
-/* light / dark switch: a small round button beside the nav's Start free */
-function ThemeSwitch({ size = 32 }: { size?: number }) {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const dark = mounted && resolvedTheme === "dark";
-  return (
-    <button
-      type="button"
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      onClick={() => setTheme(dark ? "light" : "dark")}
-      className="lp-icon-btn"
-      style={{ width: size, height: size }}
-    >
-      {dark ? <Sun size={13} /> : <Moon size={13} />}
-    </button>
-  );
-}
 
 /* the links that used to sit in the bar, behind one small menu button (owner's pick) */
 function NavMenu({ size = 32 }: { size?: number }) {
@@ -174,7 +155,6 @@ export function Hero() {
   const masked = (delay: number, node: React.ReactNode) => (
     <span className="lp-mask"><motion.span className="block" {...lineIn(delay)}>{node}</motion.span></span>
   );
-  const { resolvedTheme } = useTheme();
   const [t1, t2] = titleLines();
 
   const cfg = useCallback((): RingCfg => {
@@ -185,7 +165,7 @@ export function Hero() {
       rect: s.narrow ? { x: CX_RING - s.w / s.u / 2, y: NARROW_RECT.y, w: s.w / s.u, h: nhRef.current } : { x: -s.sx, y: -s.sy - L.scene, w: DW + s.sx * 2, h: DH + s.sy },
       u: s.u, wide: !s.narrow, sx: s.narrow ? 0 : s.sx,
       bg: cs.getPropertyValue("--lp-bg").trim() || "#f2f0ea",
-      dark: document.documentElement.classList.contains("dark"),
+      dark: false,                                       // the hero is always light (no theme switch)
       font: cs.getPropertyValue("--lp-font-text").trim() || cs.fontFamily || "system-ui, sans-serif",
       mono: cs.getPropertyValue("--lp-font-card").trim() || "ui-monospace, monospace",
       tw: Number(cs.getPropertyValue("--lp-card-weight").trim()) || 400,
@@ -228,7 +208,7 @@ export function Hero() {
       if (!dead) ctl.current?.configure(cfg());
     });
     return () => { dead = true; cancelAnimationFrame(id); };
-  }, [u, sx, sy, nh, glReady, cfg, resolvedTheme]);
+  }, [u, sx, sy, nh, glReady, cfg]);
 
   // grab the ring with the cursor (or a finger) and spin it; let go and it keeps going, then settles
   const drag = useRef<{ x: number; t: number; v: number } | null>(null);
@@ -285,7 +265,7 @@ export function Hero() {
       <section ref={sectionRef} className="lp-hero" style={{ height: "auto", minHeight: "100svh", display: "flex", flexDirection: "column" }}>
         <motion.header className="flex items-center justify-between" style={{ height: BAR, paddingInline: 20 }} {...rise(T.nav, 0)}>
           <span className="lp-logo">{COPY.brand}<sup>°</sup></span>
-          <div className="flex items-center gap-2"><NavMenu /><ThemeSwitch /><PrimaryButton small>{COPY.navCta} <ArrowUpRight size={12} /></PrimaryButton></div>
+          <div className="flex items-center gap-2"><NavMenu /><PrimaryButton small>{COPY.navCta} <ArrowUpRight size={12} /></PrimaryButton></div>
         </motion.header>
         <div className="px-6 text-center" style={{ paddingTop: 24 }}>
           <h1 className="lp-serif" style={{ fontSize: "clamp(28px, 8.4vw, 38px)", lineHeight: 1.08, textWrap: "balance" }}>
@@ -305,7 +285,7 @@ export function Hero() {
   const C = (x: number) => x + sx;
   const B = (y: number) => y + sy;
   const lift = Math.min(sy * 0.45, 72);        // on tall screens the words move up a little toward the bar
-  const arrowScale = Math.min(1.25, Math.max(0.8, (168 + sx) / 190));   // the arrows reach the ring on wider screens too
+  const arrowScale = Math.min(0.62, Math.max(0.5, (168 + sx) / 380)); // small and quiet (owner): they point at the ring, not reach it
   // vertical rhythm: title -> subtitle -> buttons, notes level with the buttons
   const yTitle = L.title;
   const yCta = yTitle + TITLE.lead * 2 + L.cta;
@@ -327,13 +307,12 @@ export function Hero() {
       <div className="lp-canvas" style={{ width: FW, height: FH, left: "50%", top: "100%", transform: `scale(${u}) translate(-50%, -100%)` }}>
         {canvasEl}
 
-        {/* slim top bar: logo on the left edge, menu + theme + Start free on the right edge */}
+        {/* slim top bar: logo on the left edge, menu + Start free on the right edge */}
         <motion.div className="absolute flex items-center" style={{ left: EDGE, top: 0, height: BAR }} {...rise(T.nav, 0)}>
           <span className="lp-logo">{COPY.brand}<sup>°</sup></span>
         </motion.div>
         <motion.div className="absolute flex items-center gap-2" style={{ right: EDGE, top: 0, height: BAR }} {...rise(T.nav, 0)}>
           <NavMenu />
-          <ThemeSwitch />
           <PrimaryButton small>{COPY.navCta} <ArrowUpRight size={11} /></PrimaryButton>
         </motion.div>
 

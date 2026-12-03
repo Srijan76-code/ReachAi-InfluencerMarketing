@@ -6,7 +6,8 @@ ReachAI is an end-to-end creator marketing app for startup and solo founders. It
 1. **`docs/ROADMAP.md`**: every feature, its status (done / in progress / next / later), where its spec is, and which files it touches. **Start here. Pick the first `next` item unless the user says otherwise.**
 2. **`docs/TECHNICAL_SPEC.md`**: the full design. Each roadmap item links to its section (§).
 3. `backend/OUTREACH_EVALUATION.md`: how the outreach eval suite works.
-4. **`docs/UI_GUIDE.md`** before any frontend work: every page uses the same look and the shared controls.
+4. **`docs/UI_GUIDE.md`** before any frontend work: every page uses the same look and the shared controls. For landing-page animation, also `docs/ANIMATION_GUIDE.md`.
+   **Landing page work: read `docs/plans/landing-design-handoff.md` first** (owner's decisions, what was rejected, how the owner works, how to test with `frontend/scripts/landing-check.cjs`), then `docs/DESIGN_PRINCIPLES.md` and `docs/LANDING_PAGE.md`.
 5. **`docs/MODEL_BENCHMARKS.md`** before changing a model or a prompt: how each was chosen, with the tests to rerun (`backend/scripts/benchmarks/`).
 
 ## Keep the user docs true (required)
@@ -21,6 +22,18 @@ The public docs live in `frontend/content/docs/*.mdx` (Fumadocs, served at `/doc
 - When you **finish**, set it to `done`, list the main files, and note anything left over as a new item.
 - If you change a design decision, update the spec section **and** the decisions table in spec §0 in the same commit.
 - Never leave the roadmap describing work that isn't in the code.
+
+## Frontend design audit (required, owner's rule, Dec 2026)
+Look at every frontend change the way an Apple product designer would, and **audit the final version before you call it done**. Take real screenshots (desktop 1440×900 and 1280×720, phone 390 wide, plus a recording or frames for anything that moves) and check each point. Fix what fails, and say what you checked.
+- **Composition:** one clear grid; elements line up to shared edges; balance by symmetry or the rule of thirds, never by accident; the main object sits on a deliberate point (centre or a third), not wherever it fits.
+- **Space:** only the spacing scale in `docs/DESIGN_PRINCIPLES.md`; equal gaps where things are equal; enough empty space around the main object; no cramped corners and no big dead areas.
+- **No collisions:** nothing overlaps, crops or runs into anything else it shouldn't (text, lines, dots, canvases, fixed bars), at any of the sizes above or mid-animation. Effects stay inside their own area.
+- **Hierarchy:** one obvious main thing per view; at most three type sizes; different kinds of content (a problem and its fix, a label and a value) must look clearly different.
+- **Fewer, better elements:** remove anything that doesn't earn its place (extra lines, rings, borders, decoration). Minimal beats busy.
+- **Depth and realism:** light, shadow and layering behave consistently; dark sections keep the dark atmosphere (soft top-corner glows); glass looks like glass.
+- **Motion:** smooth at 60 fps, one easing language, motion tied to meaning; things that matter hold still long enough to be read; nothing jumps, snaps or flickers; reduced motion still works.
+- **Readability and contrast:** WCAG AA for text; text never sits on busy backgrounds without help.
+- **Consistency:** same tokens, fonts and patterns as the rest of the page (`docs/DESIGN_PRINCIPLES.md`, `docs/UI_GUIDE.md`).
 
 ## Repo map
 ```

@@ -162,6 +162,8 @@ Use only these values for gaps, padding and margins.
 
 ## 4. Colour and themes
 
+**Update (owner, Dec 2026):** the website no longer has a light/dark switch. Sections alternate light and dark instead (hero light, problem and fix dark, ...). Light sections use the light colours below; dark sections use the dark colours below, through the `.lp-dark` class.
+
 **Light**
 - Use a warm off-white page, never pure white, with near-black text.
 - The secondary grey must pass AA, as in §2.
