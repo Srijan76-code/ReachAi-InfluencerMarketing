@@ -29,7 +29,7 @@ import { BeatBlock, Closing, Header } from "./JourneyWorld";
 import { BEAT_U, FADE, WIN, mOfP, uOfP } from "./timeline";
 import "./journey.css";
 
-const SCREENS = 13; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
+const SCREENS = 14; // scroll length of the whole route, in screen heights: about 2.6 per step, the same for every step
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
 const DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
@@ -65,9 +65,15 @@ const ROAD = stairD();
 const END: [number, number] = [nodeX(5), nodeY(5)];
 
 
-/** the camera: where the world is on step s (0..5). It moves at one constant speed, so the pace between every pair of
- *  steps is the same (owner, Dec 3: no part of the scroll may feel faster or slower than another). */
-const camS = (u: number) => clamp(u, 0, 5);
+/** the camera: where the world is, in steps (0..5). It holds still on every step while that step's card plays
+ *  (route within +-WIN of the step) and moves to the next during the rest of the scroll, easing in and out. */
+const camS = (u: number) => {
+  const x = clamp(u, 0, 5);
+  if (x <= WIN) return 0;
+  const k = Math.min(4, Math.floor(x - WIN));
+  const f = clamp((x - k - WIN) / (1 - 2 * WIN));
+  return k + f * f * (3 - 2 * f);
+};
 
 function StartButton({ children }: { children: React.ReactNode }) {
   return (
@@ -168,7 +174,7 @@ export function Journey() {
           // each step's name, written on its line: quiet until the ink has passed it
           labs.forEach((l, i) => l.classList.toggle("on", len >= NL[i + 1] - 0.5));
 
-          put(hdr, 1 - sine(seg(u, 0.12, 0.42)));
+          put(hdr, 1 - sine(seg(u, 0.1, 0.3)));
 
           beats.forEach((b) => {
             const inT = seg(u, b.uB - WIN - FADE, b.uB - WIN);
@@ -197,9 +203,9 @@ export function Journey() {
             put(b.num, co2);
             parts[b.i].scene(b.sec, m, t);
           });
-          put(cl1, eq(seg(u, 4.7, 4.95)), 0, 16 * (1 - eq(seg(u, 4.7, 4.95))));
-          put(cl2, eq(seg(u, 4.82, 5.05)), 0, 16 * (1 - eq(seg(u, 4.82, 5.05))));
-          vis(cl2, u >= 4.82); // hidden buttons can not take keyboard focus before they appear
+          put(cl1, eq(seg(u, 4.55, 4.85)), 0, 16 * (1 - eq(seg(u, 4.55, 4.85))));
+          put(cl2, eq(seg(u, 4.7, 4.95)), 0, 16 * (1 - eq(seg(u, 4.7, 4.95))));
+          vis(cl2, u >= 4.7); // hidden buttons can not take keyboard focus before they appear
         };
 
         // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
