@@ -151,4 +151,4 @@ The landing page has no light/dark switch. Sections alternate light and dark, an
 - **Boxes** (cards, fields, rows): CSS `corner-shape: var(--sq)` with `--sq: superellipse(1.8)` (set on `.lp`). In `corner-shape` the radius is how far the corner reaches along the edge (the same 160 px idea), so use radii of about 1.4 times what a circular corner would take (card 28, row 16).
 - **Circles and pills** stay circles and capsules (`999px`, `50%`): do not add `corner-shape` to them.
 - **Browsers without `corner-shape`** (Safari, Firefox in 2026) keep the circular radius, except the journey cards: `SquircleFallback.tsx` draws the same outline with `figma-squircle` as a `clip-path` and redraws the hairline border along it. Open the page with `?sq=fallback` to test it in Chrome. Drop that file when Safari and Firefox ship `corner-shape`.
-- A card that sits in a bend of the line is the line's corner minus the gap: line radius 100, gap 40, card corner radius 60, which reaches 96 px.
+- A card that sits in a bend of the line takes the line's corner minus the gap on all four corners: line radius 100, gap 40, card corner radius 60, which reaches 96 px.

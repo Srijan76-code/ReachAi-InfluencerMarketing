@@ -62,8 +62,8 @@
 .jn .jn-world .jn-hdr { left: 100px; width: 300px; text-align: left; }
 .jn .jn-world .jn-hdr h2 { font-size: 44px; width: auto; margin: 16px 0 0; }
 
-/* the card's bottom-left corner follows the line's corner (radius 100, card 40 px away: 60; reach 1.6 x 60) */
-.jn .jn-world .jn-card { border-bottom-left-radius: 96px; } /* 1.6 * (line corner 100 - gap 40) */
+/* all four corners of a card are the one that hugs the line's bend: line corner radius 100, card 40 px away, so 60 (reach 1.6 x 60 = 96) */
+.jn .jn-world .jn-card { border-radius: 96px; }
 
 /* the step number: a solid light-grey digit standing left of the copy, as tall as the title plus the sentence
    (cap top to last baseline of a 2-line title and 2-line sentence), right edge a fixed gap from the copy */
