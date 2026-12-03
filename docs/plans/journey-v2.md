@@ -79,3 +79,4 @@ Full prompts go in `docs/plans/portrait-prompts.md` once the options are picked.
 - Dec 3 (later): scroll made constant (no dwell, linear camera); "No more:" + strike-through replaced by a plain handwritten sentence in its own words and a small curved arrow; step names written on the staircase lines, corner map removed.
 - Dec 3 (later): camera rests on each step for 55% of its scroll while the card plays (ink keeps drawing), then eases in and out to the next step for 45%; `SCREENS = 14`.
 - Dec 3 (later): composition fix: per-step sideways camera shift centres the copy + card group (equal margins); title aligned to the copy's left edge.
+- Dec 3 (later): top-right mini map restored with the step names on its stairs, node labels removed; step number is now a solid grey digit left of the title; the handwritten note keeps its place with a double underline instead of the arrow; Reach headline shortened to two lines.

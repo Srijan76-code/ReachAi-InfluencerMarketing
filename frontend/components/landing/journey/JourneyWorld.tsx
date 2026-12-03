@@ -6,20 +6,23 @@ import type { ReactNode } from "react";
 import { BEATS, JOURNEY } from "./content";
 import { Cursor, type BeatVariant } from "./parts";
 
-/** the copy of one beat: headline, one sentence, and a handwritten line with a small curved arrow toward the card */
+/** the copy of one beat: headline, one sentence, and a handwritten line with a double underline; the step number stands left of it */
 function Copy({ i }: { i: number }) {
   const b = BEATS[i];
   return (
     <div className="jn-copy" data-r="copy">
+      <div className="jn-num" data-r="num" aria-hidden>{b.n}</div>
       <div className="jn-mask">
         <h3 data-r="h">{b.headline}</h3>
       </div>
       <p className="jn-body" data-r="bd">{b.text}</p>
-      <p className="jn-nomore jn-hand" data-r="nm">{b.note}</p>
-      <svg className="jn-arrow" viewBox="0 0 64 36" width="52" height="29" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path data-r="ap" pathLength={1} d="M3 5 C 12 30, 38 34, 58 14" />
-        <path data-r="ap" pathLength={1} d="M48.5 11.5 L58 14 L55 23" />
-      </svg>
+      <div className="jn-noteline">
+        <p className="jn-nomore jn-hand" data-r="nm">{b.note}</p>
+        <svg className="jn-ul" viewBox="0 0 100 10" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden>
+          <path data-r="ap" pathLength={1} d="M1 3 C 25 1.2, 60 4, 99 2" />
+          <path data-r="ap" pathLength={1} d="M3 8 C 30 6.5, 65 9, 96 7" />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -29,7 +32,6 @@ export function BeatBlock({ i, bv }: { i: number; bv: BeatVariant }) {
   const Card = bv.Card;
   return (
     <div className="jn-beat" data-beat={i}>
-      <div className="jn-num" data-r="num" aria-hidden>{BEATS[i].n}</div>
       <Copy i={i} />
       <div className="jn-cardwrap" data-r="wrap" style={{ ["--w" as string]: `${bv.width}px` }}>
         <Card />

@@ -64,6 +64,11 @@ function stairD(k = 1, ox = 0, oy = 0) {
 const ROAD = stairD();
 const END: [number, number] = [nodeX(5), nodeY(5)];
 
+// the small route in the top right corner: the same staircase, tiny, with the four steps named on its stairs
+const MK = 0.03, MOX = AX - LEAD_X, MOY = AY;
+const MINI_W = Math.ceil((END[0] - MOX) * MK) + 4, MINI_H = Math.ceil((END[1] - MOY) * MK) + 4;
+const MINI = stairD(MK, MOX, MOY);
+
 
 /** the camera: where the world is, in steps (0..5). It holds still on every step while that step's card plays
  *  (route within +-WIN of the step) and moves to the next during the rest of the scroll, easing in and out. */
@@ -75,10 +80,12 @@ const camS = (u: number) => {
   return k + f * f * (3 - 2 * f);
 };
 
-/** Composition: while the camera rests on a step, the group copy + card is centred on the screen (equal margins left and
+/** Composition: while the camera rests on a step, the group number + copy + card is centred on the screen (equal margins left and
  *  right; the card's centre lands near the 2/3 line, the copy's near the 1/3 line). The group is as wide as that step's
  *  card, so each step gets its own sideways shift; it eases between steps with the camera. Start and end rest unshifted. */
-const SHIFT = [0, ...parts.map((b) => W / 2 - (b.width - COPY_W) / 2 - AX), 0];
+const NUM_FS = 162, NUM_GAP = 28; // the step number stands left of the copy (css .jn-num): digit widths in em
+const NUM_W = [0.364, 0.575, 0.568, 0.636].map((e) => e * NUM_FS);
+const SHIFT = [0, ...parts.map((b, i) => W / 2 - (b.width - COPY_W - NUM_GAP - NUM_W[i]) / 2 - AX), 0];
 const shiftAt = (cs: number) => {
   const j = Math.min(4, Math.floor(cs));
   return lerp(SHIFT[j], SHIFT[j + 1], cs - j);
@@ -118,7 +125,9 @@ export function Journey() {
         const closing = world.querySelector<HTMLElement>("[data-r=closing]")!;
         const cl1 = closing.querySelector<HTMLElement>("[data-r=cl1]")!;
         const cl2 = closing.querySelector<HTMLElement>("[data-r=cl2]")!;
-        const labs = Array.from(world.querySelectorAll<HTMLElement>(".jn-lab"));
+        const mi = stage.querySelector<SVGPathElement>(".jn-mi")!;
+        const mdots = Array.from(stage.querySelectorAll<SVGCircleElement>(".jn-md"));
+        const mlabs = Array.from(stage.querySelectorAll<HTMLElement>(".jn-ml"));
 
         const beats = BEAT_U.map((uB, i) => {
           const sec = world.querySelectorAll<HTMLElement>(".jn-beat")[i];
@@ -130,8 +139,6 @@ export function Journey() {
           o.wrap.style.top = `${cy}px`;
           o.copy.style.left = `${nx - CARD_GAP - COPY_W}px`;
           o.copy.style.top = `${cy}px`;
-          o.num.style.left = `${nx - CARD_GAP - COPY_W / 2 - 20}px`;
-          o.num.style.top = `${cy + 30}px`;
           return o;
         });
         // the title waits on step 0 (camera at rest), the closing line on step 5
@@ -143,6 +150,9 @@ export function Journey() {
         // lengths along the line: total, and at each beat's node (found on the line itself, so the nodes are exact)
         const TOT = ink.getTotalLength();
         ink.style.strokeDasharray = `${TOT} ${TOT}`;
+        const MTOT = mi.getTotalLength();
+        mi.style.strokeDasharray = `${MTOT} ${MTOT}`;
+        let activeLabel = -1;
         const NL = [0];
         for (let j = 1; j <= 4; j++) {
           const [tx, ty] = dotAt(j);
@@ -180,8 +190,18 @@ export function Journey() {
           const cs = camS(u);
           world.style.transform = `translate3d(${(shiftAt(cs) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
-          // each step's name, written on its line: quiet until the ink has passed it
-          labs.forEach((l, i) => l.classList.toggle("on", len >= NL[i + 1] - 0.5));
+          // the small route: its ink follows the big one, the nearest step's name is dark
+          mi.style.strokeDashoffset = (MTOT * (1 - len / TOT)).toFixed(2);
+          let act = 0, best = 1e9;
+          for (let i = 0; i < 4; i++) {
+            const d = Math.abs(len - NL[i + 1]);
+            if (d < best) { best = d; act = i; }
+          }
+          if (act !== activeLabel) {
+            activeLabel = act;
+            mlabs.forEach((l, i) => l.classList.toggle("on", i === act));
+          }
+          mdots.forEach((d, i) => d.classList.toggle("done", len >= NL[i + 1] - 0.5));
 
           put(hdr, 1 - sine(seg(u, 0.1, 0.3)));
 
@@ -191,7 +211,6 @@ export function Journey() {
             const active = inT > 0 && outT < 1;
             vis(b.wrap, active);
             vis(b.copy, active);
-            vis(b.num, active);
             if (!active) return;
             const m = mOfP(p, b.uB);
             const e = eq(inT);
@@ -204,12 +223,9 @@ export function Journey() {
             b.copy.style.opacity = co2.toFixed(3);
             b.h.style.transform = `translate3d(0,${(105 * (1 - eq(seg(cin, 0.1, 0.8)))).toFixed(1)}%,0)`;
             put(b.bd, eq(seg(cin, 0.35, 1)), 0, 10 * (1 - eq(seg(cin, 0.35, 1))));
-            // the handwritten line is written while the card starts to play, then its small arrow is drawn toward the card
+            // the handwritten line is written while the card starts to play, then underlined twice with the pen
             wipe(b.nm, eq(seg(m, 0.06, 0.24)));
-            const pen = eq(seg(m, 0.24, 0.34));
-            b.ap.forEach((a) => { a.style.strokeDashoffset = (1 - pen).toFixed(3); });
-            // the big faint numeral behind the copy
-            put(b.num, co2);
+            b.ap.forEach((a, k) => { a.style.strokeDashoffset = (1 - eq(seg(m, 0.24 + 0.07 * k, 0.33 + 0.07 * k))).toFixed(3); });
             parts[b.i].scene(b.sec, m, t);
           });
           put(cl1, eq(seg(u, 4.55, 4.85)), 0, 16 * (1 - eq(seg(u, 4.55, 4.85))));
@@ -322,15 +338,26 @@ export function Journey() {
                 })}
                 <circle className="jn-node" cx={END[0]} cy={END[1]} r={6} />
               </svg>
-              {BEATS.map((b, i) => (
-                <div key={b.key} aria-hidden className="jn-lab" style={{ left: nodeX(i + 1) - 14 - 200, width: 200, top: nodeY(i + 1) - 30 }}>{b.name}</div>
-              ))}
               <div aria-hidden>
                 <Header />
                 {BEATS.map((_, i) => <BeatBlock key={i} i={i} bv={parts[i]} />)}
               </div>
               <Closing cta={<Ctas />} />
             </div>
+          </div>
+          {/* the small route in the corner: the same staircase with the four steps named on its stairs; on the stage, not the scaled frame */}
+          <div aria-hidden className="jn-mini" style={{ width: MINI_W + 8 + 56, height: MINI_H }}>
+            <svg width={MINI_W} height={MINI_H} viewBox={`0 0 ${MINI_W} ${MINI_H}`} className="jn-mini-svg">
+              <path className="jn-mg" d={MINI} />
+              <path className="jn-mi" d={MINI} />
+              {[1, 2, 3, 4].map((j) => {
+                const [x, y] = dotAt(j);
+                return <circle key={j} className="jn-md" r={2.5} cx={((x - MOX) * MK).toFixed(2)} cy={((y - MOY) * MK).toFixed(2)} />;
+              })}
+            </svg>
+            {BEATS.map((b, i) => (
+              <div key={b.key} className="jn-ml" style={{ top: `${((dotAt(i + 1)[1] - MOY) * MK).toFixed(1)}px` }}>{b.name === "Track and rebook" ? "Track" : b.name}</div>
+            ))}
           </div>
         </div>
       </div>

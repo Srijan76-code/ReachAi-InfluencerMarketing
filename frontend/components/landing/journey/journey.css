@@ -28,7 +28,7 @@
 .jn * { box-sizing: border-box; }
 
 /* reset for the journey's own markup only (the closing buttons keep the site's styles) */
-.jn :where(.jn-world, .jn-stack, .jn-hdr) :where(*:not(.lp-container)) { margin: 0; padding: 0; }
+.jn :where(.jn-world, .jn-stack, .jn-hdr, .jn-mini) :where(*:not(.lp-container)) { margin: 0; padding: 0; }
 .jn .jn-closing h2 { margin: 0; padding: 0; }
 
 .jn .jn-hand {
@@ -62,16 +62,17 @@
 .jn .jn-world .jn-hdr { left: 100px; width: 300px; text-align: left; }
 .jn .jn-world .jn-hdr h2 { font-size: 44px; width: auto; margin: 16px 0 0; }
 
-/* big faint step numeral behind each beat; left/top set from JS, centred on that point */
+/* the step number: a solid light-grey digit standing left of the copy, as tall as the title plus the sentence
+   (cap top to last baseline of a 2-line title and 2-line sentence), right edge a fixed gap from the copy */
 .jn .jn-num {
   position: absolute;
-  z-index: 0;
-  translate: -50% -50%;
+  right: calc(100% + 28px);
+  top: -18px;
   font-weight: 500;
-  font-size: 360px;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
-  color: rgba(20, 20, 19, 0.045);
+  font-size: 162px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: rgba(20, 20, 19, 0.1);
   pointer-events: none;
   user-select: none;
 }
@@ -81,11 +82,10 @@
 .jn .jn-mask { overflow: hidden; padding-bottom: 4px; }
 .jn .jn-copy h3 { font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: -0.035em; }
 .jn .jn-copy .jn-body { margin-top: 12px; color: var(--jn-sub); }
-.jn .jn-copy .jn-nomore { margin-top: 36px; }
-.jn .jn-arrow { display: block; margin-top: 8px; margin-left: 6px; color: var(--jn-sub); overflow: visible; }
-.jn .jn-arrow path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.jn .jn-lab { position: absolute; z-index: 2; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--jn-sub); white-space: nowrap; text-align: right; transition: color 0.4s ease; }
-.jn .jn-lab.on { color: var(--jn-ink); }
+.jn .jn-copy .jn-noteline { position: relative; display: inline-block; margin-top: 36px; max-width: 100%; }
+.jn .jn-copy .jn-nomore { margin: 0; }
+.jn .jn-ul { position: absolute; left: 0; bottom: -10px; width: 100%; height: 10px; color: var(--jn-sub); overflow: visible; }
+.jn .jn-ul path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 
 /* card: the real app's look, a hairline edge and almost no shadow. Layers share one grid cell, so the card is exactly
    as tall as its tallest layer (no dead space). */
@@ -275,7 +275,7 @@
 .jn .jn-stack .jn-beat { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 48px 0; }
 .jn .jn-stack .jn-copy, .jn .jn-stack .jn-cardwrap { position: static; translate: none; width: auto; }
 .jn .jn-stack .jn-cardwrap { width: var(--w, 500px); transform-origin: 0 0; transform: scale(var(--s, 1)); }
-.jn .jn-stack .jn-num { position: absolute; right: 0; top: 8px; left: auto; translate: none; font-size: 160px; }
+.jn .jn-stack .jn-num { position: absolute; right: 0; top: 8px; left: auto; translate: none; font-size: 160px; color: rgba(20, 20, 19, 0.05); }
 .jn .jn-stack .jn-hdr { position: static; width: auto; text-align: left; }
 .jn .jn-stack .jn-hdr h2 { width: auto; margin-left: 0; font-size: clamp(32px, 9vw, 40px); }
 .jn .jn-stack .jn-closing { position: static; width: auto; }
@@ -286,7 +286,7 @@
 }
 
 /* before the script runs (and between beats) nothing of the animated world shows except the title */
-.jn .jn-world .jn-cardwrap, .jn .jn-world .jn-copy, .jn .jn-world .jn-num { visibility: hidden; }
+.jn .jn-world .jn-cardwrap, .jn .jn-world .jn-copy { visibility: hidden; }
 .jn .jn-world .jn-closing h2, .jn .jn-world .jn-closing .btns { opacity: 0; }
 
 /* a clear keyboard focus ring on the closing buttons */
@@ -300,3 +300,13 @@
   .jn .jn-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .jn .jn-stack-closing { display: none; }
 }
+
+/* mini route: the same path, small, with the four steps named on its stairs */
+.jn .jn-mini { position: absolute; right: 24px; top: 24px; z-index: 20; width: 112px; height: 176px; }
+.jn .jn-mini svg { position: absolute; right: 0; top: 0; overflow: visible; }
+.jn .jn-mini .jn-ml { position: absolute; left: 0; width: 56px; text-align: right; font-size: 12px; line-height: 16px; color: var(--jn-sub); margin-top: -8px; }
+.jn .jn-mini .jn-ml.on { color: var(--jn-ink); font-weight: 500; }
+.jn .jn-mg { fill: none; stroke: rgba(20, 20, 19, 0.22); stroke-width: 1.5; stroke-linecap: round; }
+.jn .jn-mi { fill: none; stroke: var(--jn-ink); stroke-width: 1.5; }
+.jn .jn-md { fill: var(--jn-bg); stroke: rgba(20, 20, 19, 0.4); stroke-width: 1.25; }
+.jn .jn-md.done { fill: var(--jn-ink); stroke: var(--jn-ink); }
