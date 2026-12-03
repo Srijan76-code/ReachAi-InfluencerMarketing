@@ -13,7 +13,7 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 - **Branch:** all landing work is on `landing-page` (pushed). Not merged into `main`; open a PR only when the owner asks.
 - **`problem-solution`** branch: already merged into `landing-page`; safe to delete.
 - **`claude/gifted-mayer-ypjf5u`** (remote): an old copy of the same work. Cloud sessions can't delete branches; the owner deletes it on GitHub (Code → Branches).
-- **Page:** `frontend/app/page.tsx` = `<SmoothScroll>` → `<main class="lp">` → `<Hero />` + `<StatementWheel />` + `<Journey />` (section 3, built on `claude/wonderful-knuth-jar7nj` after merging `landing-page`).
+- **Page:** `frontend/app/page.tsx` = `<SmoothScroll>` → `<main class="lp">` → `<Hero />` + `<StatementWheel />` + `<Journey />` (section 3, built on `feature/founder-journey-section` after merging `landing-page`).
 
 | What | Where |
 |---|---|
