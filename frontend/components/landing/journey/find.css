@@ -1,68 +1,28 @@
-/* Find: this card's own styles. The shared card, field, pill, button, avatar and photo live in journey.css; everything here is
-   scoped under .fd (the card root) so nothing leaks to the other cards.
-   One grid: 32 px of padding on all four sides (the 96 px corner of the card is cleared by a wide margin: a square content corner
-   needs only 17 px from each edge), one gap scale (4 · 8 · 12 · 16 · 24 · 32), three type sizes:
-   16 (titles, typed values, scores, the button), 14 (names, comments), 12 (labels, meta, pills, notes).
-   Corners: every box uses corner-shape: var(--sq) with the footprint raised to suit (tiles 20, fields 16, bubbles 18, small box 12);
-   pills, circles and the bars stay round on purpose. */
+/* Find: this card's own styles (everything scoped under .fd). The shared card, field caret and photo live in journey.css.
+   One grid: 32 px of padding on all four sides (clears the card's large corner), gaps 8 / 12 / 16, three type sizes:
+   14 (names, typed site, scores), 12 (sub lines), 10 (the uppercase header label).
+   Corners: every box uses corner-shape: var(--sq) (field 16, rows 20); the "Read" mark and the avatars stay round. */
 
-.jn .fd { --fd-tile: color-mix(in srgb, var(--jn-ink) 4.5%, var(--jn-bg)); }
+.jn .fd { --fd-row: color-mix(in srgb, var(--jn-ink) 3.5%, var(--jn-bg)); }
 .jn .fd .jn-layer { padding: 32px; }
-.jn .fd .jn-lbl { margin-bottom: 8px; }
 
-/* the three layers share one head: same height, same top edge, so the title never jumps between layers */
-.jn .fd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 24px; }
-.jn .fd-title { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+/* header: label left, label right, one hairline under it (same inset as the content) */
+.jn .fd-head { display: flex; align-items: center; justify-content: space-between; height: 24px; padding-bottom: 8px; box-sizing: content-box; border-bottom: 1px solid var(--jn-line); }
+.jn .fd-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--jn-sub); }
+.jn .fd-order { opacity: 0; }
+
+/* body: 244 px = field 44 + 16 + three rows of 56 with 8 between; the field starts in the middle and glides to the top */
+.jn .fd-body { position: relative; height: 244px; margin-top: 16px; }
+.jn .fd-field { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; align-items: center; padding: 0 16px; border: 1px solid var(--jn-line2); border-radius: 16px; corner-shape: var(--sq); background: var(--jn-bg); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.jn .fd-ph { position: absolute; left: 16px; color: var(--jn-sub); }
+.jn .fd-pre { color: var(--jn-sub); opacity: 0; }
+.jn .fd-read { position: absolute; right: 8px; top: 9px; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(47, 125, 87, 0.14); color: var(--jn-good); font-size: 12px; font-weight: 500; line-height: 1; opacity: 0; }
+
+.jn .fd-rows { position: absolute; left: 0; right: 0; top: 60px; display: grid; gap: 8px; }
+.jn .fd-row { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 8px; border-radius: 20px; corner-shape: var(--sq); background: var(--fd-row); box-shadow: inset 0 0 0 1px var(--jn-line); opacity: 0; }
+.jn .fd-main { flex: 1; min-width: 0; }
 .jn .fd-name { font-size: 14px; line-height: 20px; font-weight: 500; }
-.jn .fd-small { font-size: 12px; line-height: 16px; color: var(--jn-sub); }
-.jn .fd .jn-pill { font-size: 12px; }
-
-/* ---- A: the form ---- */
-.jn .fd-a { justify-content: space-between; }
-.jn .fd .jn-field { height: 48px; border-radius: 16px; padding: 0 16px; font-size: 16px; }
-.jn .fd .jn-field .jn-pill { top: 12px; right: 12px; }
-.jn .fd .jn-caret { height: 20px; }
-.jn .fd .jn-btn { height: 48px; font-size: 16px; }
-
-/* the slot under the site field: a quiet line before the site is read, then the product it found (same place, so nothing moves) */
-.jn .fd-slot { position: relative; height: 56px; display: flex; align-items: center; }
-.jn .fd-hint { position: absolute; left: 0; right: 0; font-size: 12px; line-height: 16px; color: var(--jn-sub); }
-.jn .fd-prod { position: relative; width: 100%; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: 20px; corner-shape: var(--sq); background: var(--fd-tile); }
-.jn .fd-prod-t { flex: 1; min-width: 0; }
-.jn .fd-logo { flex: none; width: 36px; height: 36px; border-radius: 12px; corner-shape: var(--sq); background: var(--jn-ink); color: var(--jn-bg); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; }
-
-/* ---- B: the ranked list ---- */
-.jn .fd-b { gap: 12px; }
-.jn .fd-rows { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 8px; }
-.jn .fd-crow { display: grid; grid-template-columns: 48px 1fr 40px; column-gap: 16px; align-items: center; padding: 12px 16px; border-radius: 20px; corner-shape: var(--sq); background: var(--fd-tile); }
-.jn .fd-cmain { min-width: 0; }
-.jn .fd-nm { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; line-height: 22px; }
-.jn .fd-why { font-size: 12px; line-height: 16px; color: var(--jn-ink); opacity: 0.8; }
-.jn .fd-bar { height: 3px; border-radius: 3px; background: rgba(20, 20, 19, 0.08); margin-top: 8px; overflow: hidden; }
-.jn .fd-bar i { display: block; height: 100%; width: 100%; background: var(--jn-ink); transform-origin: 0 50%; transform: scaleX(0); border-radius: 3px; }
-.jn .fd-sc { display: flex; flex-direction: column; align-items: center; }
-.jn .fd-sc > .jn-mono { font-size: 16px; line-height: 24px; font-weight: 500; }
-
-/* ---- C: the shortlist, shared ---- */
-.jn .fd-c { gap: 12px; }
-.jn .fd-link { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 12px; border: 1px solid var(--jn-line2); border-radius: 999px; font-size: 12px; background: var(--jn-soft); white-space: nowrap; }
-.jn .fd-team { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.jn .fd-avs { display: inline-flex; gap: 4px; }
-.jn .fd-srows { display: grid; gap: 8px; }
-.jn .fd-srow { display: grid; grid-template-columns: 32px 1fr auto; column-gap: 12px; align-items: center; height: 44px; padding: 0 16px 0 6px; border-radius: 16px; corner-shape: var(--sq); background: var(--fd-tile); }
-.jn .fd-srow .jn-av { box-shadow: 0 0 0 2px var(--fd-tile); }
-.jn .fd-votes { display: flex; gap: 8px; justify-content: flex-end; }
-.jn .fd-vote { position: relative; display: inline-flex; }
-.jn .fd-badge { position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; line-height: 1; color: #fff; box-shadow: 0 0 0 2px var(--fd-tile); }
-.jn .fd-badge.ok { background: var(--jn-good); }
-.jn .fd-badge.ask { background: var(--jn-warn); }
-.jn .fd-cmts { display: grid; gap: 8px; }
-.jn .fd-cmt { display: flex; gap: 8px; align-items: center; }
-.jn .fd-bub { position: relative; border-radius: 6px 18px 18px 18px; corner-shape: var(--sq); padding: 7px 16px; background: var(--fd-tile); font-size: 14px; line-height: 20px; }
-.jn .fd-dots { position: absolute; left: 16px; top: calc(50% - 2.5px); display: flex; gap: 4px; }
-.jn .fd-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--jn-sub); animation: fd-bob 1s ease-in-out infinite; }
-.jn .fd-dots i:nth-child(2) { animation-delay: 0.15s; }
-.jn .fd-dots i:nth-child(3) { animation-delay: 0.3s; }
-@keyframes fd-bob { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
-.jn .fd-decide { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 999px; background: var(--jn-ink); color: var(--jn-bg); font-size: 14px; font-weight: 500; }
-.jn .fd-decide .sep { width: 1px; height: 16px; background: rgba(246, 244, 239, 0.35); }
+.jn .fd-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--jn-sub); }
+.jn .fd-sub svg { flex: none; }
+.jn .fd-ring { flex: none; width: 20px; height: 20px; transform: rotate(-90deg); }
+.jn .fd-score { width: 20px; text-align: right; font-size: 14px; line-height: 20px; font-weight: 500; }

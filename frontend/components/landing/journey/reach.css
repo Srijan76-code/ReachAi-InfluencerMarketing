@@ -1,45 +1,35 @@
 /* Reach out: this card's own styles. Shared pieces (card, caret, photo) live in journey.css.
-   One grid: four equal columns. The video takes the first, the email the other three, and each channel mark is
-   centred under one column, so the first mark sits right under the video. Padding 32 keeps every box clear of the
-   96px card corner (the nearest corner of any box is 21px or more from the curve).
-   Type: 14 (what you read), 12 (labels, the video's title), 11 (the tag on the video). Spacing: 4 8 12 16 24 32. */
+   One column, four things: who it is for, the video it came from, the message, the follow-up and the places it can go.
+   Padding 32 keeps everything clear of the 96px card corner. Gaps are all 16 (hairlines sit in the middle of a 32).
+   Type: 14 (names, the message) and 12 (subject, video, footer). Spacing: 4 8 12 16 32. */
 
-.jn .jn-layer.ra { --gap: 12px; padding: 32px; font-size: 14px; line-height: 20px; }
+.jn .jn-layer.ra { padding: 32px; font-size: 14px; line-height: 22px; }
 
-/* ---- the email, with the video beside it ---- */
-.jn .ra-top { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gap); }
-.jn .ra-video { position: relative; grid-column: 1; overflow: hidden; border-radius: 24px; corner-shape: var(--sq); background: var(--jn-soft); }
-.jn .ra-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.jn .ra-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0) 32%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.66) 100%); }
-.jn .ra-play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; }
-.jn .ra-play circle { fill: rgba(255, 255, 255, 0.9); }
-.jn .ra-play path { fill: var(--jn-ink); stroke: var(--jn-ink); stroke-width: 1.5; stroke-linejoin: round; }
-.jn .ra-vt { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; color: #fff; font-size: 12px; line-height: 16px; font-weight: 500; text-wrap: balance; }
-.jn .ra-from { position: absolute; z-index: 2; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: #fff; color: var(--jn-good); font-size: 11px; line-height: 1; font-weight: 500; opacity: 0; white-space: nowrap; }
-.jn .ra-from svg { flex: none; }
+/* ---- who it is for ---- */
+.jn .ra-head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--jn-line); }
+.jn .ra-head .who { display: flex; flex-direction: column; min-width: 0; }
+.jn .ra-head .nm { font-weight: 500; line-height: 18px; }
+.jn .ra-head .sj { font-size: 12px; line-height: 16px; color: var(--jn-sub); min-height: 16px; white-space: nowrap; }
+.jn .ra-head .dr { margin-left: auto; align-self: flex-start; font-size: 12px; line-height: 16px; color: var(--jn-sub); }
 
-.jn .ra-mail { grid-column: 2 / 5; min-width: 0; display: flex; flex-direction: column; }
-.jn .ra-head { display: grid; row-gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--jn-line); }
-.jn .ra-row { display: flex; align-items: center; height: 24px; min-width: 0; }
-.jn .ra-row .lab { font-size: 12px; line-height: 16px; color: var(--jn-sub); }
-.jn .ra-row > .lab:first-child { width: 56px; flex: none; }
-.jn .ra-row .who { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
-.jn .ra-row .who .jn-ph { box-shadow: none; }
-.jn .ra-row .val { font-weight: 500; white-space: nowrap; }
-.jn .ra-via { margin-left: auto; }
-.jn .ra-body { margin-top: 24px; line-height: 22px; min-height: 66px; }
+/* ---- the video it came from: one soft row, its ring takes the colour of the quote ---- */
+.jn .ra-src { --on: 0; position: relative; display: flex; align-items: center; gap: 12px; height: 48px; margin-top: 16px; padding: 6px; border-radius: 16px; corner-shape: var(--sq); background: var(--jn-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jn-good) calc(var(--on) * 32%), var(--jn-line)); }
+.jn .ra-src img { flex: none; width: 48px; height: 36px; border-radius: 10px; corner-shape: var(--sq); object-fit: cover; object-position: 50% 40%; background: var(--jn-soft); }
+.jn .ra-src .pl { position: absolute; left: 24px; top: 16px; width: 16px; height: 16px; margin-left: -8px; margin-top: 2px; }
+.jn .ra-src .pl circle { fill: rgba(20, 20, 19, 0.5); }
+.jn .ra-src .pl path { fill: #fff; }
+.jn .ra-src .tx { display: flex; flex-direction: column; min-width: 0; font-size: 12px; line-height: 16px; }
+.jn .ra-src .nm { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jn .ra-src .sj { color: var(--jn-sub); white-space: nowrap; }
+
+/* ---- the message ---- */
+.jn .ra-body { margin: 16px 0 0; height: 66px; }
 .jn .ra-body .hl { margin: 0 -3px; padding: 0 3px; border-radius: 6px; corner-shape: var(--sq); background: rgba(47, 125, 87, 0.14); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .jn .ra-body .hl:empty { background: none; padding: 0; margin: 0; }
 
-/* ---- the channels: marks only, each on its own round tile; the tile that sends turns to ink ---- */
-.jn .ra-chans { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gap); margin-top: 24px; }
-.jn .ra-ch { --on: 0; justify-self: center; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--jn-ink) calc(var(--on) * 100%), var(--jn-soft)); color: color-mix(in srgb, var(--jn-bg) calc(var(--on) * 100%), color-mix(in srgb, var(--jn-ink) 66%, transparent)); }
-
-/* ---- the follow-up ---- */
-.jn .ra-fu { display: flex; align-items: center; justify-content: space-between; height: 24px; margin-top: 24px; padding-top: 24px; box-sizing: content-box; border-top: 1px solid var(--jn-line); }
-.jn .ra-fu .l { display: flex; align-items: center; gap: 8px; }
-.jn .ra-fu svg.clk { width: 20px; height: 20px; flex: none; }
-.jn .ra-fu .tog { display: flex; align-items: center; gap: 12px; font-weight: 500; }
-.jn .ra-fu .tr { position: relative; width: 40px; height: 24px; border-radius: 999px; background: rgba(20, 20, 19, 0.16); overflow: hidden; }
-.jn .ra-fu .fill { position: absolute; inset: 0; background: var(--jn-good); opacity: 0; }
-.jn .ra-fu .kn { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.3); }
+/* ---- the follow-up on the left, the places it can go on the right, all on one centre line ---- */
+.jn .ra-foot { display: flex; align-items: center; justify-content: space-between; height: 16px; margin-top: 16px; box-sizing: content-box; padding-top: 16px; border-top: 1px solid var(--jn-line); font-size: 12px; line-height: 16px; color: var(--jn-sub); }
+.jn .ra-foot .fu { display: inline-flex; align-items: center; gap: 8px; }
+.jn .ra-foot .clk { width: 16px; height: 16px; flex: none; }
+.jn .ra-foot .chs { display: inline-flex; align-items: center; gap: 16px; color: rgba(20, 20, 19, 0.62); }
+.jn .ra-foot .ch { display: inline-flex; align-items: center; justify-content: center; }

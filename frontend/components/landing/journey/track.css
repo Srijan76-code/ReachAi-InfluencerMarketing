@@ -1,61 +1,48 @@
-/* Track: this card's own styles. Shared pieces (card, pill, avatar) live in journey.css.
-   Grid: the card is 620 wide and pads 48 left and right (its corner reaches 96, so nothing sits inside the curve); top and
-   bottom pad 32. Height is fixed at 450 so the creators view and the analytics view share one frame:
-     32 pad + 32 switch + 16 + 250 stage + 16 + 72 totals + 32 pad.
-   Every text edge sits on the 48 line; the row tiles reach 16 beyond it so the tint never touches the text. */
-.jn .jn-layer.tk { padding: 32px 48px; height: 450px; box-sizing: border-box; }
+/* Track: this card's own styles. Shared pieces (card, pill, photo) live in journey.css.
+   The card is 480 x 352 (1px border included), padded 24 on every side. Three type sizes only: 22 (the totals), 14 (names and numbers), 12 (everything small).
+   Height: 24 pad + 32 switch + 16 + 184 stage + 16 + 56 totals + 24 pad. Both views live in the 184 stage (3 rows of 56 with 8 between),
+   so the card never changes size. Row text starts 12 inside the row, and the chart and the totals use that same 12 line. */
+.jn .jn-layer.tk { padding: 24px; height: 350px; }
 
-/* ---- the switch ---- */
-.jn .tk-bar { display: flex; justify-content: space-between; align-items: center; height: 32px; margin-bottom: 16px; }
-.jn .tk-seg { position: relative; display: grid; grid-template-columns: 96px 96px; height: 32px; padding: 3px; border-radius: 12px; corner-shape: var(--sq); background: var(--jn-soft); }
-.jn .tk-seg > span { position: relative; z-index: 1; text-align: center; font-size: 13px; line-height: 26px; font-weight: 500; }
-.jn .tk-seg-pill { position: absolute; left: 3px; top: 3px; width: 96px; height: 26px; border-radius: 9px; corner-shape: var(--sq); background: rgba(255, 255, 255, 0.72); box-shadow: 0 0 0 1px var(--jn-line), 0 1px 2px rgba(20, 20, 19, 0.06); }
+/* ---- the switch, centred ---- */
+.jn .tk-bar { display: flex; justify-content: center; height: 32px; margin-bottom: 16px; }
+.jn .tk-seg { position: relative; display: grid; grid-template-columns: 92px 92px; height: 32px; padding: 3px; border-radius: 12px; corner-shape: var(--sq); background: var(--jn-soft); }
+.jn .tk-seg > span { position: relative; z-index: 1; text-align: center; font-size: 14px; line-height: 26px; font-weight: 500; }
+.jn .tk-seg-pill { position: absolute; left: 3px; top: 3px; width: 92px; height: 26px; border-radius: 9px; corner-shape: var(--sq); background: rgba(255, 255, 255, 0.72); box-shadow: 0 0 0 1px var(--jn-line); }
 
-/* ---- the stage: both views sit in one cell, so the card never changes size ---- */
-.jn .tk-stage { display: grid; height: 250px; }
+/* ---- the stage: both views sit in one cell ---- */
+.jn .tk-stage { display: grid; height: 184px; }
 .jn .tk-view { grid-area: 1 / 1; min-width: 0; }
 
-/* ---- creators: one grid for the head and every row ---- */
-.jn .tk-head, .jn .tk-row { display: grid; grid-template-columns: minmax(0, 1fr) 60px 60px 76px 100px; column-gap: 12px; align-items: center; }
-.jn .tk-head { margin-bottom: 8px; }
-.jn .tk-head .h-r { text-align: right; white-space: nowrap; }
+/* ---- creators ---- */
 .jn .tk-rows { display: flex; flex-direction: column; gap: 8px; }
-.jn .tk-row { --hi: 0; height: 68px; margin: 0 -16px; padding: 0 16px; border-radius: 20px; corner-shape: var(--sq); background: var(--jn-soft); }
-.jn .tk-row[data-tone="good"] { background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 10%), var(--jn-soft)); }
-/* the skipped row only dims its picture; its text stays at full contrast */
-.jn .tk-row[data-tone="bad"] .jn-ph { opacity: calc(1 - var(--hi) * 0.5); }
-.jn .tk-head { padding: 0 0; }
-.jn .tk-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.jn .tk-nm { min-width: 0; }
-.jn .tk-nm > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jn .tk-n { text-align: right; font-size: 14px; line-height: 20px; color: var(--jn-sub); }
-.jn .tk-n.k { color: var(--jn-ink); font-weight: 500; }
-.jn .tk-st { display: flex; justify-content: flex-end; }
+.jn .tk-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 92px; align-items: center; column-gap: 12px; height: 56px; padding: 0 12px; border-radius: 16px; corner-shape: var(--sq); background: var(--jn-soft); box-shadow: 0 0 0 1px var(--jn-line); }
+.jn .tk-nm, .jn .tk-sg { min-width: 0; }
+.jn .tk-t { font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+.jn .tk-s { font-size: 12px; line-height: 16px; color: var(--jn-sub); white-space: nowrap; }
+.jn .tk-sg { text-align: right; }
+.jn .tk-row .jn-pill { justify-content: center; width: 92px; font-size: 12px; }
 
 /* ---- analytics ---- */
-.jn .tk-ct { display: flex; justify-content: space-between; align-items: center; height: 16px; margin-bottom: 8px; }
-.jn .tk-lg { display: inline-flex; align-items: center; gap: 6px; }
-.jn .tk-lg circle { fill: var(--jn-bg); stroke: var(--jn-ink); stroke-width: 2; }
-.jn .tk-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.jn .tk-svg { display: block; width: 100%; height: 184px; overflow: visible; }
 .jn .tk-grid { stroke: var(--jn-line); stroke-width: 1; }
-.jn .tk-ax { font-size: 12px; fill: var(--jn-sub); }
-.jn .tk-ln { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.jn .tk-ln.t { stroke: var(--jn-ink); }
-.jn .tk-ln.j { stroke: var(--jn-good); }
-.jn .tk-ln.n { stroke: rgba(20, 20, 19, 0.4); }
-.jn .tk-mk { fill: var(--jn-bg); stroke-width: 2; opacity: 0; }
-.jn .tk-mk.t { stroke: var(--jn-ink); }
-.jn .tk-mk.j { stroke: var(--jn-good); }
-.jn .tk-mk.n { stroke: rgba(20, 20, 19, 0.4); }
-.jn .tk-end { stroke: var(--jn-bg); stroke-width: 2; opacity: 0; }
-.jn .tk-end.t { fill: var(--jn-ink); }
-.jn .tk-end.j { fill: var(--jn-good); }
-.jn .tk-end.n { fill: rgba(20, 20, 19, 0.4); }
-.jn .tk-lab { font-size: 13px; font-weight: 500; fill: var(--jn-ink); opacity: 0; }
-.jn .tk-labn { font-weight: 400; fill: var(--jn-sub); }
+.jn .tk-base { stroke: var(--jn-line2); stroke-width: 1; }
+.jn .tk-ax { font-size: 12px; fill: var(--jn-sub); font-variant-numeric: tabular-nums; }
+.jn .tk-ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jn .tk-ln.tomas { stroke: var(--jn-ink); }
+.jn .tk-ln.jonas { stroke: var(--jn-good); }
+.jn .tk-ln.nia { stroke: rgba(20, 20, 19, 0.38); }
+.jn .tk-hd { stroke: var(--jn-bg); stroke-width: 2; opacity: 0; }
+.jn .tk-hd.tomas { fill: var(--jn-ink); }
+.jn .tk-hd.jonas { fill: var(--jn-good); }
+.jn .tk-hd.nia { fill: rgba(20, 20, 19, 0.38); }
+.jn .tk-lab { font-size: 14px; font-weight: 500; fill: var(--jn-ink); opacity: 0; }
+.jn .tk-labn { font-weight: 400; fill: var(--jn-sub); font-variant-numeric: tabular-nums; }
 
-/* ---- totals: always at the bottom ---- */
-.jn .tk-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 72px; margin: 16px -16px 0; border-radius: 20px; corner-shape: var(--sq); background: var(--jn-soft); }
-.jn .tk-fig { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border-left: 1px solid var(--jn-line); }
-.jn .tk-fig:first-child { border-left: 0; }
-.jn .tk-fig b { font-weight: 500; font-size: 24px; line-height: 28px; letter-spacing: -0.02em; }
+/* ---- totals: always at the bottom, on the rows' text line, one hairline above ---- */
+.jn .tk-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; padding: 15px 12px 0; border-top: 1px solid var(--jn-line); }
+.jn .tk-fig { display: flex; flex-direction: column; align-items: center; }
+.jn .tk-fig:first-child { align-items: flex-start; }
+.jn .tk-fig:last-child { align-items: flex-end; }
+.jn .tk-fig b { font-weight: 500; font-size: 22px; line-height: 24px; letter-spacing: -0.02em; }
+.jn .tk-fig span { font-size: 12px; line-height: 16px; color: var(--jn-sub); }
