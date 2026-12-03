@@ -1,6 +1,6 @@
 /* Find: this card's own styles (everything scoped under .fd). The shared card, field caret and photo live in journey.css.
    One grid: 32 px of padding on all four sides (clears the card's large corner), gaps 8 / 12 / 16, three type sizes:
-   14 (names, typed site, scores), 12 (sub lines), 10 (the uppercase header label).
+   14 (names, typed site, scores), 12 (sub lines), 12 (sub lines and the header label, sentence case).
    Corners: every box uses corner-shape: var(--sq) (field 16, rows 20); the "Read" mark and the avatars stay round. */
 
 .jn .fd { --fd-row: color-mix(in srgb, var(--jn-ink) 3.5%, var(--jn-bg)); }
@@ -8,7 +8,7 @@
 
 /* header: label left, label right, one hairline under it (same inset as the content) */
 .jn .fd-head { display: flex; align-items: center; justify-content: space-between; height: 24px; padding-bottom: 8px; box-sizing: content-box; border-bottom: 1px solid var(--jn-line); }
-.jn .fd-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--jn-sub); }
+.jn .fd-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--jn-sub); }
 .jn .fd-order { opacity: 0; }
 
 /* body: 244 px = field 44 + 16 + three rows of 56 with 8 between; the field starts in the middle and glides to the top */

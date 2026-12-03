@@ -1,7 +1,7 @@
 // Beat 1, Find: paste the site, ReachAI reads it, three creators who fit appear with a fit score. One idea, three objects
 // (a header, the site field, the creator rows), one calm sequence that lands on a still frame:
 //   type the site, a "Read" mark, the field glides up, the rows rise one by one while each fit ring fills and its number counts.
-// The look follows the pictures of the problem page (small uppercase label with a hairline, rows with a soft fill and a ring).
+// The look follows the pictures of the problem page (small sentence-case label with a hairline, rows with a soft fill and a ring).
 import { Search } from "lucide-react";
 import { PLATFORM_MARKS } from "@/lib/platformMarks";
 import { CREATORS, TYPED } from "./content";
