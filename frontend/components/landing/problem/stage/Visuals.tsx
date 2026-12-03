@@ -186,12 +186,12 @@ function Platforms() {
 // ---------- 4 · Reach: three mass emails (all landing in spam) become one personal email you approve ----------
 
 const MAIL_H = 40, MAIL_Y = (i: number) => 46 + i * 50;
-// The three agencies whose mass pitches land in spam. Each has a logo the owner generates (docs/plans/portrait-prompts.md,
-// public/landing/brands/); until a file exists the initial letter shows, and the logo covers it as soon as it does.
+// The three agencies whose mass pitches land in spam. Each has a logo (public/landing/brands/, transparent, drawn straight on the
+// card's own black: no coloured tiles behind them). The times are made up.
 const SENDERS = [
-  { name: "Nova Studio", initial: "N", logo: "/landing/brands/nova.png", tile: "#0e1a3a" },
-  { name: "Pulse Labs", initial: "P", logo: "/landing/brands/pulse.png", tile: "#f3efe6" },
-  { name: "Orbit Co", initial: "O", logo: "/landing/brands/orbit.png", tile: "#12281f" },
+  { name: "Nova Studio", logo: "/landing/brands/nova.png", time: "9:41 AM" },
+  { name: "Pulse Labs", logo: "/landing/brands/pulse.png", time: "Yesterday" },
+  { name: "Orbit Co", logo: "/landing/brands/orbit.png", time: "Mon" },
 ];
 
 function Emails() {
@@ -204,24 +204,23 @@ function Emails() {
         </span>
       }
       icon={<Mail className="size-3" strokeWidth={1.75} aria-hidden />}
+      right={<span data-title-count className="rounded-full px-1.5 py-px text-[9px] font-medium leading-[12px] text-[var(--lp-ink-sub)] ring-1 ring-white/[0.14]">3</span>}
     >
       {SENDERS.map((s, i) => (
         <div key={s.name} data-m className="absolute top-0" style={{ left: CX, width: CW, height: MAIL_H }}>
           {/* the tile behind an inbox row; it melts away when the row becomes the email, so there is no card inside the card */}
           <span data-m-bg className={`absolute inset-0 rounded-[12px] ${ROW}`} />
-          {/* the inbox look: the same pitch from three senders, each one already marked as spam */}
+          {/* the inbox look, like a real mail list: logo, sender, time, subject and a snippet, and each one already marked as spam */}
           <span data-m-line className="absolute inset-0">
-            <span className="absolute left-[9px] top-[6px] grid size-7 place-items-center overflow-hidden rounded-[8px] bg-white/[0.07] text-[11px] font-medium text-[var(--lp-ink-sub)]" style={{ backgroundColor: s.tile }}>
-              {s.initial}
-              <span aria-hidden className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${s.logo})` }} />
-            </span>
+            <span aria-hidden className="absolute left-[9px] top-[6px] size-7 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${s.logo})`, backgroundSize: "78%" }} />
             <span className="absolute left-[46px] top-[7px] text-[11.5px] font-medium leading-[13px] text-[var(--lp-ink)]">{s.name}</span>
-            <span className="absolute left-[46px] top-[23px] w-[170px] truncate text-[9.5px] leading-[10px] text-[var(--lp-ink-3)]">Quick collab? Reaching out about a…</span>
-            <span className="absolute right-[12px] top-[12px] flex items-center gap-1 rounded-full px-2 py-[2px] text-[9px] font-medium leading-[12px] text-[var(--lp-ink-sub)] ring-1 ring-white/20">
-              <Trash2 className="size-2.5" strokeWidth={2} aria-hidden /> Spam
+            <span className="absolute right-[12px] top-[8px] text-[9px] leading-[11px] text-[var(--lp-ink-3)]">{s.time}</span>
+            <span className="absolute left-[46px] top-[23px] w-[160px] truncate text-[9.5px] leading-[10px] text-[var(--lp-ink-3)]"><span className="font-medium text-[var(--lp-ink-sub)]">Quick collab?</span> Reaching out about a…</span>
+            <span className="absolute right-[12px] top-[22px] flex items-center gap-[3px] rounded-[5px] px-1.5 py-px text-[8.5px] font-medium leading-[11px] text-[var(--lp-bad)] ring-1 ring-[var(--lp-bad)]/40">
+              <Trash2 className="size-2" strokeWidth={2} aria-hidden /> Spam
             </span>
           </span>
-          {i > 0 && <span data-strike className="absolute top-[29px] h-px origin-left bg-[var(--lp-ink)]" style={{ left: 46, width: 170 }} />}
+          {i > 0 && <span data-strike className="absolute top-[29px] h-px origin-left bg-[var(--lp-ink)]" style={{ left: 46, width: 160 }} />}
           {i === 0 && (
             <>
               {/* the personal email, written straight onto the card: each part arrives in turn */}
@@ -461,7 +460,7 @@ function mkEmails(): Update {
   let press = 0;
   return (q, { P, h }) => {
     const grow = step(P, 0.2, 0.4);
-    op(q("[data-title-a]")[0], 1 - step(P, 0.22, 0.36)); op(q("[data-title-b]")[0], step(P, 0.28, 0.42));
+    op(q("[data-title-a]")[0], 1 - step(P, 0.22, 0.36)); op(q("[data-title-count]")[0], 1 - step(P, 0.22, 0.36)); op(q("[data-title-b]")[0], step(P, 0.28, 0.42));
     q("[data-m]").forEach((row, i) => {
       const f = (s: string) => row.querySelector<HTMLElement>(s);
       if (i === 0) {
