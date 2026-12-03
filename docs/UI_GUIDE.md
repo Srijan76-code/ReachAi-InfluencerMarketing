@@ -1,5 +1,9 @@
 # ReachAI UI guide
 
+Superseded topics moved to docs/DESIGN_SYSTEM.md.
+
+This guide covers the app pages only. The landing and marketing pages (look, type, handwriting, motion, scroll) are in `docs/DESIGN_SYSTEM.md`.
+
 Every page should look like the Creators page and the creator panel. Use the shared pieces below instead of
 styling controls by hand, and never use the browser's own dropdowns (they ignore our font and theme).
 
@@ -11,7 +15,7 @@ styling controls by hand, and never use the browser's own dropdowns (they ignore
   focus; emerald = good, amber = watch, rose = bad.
 - **Radius:** 6px (`rounded-md`) for controls, 8px (`rounded-lg`) for cards and rows, 4px for badges.
 - **Motion:** Motion springs via `components/Feel.tsx`; press feedback is automatic; respect reduced motion.
-  Landing and marketing pages use GSAP + ScrollTrigger + Lenis instead: see `docs/ANIMATION_GUIDE.md`.
+  Landing and marketing pages follow `docs/DESIGN_SYSTEM.md` instead (Satoshi, tokens, one scroll clock); the GSAP toolkit is in `docs/ANIMATION_GUIDE.md`.
 
 ## Type scale
 | Use | Class |

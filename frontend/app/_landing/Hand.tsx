@@ -82,15 +82,15 @@ function Pen({ d, delay, duration, width = 1.4 }: { d: string; delay: number; du
   );
 }
 
-const STROKE = "M0 0 C -6 40, 10 70, 44 84 C 80 98, 92 70, 72 58 C 52 46, 40 78, 70 104 C 100 130, 150 150, 190 168";
-const HEAD = "M176.6 168.6 L190 168 L181.6 157.6";
+export const LOOP_STROKE = "M0 0 C -6 40, 10 70, 44 84 C 80 98, 92 70, 72 58 C 52 46, 40 78, 70 104 C 100 130, 150 150, 190 168";
+export const LOOP_HEAD = "M176.6 168.6 L190 168 L181.6 157.6";
 
 export function LoopArrow({ x, y, scale, flip = false, delay = 0 }: { x: number; y: number; scale: number; flip?: boolean; delay?: number }) {
   return (
     <svg className="absolute pointer-events-none" style={{ left: 0, top: 0, overflow: "visible", color: "var(--lp-pen)" }} width="1" height="1" aria-hidden="true">
       <g transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-        <Pen d={STROKE} delay={delay} duration={0.8} width={1.4 / scale} />
-        <Pen d={HEAD} delay={delay + 0.76} duration={0.22} width={1.4 / scale} />
+        <Pen d={LOOP_STROKE} delay={delay} duration={0.8} width={1.4 / scale} />
+        <Pen d={LOOP_HEAD} delay={delay + 0.76} duration={0.22} width={1.4 / scale} />
       </g>
     </svg>
   );

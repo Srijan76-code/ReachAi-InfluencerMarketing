@@ -5,12 +5,13 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 ## Read first
 1. `CLAUDE.md`, especially **Frontend design audit** (required for every frontend change).
 2. `docs/DESIGN_PRINCIPLES.md`: composition and spacing, type, motion, colour, with sources and numbers.
-3. `docs/LANDING_PAGE.md`: the hero and section 2 (statement, then problem and fix), with the reasoning.
-4. `docs/ANIMATION_GUIDE.md`: GSAP, ScrollTrigger and Lenis on the landing page, recipes and pitfalls.
-5. This file.
+3. `docs/DESIGN_SYSTEM.md`: how every landing section is built (clocks, sticky track, notes, window reveal, flicker rules, sizes, Definition of Done).
+4. `docs/LANDING_PAGE.md`: the hero and section 2 (statement, then problem and fix), with the reasoning.
+5. `docs/ANIMATION_GUIDE.md`: GSAP, ScrollTrigger and Lenis on the landing page, recipes and pitfalls.
+6. This file.
 
 ## Where things are
-- **Branch:** all landing work is on `landing-page` (pushed). Not merged into `main`; open a PR only when the owner asks.
+- **Branch:** the landing page is on `main` (hero, statement, problem and fix, founder journey). New work: a short branch off `main`, then a PR.
 - **`problem-solution`** branch: already merged into `landing-page`; safe to delete.
 - **`claude/gifted-mayer-ypjf5u`** (remote): an old copy of the same work. Cloud sessions can't delete branches; the owner deletes it on GitHub (Code → Branches).
 - **Page:** `frontend/app/page.tsx` = `<SmoothScroll>` → `<main class="lp">` → `<Hero />` + `<StatementWheel />` + `<Journey />` (section 3, built on `feature/founder-journey-section` after merging `landing-page`).
