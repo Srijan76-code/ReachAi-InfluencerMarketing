@@ -74,5 +74,5 @@ Full prompts go in `docs/plans/portrait-prompts.md` once the options are picked.
 
 ## Status (Dec 3)
 - Owner's picks: Reach A (from their video), Agree A (inbox and thread), Track C (close the loop), app-window cards. Losing variants, the frameless look and the comparison switcher are deleted.
-- Scroll fix (owner, Dec 3): the road is FIXED in the centre; only the ink moves. No camera, no drift, nothing drawn behind a card. Cards and copy swap sides each beat.
-- Open: the owner replaces the placeholder photos in `frontend/public/landing/creators/` (prompts in `portrait-prompts.md`); re-check phone (390) and reduced motion after the fixed-road change; PR.
+- Timeline (owner, Dec 3): the fixed centre road was rejected; the owner chose "C · Staircase" from the prototype gallery and asked for rounded corners. A diagonal staircase, camera follows, cards and copy fixed to their step. No tilt, no grid (the prototype had both; the owner asked for the current cards and animation).
+- Open: the owner replaces the placeholder photos in `frontend/public/landing/creators/` (prompts in `portrait-prompts.md`); re-check phone (390) and reduced motion after the staircase change; PR.

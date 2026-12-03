@@ -43,20 +43,24 @@
 .jn .jn-track { position: relative; }
 .jn .jn-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .jn .jn-frame { position: absolute; top: 0; left: 0; width: 1280px; overflow: hidden; transform-origin: 0 0; }
-.jn .jn-world { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; will-change: transform; }
+.jn .jn-world { position: absolute; left: 0; top: 0; width: 4800px; height: 3600px; will-change: transform; }
 
 /* route */
 .jn .jn-route { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
 .jn .jn-ghost { fill: none; stroke: rgba(20, 20, 19, 0.22); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 9; }
 .jn .jn-ink { fill: none; stroke: var(--jn-ink); stroke-width: 2.5; stroke-linecap: butt; }
 .jn .jn-node { fill: var(--jn-bg); stroke: rgba(20, 20, 19, 0.35); stroke-width: 1.5; }
-.jn .jn-nodedot { fill: var(--jn-ink); }
+.jn .jn-nodedot, .jn .jn-startdot { fill: var(--jn-ink); }
 
 /* header */
 .jn .jn-hdr { position: absolute; left: 0; top: 112px; width: 1280px; text-align: center; z-index: 2; }
 .jn .jn-eyebrow { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--jn-sub); }
 .jn .jn-hdr h2 { font-weight: 500; font-size: 56px; line-height: 1.05; letter-spacing: -0.04em; margin: 16px auto 0; width: 760px; }
 .jn .jn-hdr .jn-hand { margin-top: 24px; }
+
+/* the title is the copy of step 0: it sits left of the first drop, like every beat's copy */
+.jn .jn-world .jn-hdr { left: 100px; width: 360px; text-align: left; }
+.jn .jn-world .jn-hdr h2 { font-size: 44px; width: auto; margin: 16px 0 0; }
 
 /* big faint step numeral behind each beat; left/top set from JS, centred on that point */
 .jn .jn-num {
