@@ -75,6 +75,15 @@ const camS = (u: number) => {
   return k + f * f * (3 - 2 * f);
 };
 
+/** Composition: while the camera rests on a step, the group copy + card is centred on the screen (equal margins left and
+ *  right; the card's centre lands near the 2/3 line, the copy's near the 1/3 line). The group is as wide as that step's
+ *  card, so each step gets its own sideways shift; it eases between steps with the camera. Start and end rest unshifted. */
+const SHIFT = [0, ...parts.map((b) => W / 2 - (b.width - COPY_W) / 2 - AX), 0];
+const shiftAt = (cs: number) => {
+  const j = Math.min(4, Math.floor(cs));
+  return lerp(SHIFT[j], SHIFT[j + 1], cs - j);
+};
+
 function StartButton({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -127,7 +136,7 @@ export function Journey() {
         });
         // the title waits on step 0 (camera at rest), the closing line on step 5
         hdr.style.top = `${AY + 180}px`;
-        hdr.style.left = `${AX - CARD_GAP - 360}px`;
+        hdr.style.left = `${AX - CARD_GAP - COPY_W}px`; // same left edge as every step copy
         closing.style.left = `${nodeX(5) - AX}px`;
         closing.style.top = `${nodeY(5) - AY + 290}px`;
 
@@ -169,7 +178,7 @@ export function Journey() {
           ink.style.strokeDashoffset = (TOT - len).toFixed(2);
           // the camera glides down the stairs; every step keeps its node at the anchor when the camera rests on it
           const cs = camS(u);
-          world.style.transform = `translate3d(${(-cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
+          world.style.transform = `translate3d(${(shiftAt(cs) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
           // each step's name, written on its line: quiet until the ink has passed it
           labs.forEach((l, i) => l.classList.toggle("on", len >= NL[i + 1] - 0.5));

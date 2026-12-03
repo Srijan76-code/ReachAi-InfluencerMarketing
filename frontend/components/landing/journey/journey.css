@@ -59,7 +59,7 @@
 .jn .jn-hdr .jn-hand { margin-top: 24px; }
 
 /* the title is the copy of step 0: it sits left of the first drop, like every beat's copy */
-.jn .jn-world .jn-hdr { left: 100px; width: 360px; text-align: left; }
+.jn .jn-world .jn-hdr { left: 100px; width: 300px; text-align: left; }
 .jn .jn-world .jn-hdr h2 { font-size: 44px; width: auto; margin: 16px 0 0; }
 
 /* big faint step numeral behind each beat; left/top set from JS, centred on that point */
