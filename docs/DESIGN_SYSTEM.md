@@ -167,7 +167,7 @@ One pen for everything hand-made: same ink (`--lp-pen`), same stroke weight, a f
 
 Each note is a function of `S`, the words clock (`drawNotes` in `Statement.tsx`), so it also runs backwards:
 
-- `NOTE_SPAN` in `Statement.tsx` gives each note its own stretch of S (`wrong crowd` 0 to 0.46, `not one click` 0.54 to 1), one after the other. The sentence and its pills are static; the notes are the only thing that animates in the light section.
+- `NOTE_SPAN[id].from = WORDS_FROM + (i - 1) * WORD_STEP`, `.to = WORDS_FROM + i * WORD_STEP + WORD_LEN`, where `i` is the index of the word the note is finished with (`NOTES[id].word`). The pen starts one word before and finishes as the word is fully in. The words come in one by one; the pill backgrounds are already there and do not animate.
 - Within its span, `p`: text uncovered by `clip-path` over `p 0 to 0.4`, arrow body drawn `p 0.35 to 1` (the head in the last 10% of the arrow). Uses `pathLength=1` and `stroke-dashoffset`.
 - `PLACES[id]` sets where each sits: `x` (left, centre, right of its word), offsets `ax` and `ay` in em, `text` side, `flip`, `up`, `rot`, `s`. Tip positions are measured from the real word boxes with every pill fully open (`StatementNotes`), again on resize and after `document.fonts.ready`.
 - Notes live inside the sentence's own box, so they rise, fade and step aside with it.
@@ -228,7 +228,7 @@ Landing implementation (`StatementWheel.tsx`):
 | `u` | `rawU()` smoothed once: `u += (target - u) * (1 - exp(-dt * 9))`, `dt` capped at 0.05 s. The idle frame is skipped (no work when not scrolling and settled). |
 | `tau` | the timeline: `Finv(u)`, `u` with the dwells undone (5.3). Every clock below reads `tau`. |
 | `E` | arrival under the hero, 0 to 1 over `ENTRY` (one screen = 100 / 34 units). |
-| `S` | the pen notes, 0 to 1 over `S_LEN = 3.2` from `U_WORDS = -0.6`. |
+| `S` | words and notes, 0 to 1 over `S_LEN = 6.2` from `U_WORDS = -1.9`. |
 | `X` | the window reveal, 0 to 1 over `X_LEN = 3`, starting `T_X = T_WORDS + 0.7` (the only rest on the finished sentence). |
 | `prog` | pairs, 0 to `N - 0.1`, `PER_PAIR = 6.5` units each, starting at `T_PAIR = T_X + 0.95 * X_LEN`. |
 
