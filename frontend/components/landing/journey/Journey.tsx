@@ -17,7 +17,7 @@
 //
 // Phones, tablets under 1180px and reduced motion: no pin, the same four beats as a plain list with every card in
 // its finished state. On desktop that list is what screen readers read; the animated route is aria-hidden.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
@@ -64,10 +64,17 @@ function stairD(k = 1, ox = 0, oy = 0) {
 const ROAD = stairD();
 const END: [number, number] = [nodeX(5), nodeY(5)];
 
-// the small route in the top right corner: the same staircase, tiny, with the four steps named on its stairs
-const MK = 0.03, MOX = AX - LEAD_X, MOY = AY;
-const MINI_W = Math.ceil((END[0] - MOX) * MK) + 4, MINI_H = Math.ceil((END[1] - MOY) * MK) + 4;
+// the small route in the top right corner: four stairs only (the risers under steps 1 to 4), each named. It is the same
+// path as the big one, drawn from the foot of the title's riser to the bottom of the fourth riser (dash window below).
+const MK = 0.045, MOX = AX + R, MOY = AY + DY; // mini px per world px, and the world point at the mini's (0,0)
+const ARC = (Math.PI * R) / 2;
+const ML0 = LEAD_X - R + 2 * ARC + (DY - 2 * R); // path length where the mini starts (foot of riser 0)
+const ML1 = ML0 + 3 * (DX - 2 * R + 2 * ARC + DY - 2 * R) + (DX - 2 * R) + ARC + (DY - 2 * R); // and where it ends
+const MINI_W = Math.ceil(((4 * DX - R) * MK)) + 6, MINI_H = Math.ceil((4 * DY - R) * MK) + 6;
 const MINI = stairD(MK, MOX, MOY);
+const mx = (x: number) => (x - MOX) * MK, my = (y: number) => (y - MOY) * MK;
+type MapMode = "beside" | "top";
+const SPLITS = [40, 43, 46] as const; // where the vertical line sits across the screen, in %: copy left of it, card right
 
 
 /** the camera: where the world is, in steps (0..5). It holds still on every step while that step's card plays
@@ -80,15 +87,12 @@ const camS = (u: number) => {
   return k + f * f * (3 - 2 * f);
 };
 
-/** Composition: while the camera rests on a step, the group number + copy + card is centred on the screen (equal margins left and
- *  right; the card's centre lands near the 2/3 line, the copy's near the 1/3 line). The group is as wide as that step's
- *  card, so each step gets its own sideways shift; it eases between steps with the camera. Start and end rest unshifted. */
-const NUM_FS = 162, NUM_GAP = 28; // the step number stands left of the copy (css .jn-num): digit widths in em
-const NUM_W = [0.364, 0.575, 0.568, 0.636].map((e) => e * NUM_FS);
-const SHIFT = [0, ...parts.map((b, i) => W / 2 - (b.width - COPY_W - NUM_GAP - NUM_W[i]) / 2 - AX), 0];
-const shiftAt = (cs: number) => {
+/** Composition: while the camera rests on a step, the vertical line sits at SPLIT % of the screen width (owner, Dec 3:
+ *  about 40 / 60, copy left of the line and a wider card area right of it); the same shift for every step, eased between
+ *  steps with the camera. The title (start) and the closing line (end) rest unshifted. */
+const shiftAt = (cs: number, spineX: number) => {
   const j = Math.min(4, Math.floor(cs));
-  return lerp(SHIFT[j], SHIFT[j + 1], cs - j);
+  return lerp(j === 0 ? 0 : spineX - AX, j === 4 ? 0 : spineX - AX, cs - j);
 };
 
 function StartButton({ children }: { children: React.ReactNode }) {
@@ -109,6 +113,12 @@ const Ctas = () => (
 
 export function Journey() {
   const root = useRef<HTMLElement>(null);
+  // TEMPORARY, for the owner to compare: where the line sits, and how the corner map's names sit. Remove after the pick.
+  const [split, setSplit] = useState<number>(SPLITS[0]);
+  const [map, setMap] = useState<MapMode>("beside");
+  const splitRef = useRef<number>(SPLITS[0]);
+  const redraw = useRef<() => void>(() => {});
+  useEffect(() => { splitRef.current = split; redraw.current(); }, [split]);
   /* ----- desktop: the animated route ----- */
   useGSAP(
     () => {
@@ -151,7 +161,11 @@ export function Journey() {
         const TOT = ink.getTotalLength();
         ink.style.strokeDasharray = `${TOT} ${TOT}`;
         const MTOT = mi.getTotalLength();
-        mi.style.strokeDasharray = `${MTOT} ${MTOT}`;
+        const MS = MTOT / TOT; // mini length per world length
+        const mg = stage.querySelector<SVGPathElement>(".jn-mg")!;
+        mg.style.strokeDasharray = `${(ML1 - ML0) * MS} ${MTOT * 2}`;
+        mg.style.strokeDashoffset = (-ML0 * MS).toFixed(2);
+        mi.style.strokeDashoffset = (-ML0 * MS).toFixed(2);
         let activeLabel = -1;
         const NL = [0];
         for (let j = 1; j <= 4; j++) {
@@ -188,10 +202,10 @@ export function Journey() {
           ink.style.strokeDashoffset = (TOT - len).toFixed(2);
           // the camera glides down the stairs; every step keeps its node at the anchor when the camera rests on it
           const cs = camS(u);
-          world.style.transform = `translate3d(${(shiftAt(cs) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
+          world.style.transform = `translate3d(${(shiftAt(cs, (splitRef.current / 100) * W) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
           // the small route: its ink follows the big one, the nearest step's name is dark
-          mi.style.strokeDashoffset = (MTOT * (1 - len / TOT)).toFixed(2);
+          mi.style.strokeDasharray = `${(clamp(len - ML0, 0, ML1 - ML0) * MS).toFixed(2)} ${MTOT * 2}`;
           let act = 0, best = 1e9;
           for (let i = 0; i < 4; i++) {
             const d = Math.abs(len - NL[i + 1]);
@@ -256,6 +270,7 @@ export function Journey() {
           render(shown, performance.now() / 1000);
         };
         gsap.ticker.add(tick);
+        redraw.current = () => render(shown, performance.now() / 1000);
 
         const relayout = () => {
           fit();
@@ -270,6 +285,7 @@ export function Journey() {
 
         return () => {
           gsap.ticker.remove(tick);
+          redraw.current = () => {};
           ScrollTrigger.removeEventListener("refresh", onRefresh);
           st.kill();
           watch.kill();
@@ -346,18 +362,33 @@ export function Journey() {
             </div>
           </div>
           {/* the small route in the corner: the same staircase with the four steps named on its stairs; on the stage, not the scaled frame */}
-          <div aria-hidden className="jn-mini" style={{ width: MINI_W + 8 + 56, height: MINI_H }}>
-            <svg width={MINI_W} height={MINI_H} viewBox={`0 0 ${MINI_W} ${MINI_H}`} className="jn-mini-svg">
+          <div aria-hidden className={`jn-mini jn-mini--${map}`} style={{ width: MINI_W + (map === "beside" ? 56 : 0), height: MINI_H + (map === "top" ? 20 : 0) }}>
+            <svg width={MINI_W} height={MINI_H} viewBox={`-3 -3 ${MINI_W} ${MINI_H}`} className="jn-mini-svg" style={{ top: map === "top" ? 20 : 0 }}>
               <path className="jn-mg" d={MINI} />
               <path className="jn-mi" d={MINI} />
               {[1, 2, 3, 4].map((j) => {
                 const [x, y] = dotAt(j);
-                return <circle key={j} className="jn-md" r={2.5} cx={((x - MOX) * MK).toFixed(2)} cy={((y - MOY) * MK).toFixed(2)} />;
+                return <circle key={j} className="jn-md" r={2.5} cx={mx(x).toFixed(2)} cy={my(y).toFixed(2)} />;
               })}
             </svg>
-            {BEATS.map((b, i) => (
-              <div key={b.key} className="jn-ml" style={{ top: `${((dotAt(i + 1)[1] - MOY) * MK).toFixed(1)}px` }}>{b.name === "Track and rebook" ? "Track" : b.name}</div>
-            ))}
+            {BEATS.map((b, i) => {
+              const j = i + 1;
+              const name = b.name === "Track and rebook" ? "Track" : b.name;
+              const [dx, dy] = dotAt(j);
+              // beside: right of the corner, just under it. on top: sitting on the tread that leads into the corner
+              const pos = map === "beside"
+                ? { left: mx(dx) + 10 + 3, top: my(dy) + 3 + 1 }
+                : { left: mx(j === 1 ? MOX : nodeX(j - 1) + R) + 6 + 3, top: 20 + my(nodeY(j)) + 3 - 19 };
+              return <div key={b.key} className="jn-ml" style={{ left: Math.round(pos.left), top: Math.round(pos.top) }}>{name}</div>;
+            })}
+          </div>
+          {/* TEMPORARY: compare the two options, then delete */}
+          <div className="jn-cmp">
+            <span>Line</span>
+            {SPLITS.map((v) => <button key={v} aria-pressed={split === v} onClick={() => setSplit(v)}>{v} / {100 - v}</button>)}
+            <i />
+            <span>Names</span>
+            {(["beside", "top"] as const).map((v) => <button key={v} aria-pressed={map === v} onClick={() => setMap(v)}>{v === "beside" ? "Beside" : "On top"}</button>)}
           </div>
         </div>
       </div>

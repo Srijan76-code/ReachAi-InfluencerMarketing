@@ -19,8 +19,8 @@ function Copy({ i }: { i: number }) {
       <div className="jn-noteline">
         <p className="jn-nomore jn-hand" data-r="nm">{b.note}</p>
         <svg className="jn-ul" viewBox="0 0 100 10" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden>
-          <path data-r="ap" pathLength={1} d="M1 3 C 25 1.2, 60 4, 99 2" />
-          <path data-r="ap" pathLength={1} d="M3 8 C 30 6.5, 65 9, 96 7" />
+          <path data-r="ap" pathLength={1} d="M1 3.6 C 25 2.2, 60 4.2, 99 2.8" />
+          <path data-r="ap" pathLength={1} d="M3 6.4 C 30 5.2, 65 7, 96 5.6" />
         </svg>
       </div>
     </div>
