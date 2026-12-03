@@ -89,7 +89,7 @@ function Beat1() {
         <div className="jn-strip" data-r="strip">
           <div className="jn-r1">
             <div className="jn-avs"><div className="jn-av s c1" data-r="av1">MK</div><div className="jn-av s c2" data-r="av2">LS</div></div>
-            <span className="jn-t3" style={{ color: "var(--jn-ink)" }}>Share with your team</span>
+            <span className="jn-t3" style={{ color: "var(--jn-ink)" }}>Share the shortlist</span>
             <span className="jn-thumb" data-r="thumb"><Thumb /><span className="jn-mono" data-r="th">0</span></span>
           </div>
           <div className="jn-bubble jn-t3" data-r="bub"><div className="jn-av c1" style={{ fontSize: 12 }}>MK</div><span style={{ color: "var(--jn-ink)" }}>Start with Tomás</span></div>
@@ -143,7 +143,7 @@ function Beat3() {
         <div className="jn-hrow"><span className="jn-t2m">Tomás Reyes</span><span className="jn-pill good tag" data-r="tag">Capped at your limit</span></div>
         <div className="jn-thread">
           <div className="jn-msg" data-r="m1"><span className="jn-t3">Tomás</span><b className="jn-mono">$320</b></div>
-          <div className="jn-msg me" data-r="m2"><span className="jn-t3">Your agent</span><b>Could we do $240?</b></div>
+          <div className="jn-msg me" data-r="m2"><span className="jn-t3">ReachAI</span><b>Could we do $240?</b></div>
           <div className="jn-msg" data-r="m3"><span className="jn-t3">Tomás</span><b className="jn-mono">$270</b></div>
         </div>
         <div className="jn-btn agree" data-r="btn">
@@ -153,7 +153,7 @@ function Beat3() {
           <span className="jn-ripple" data-r="rip" />
         </div>
         <div className="jn-dock">
-          <div data-r="d1"><div className="jn-lbl">Tracking link</div><div className="chip">pingboard.dev/r/tomas</div></div>
+          <div data-r="d1"><div className="jn-lbl">Tracking link</div><div className="chip">reach-ai…/r/tomas</div></div>
           <div data-r="d2"><div className="jn-lbl">Promo code</div><div className="chip jn-mono">TOMAS10</div></div>
         </div>
       </div>
@@ -183,7 +183,7 @@ function Beat4() {
             <text data-r="lab" x="352" y="52" fill="#6b6b6b" fontWeight="500" opacity="0">Nia</text>
           </g>
         </svg>
-        <div className="jn-thead jn-t3" data-r="thead"><span>Creator</span><span>Views</span><span>Clicks</span><span>Signups</span><span>Cost each</span><span /></div>
+        <div className="jn-thead jn-t3" data-r="thead"><span>Creator</span><span>Views</span><span>Clicks</span><span>Signups</span><span>Per signup</span><span /></div>
         <div>
           {ROWS.map(([n, v, c, s, e, verdict, tone]) => (
             <div className="jn-trow" data-r="trow" key={n}>
@@ -198,11 +198,11 @@ function Beat4() {
         </div>
         <div className="jn-totals" data-r="tot">
           <div className="g"><b className="jn-mono" data-r="t1">0</b><span className="jn-t3">signups</span></div>
-          <div className="g"><b className="jn-mono" data-r="t2">$0.00</b><span className="jn-t3">each</span></div>
+          <div className="g"><b className="jn-mono" data-r="t2">$0.00</b><span className="jn-t3">per signup</span></div>
         </div>
         <div className="jn-pay jn-t3" data-r="pay">
           <svg viewBox="0 0 16 16" fill="none" stroke="#2f7d57" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l2 2 3.6-4" /></svg>
-          <span>Payments: you record them, one click. We never move money.</span>
+          <span>Payments: you record each one. We never move money.</span>
         </div>
       </div>
     </div>
@@ -215,14 +215,14 @@ const CARDS: (() => ReactNode)[] = [Beat1, Beat2, Beat3, Beat4];
 export function BeatBlock({ i }: { i: number }) {
   const Card = CARDS[i];
   return (
-    <section className="jn-beat" data-beat={i} aria-label={BEATS[i].name}>
+    <div className="jn-beat" data-beat={i}>
       <div className="jn-num" data-r="num" aria-hidden>{BEATS[i].n}</div>
       <Copy i={i} />
       <div className="jn-cardwrap" data-r="wrap">
         <Card />
         {(i === 0 || i === 2) && <Cursor />}
       </div>
-    </section>
+    </div>
   );
 }
 

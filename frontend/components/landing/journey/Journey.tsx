@@ -225,6 +225,7 @@ export function Journey() {
           });
           put(cl1, eq(seg(p, 0.945, 0.975)), 0, 16 * (1 - eq(seg(p, 0.945, 0.975))));
           put(cl2, eq(seg(p, 0.962, 0.99)), 0, 16 * (1 - eq(seg(p, 0.962, 0.99))));
+          vis(cl2, p >= 0.945); // hidden buttons can not take keyboard focus before they appear
         };
 
         // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
@@ -280,8 +281,8 @@ export function Journey() {
     if (!stack) return;
     const sections = Array.from(stack.querySelectorAll<HTMLElement>(".jn-beat"));
     const apply = () => {
-      const avail = stack.clientWidth;
       sections.forEach((sec, i) => {
+        const avail = sec.clientWidth;
         sceneFinal(i, sec);
         const wrap = sec.querySelector<HTMLElement>("[data-r=wrap]")!;
         const s = Math.min(1, avail / 460);

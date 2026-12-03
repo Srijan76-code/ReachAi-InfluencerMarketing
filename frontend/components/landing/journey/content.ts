@@ -33,8 +33,8 @@ export type Beat = {
 export const BEATS: Beat[] = [
   { key: "find", n: 1, name: "Find", headline: "Paste your site. Get creators who fit.", text: "We read your page, then rank creators by how well they match your buyer.", no: "scrolling channels and guessing" },
   { key: "reach", n: 2, name: "Reach out", headline: "A personal message to each, written for you.", text: "From their real videos. Follow-ups run by themselves.", no: "writing pitches one by one" },
-  { key: "agree", n: 3, name: "Agree", headline: "You say yes. Nothing is agreed without you.", text: "Counters stay inside your budget. You click Agree.", no: "haggling by email" },
-  { key: "track", n: 4, name: "Track and rebook", headline: "See who actually brought signups.", text: "Every post is found and counted each day. You get a verdict per creator.", no: "pasting links and checking by hand" },
+  { key: "agree", n: 3, name: "Agree", headline: "You say yes. Nothing is agreed without you.", text: "Counters stay inside your limits. You click Agree.", no: "haggling by email" },
+  { key: "track", n: 4, name: "Track and rebook", headline: "See who actually brought signups.", text: "Posts are found and counted each day. Add one snippet to count signups.", no: "pasting links and checking by hand" },
 ];
 
 // ---- strings typed by the cards while you scroll (all made up) ----
