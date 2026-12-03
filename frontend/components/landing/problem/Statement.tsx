@@ -16,21 +16,15 @@ import { Glyph } from "./icons";
 import { clamp01, smooth } from "./scene";
 
 // ---------- the sentence ----------
-const FAINT = 0.14;                 // how visible a word is before its turn
-const WORDS_FROM = 0.02, WORD_STEP = 0.05, WORD_LEN = 0.16;   // along S: where the first word starts, the gap between words, how long each takes (so about three are in motion at once)
 const PILL_EM = 2.15;               // a pill is this many em wide, and 0.82 high
 const OPEN_BY = 0.9;                // the window is fully open at this share of X; the page finishes fading in after
 const ASPECT = 1.5;                 // the pictures are 3:2
-export const WORDS_END = WORDS_FROM + (STATEMENT.flat().length - 1) * WORD_STEP + WORD_LEN;   // where along S the last word is fully in
+export const NOTES_END = 1;          // along S: the last note is finished here
 
-// the hand notes (owner, Dec 2026): the three numbers, sketched in the hero's pen. Each is drawn along S so that it is finished exactly as its
-// own word is (the pen starts as the pill before the word starts to open), and it runs backwards with the scroll.
-const WORD_INDEX = (w: string) => STATEMENT.flat().findIndex((t) => t === w);
+// the hand notes (owner, Dec 2026): the sentence and its pills are simply there (no reveal); only these two notes are drawn, one after the other,
+// along S, and they run backwards with the scroll.
 const NOTE_IDS = Object.keys(NOTES) as NoteId[];
-const NOTE_SPAN = Object.fromEntries(NOTE_IDS.map((id) => {
-  const i = WORD_INDEX(NOTES[id].word);
-  return [id, { from: WORDS_FROM + (i - 1) * WORD_STEP, to: WORDS_FROM + i * WORD_STEP + WORD_LEN }];
-})) as Record<NoteId, { from: number; to: number }>;
+const NOTE_SPAN: Record<NoteId, { from: number; to: number }> = { views: { from: 0, to: 0.46 }, zero: { from: 0.54, to: NOTES_END } };
 // where each pen sits, in em of the sentence from its word's top and edge: `tip` is where the arrow stops (a little short of the word, so it
 // points at it rather than touching it), `rot` tilts the hero's loop arrow flat enough to fit the gaps, `flip`/`up` mirror it
 const ARROW = 0.4;                  // every arrow is the same length
@@ -44,10 +38,8 @@ const PLACES: Record<NoteId, { shape: keyof typeof SHAPES; x: "left" | "centre" 
   // all three use the same plain arc (no loops): a flat run that bends onto its word.
   // above the first line: the pen starts up and to the left, runs right and comes down onto the pill
   views: { shape: "arc", x: "centre", ax: 0, ay: -0.5, text: "left", flip: false, up: false, rot: 0, s: ARROW },
-  // right of the short second line: the same arc mirrored and tilted, so it arches in from the right and points down-left at "likes."
-  likes: { shape: "arc", x: "right", ax: 0.3, ay: 0.45, text: "right", flip: true, up: false, rot: -35, s: ARROW },
-  // under the last line: the same arc turned upside down, so it runs right and bends up onto "zero"
-  zero: { shape: "arc", x: "centre", ax: 0, ay: 1.3, text: "left", flip: false, up: true, rot: 0, s: ARROW },
+  // under the last line: the same arc turned upside down, so it runs right and bends up onto the dark signups pill
+  zero: { shape: "arc", x: "centre", ax: 0, ay: 1.2, text: "left", flip: false, up: true, rot: 0, s: ARROW },
 };
 
 
@@ -80,7 +72,7 @@ function Pill({ id, k, i }: { id: PillId; k: number; i: number }) {
     <span
       data-st-pill data-k={k} data-i={i} data-id={id}
       className="relative mr-[0.24em] inline-block h-[0.82em] shrink-0 overflow-hidden rounded-full align-[-0.08em]"
-      style={{ width: 0, ...photo(p) }}
+      style={{ width: `${PILL_EM}em`, ...photo(p) }}
     >
       <Icon id={id} />
     </span>
@@ -165,7 +157,7 @@ function StatementNotes() {
       const next = {} as Record<NoteId, Tip>;
       NOTE_IDS.forEach((id) => {
         const a = NOTES[id].anchor, g = PLACES[id];
-        const w = box.querySelector<HTMLElement>(a.startsWith("pill:") ? `[data-st-pill][data-k="${a.slice(5)}"]` : `[data-st-word][data-i="${WORD_INDEX(a)}"]`)!;
+        const w = box.querySelector<HTMLElement>(`[data-st-pill][data-k="${a.slice(5)}"]`)!;
         const x = (g.x === "right" ? w.offsetLeft + w.offsetWidth : g.x === "centre" ? w.offsetLeft + w.offsetWidth / 2 : w.offsetLeft) + g.ax * em;
         next[id] = { x, y: w.offsetTop + g.ay * em };
       });
@@ -239,25 +231,12 @@ export function updateStatement(root: HTMLElement, S: number, E: number, X: numb
   const all = (sel: string) => root.querySelectorAll<HTMLElement>(sel);
   const gone = smooth(0, 0.35, X);                       // the sentence steps aside as the pill grows
 
-  // E: the sentence is simply there as the section scrolls in (a plain continuous scroll from the hero, same background, no edge)
+  // The sentence is simply there as the section scrolls in (a plain continuous scroll from the hero, same background, no edge): full ink, pills open.
+  // Only the two pen notes move (S), and the sentence steps aside as the last pill grows (X).
+  void E;
   drawNotes(root, S);
-  all("[data-st-in]").forEach((el) => {
-    const d = Number(el.dataset.d);
-    el.style.opacity = String(smooth(d, d + 0.3, E) * (1 - gone));
-  });
-
-  // S: each word comes up from faint to ink in its turn; each pill opens as its own turn comes
-  const sentence = root.querySelector<HTMLElement>("[data-st-sentence]")!;
-  let em = Number(sentence.dataset.em);                    // cached: reading the computed size every frame forces a layout (cleared when the layout changes)
-  if (!em) { em = parseFloat(getComputedStyle(sentence).fontSize); sentence.dataset.em = String(em); }
-  const turn = (i: number) => smooth(WORDS_FROM + i * WORD_STEP, WORDS_FROM + i * WORD_STEP + WORD_LEN, S);
-  all("[data-st-word]").forEach((w) => { w.style.opacity = String(FAINT + (1 - FAINT) * turn(Number(w.dataset.i))); });
-  all("[data-st-pill]").forEach((p) => {
-    const t = turn(Number(p.dataset.i));
-    p.style.width = `${(PILL_EM * em * t).toFixed(2)}px`;
-    p.style.marginRight = `${(0.24 * em * t).toFixed(2)}px`;
-    p.style.opacity = p.dataset.k === "2" && X > 0.002 ? "0" : "1";       // the last pill hands over to the full-screen copy
-  });
+  all("[data-st-in]").forEach((el) => { el.style.opacity = String(1 - gone); });
+  all('[data-st-pill][data-k="2"]').forEach((p) => { p.style.opacity = X > 0.002 ? "0" : "1"; });       // the last pill hands over to the full-screen copy
 }
 
 // ---------- the last pill grows into the screen ----------

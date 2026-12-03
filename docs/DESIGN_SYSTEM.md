@@ -154,7 +154,7 @@ One pen for everything hand-made: same ink (`--lp-pen`), same stroke weight, a f
 
 ### 3.3 Rules
 
-1. A note is one to three words and says what the thing means ("wrong crowd", "fans, not buyers", "not one click"), not what it is.
+1. A note is one to three words and says what the thing means ("wrong crowd", "not one click"), not what it is.
 2. The arrow stops short of its word and points at it; it never touches it. The owner asked for more space twice, so keep a clear gap.
 3. All arrows in a view have the same length (`ARROW = 0.4` of the hero arrow's size).
 4. No shared vertical line: notes sit in different columns (a zigzag around the sentence), not stacked on one edge.
@@ -167,7 +167,7 @@ One pen for everything hand-made: same ink (`--lp-pen`), same stroke weight, a f
 
 Each note is a function of `S`, the words clock (`drawNotes` in `Statement.tsx`), so it also runs backwards:
 
-- `NOTE_SPAN[id].from = WORDS_FROM + (i - 1) * WORD_STEP`, `.to = WORDS_FROM + i * WORD_STEP + WORD_LEN`, where `i` is the index of the word the note belongs to. The pen starts as the pill before its word starts to open and finishes as the word is fully in. All three notes span the same length.
+- `NOTE_SPAN` in `Statement.tsx` gives each note its own stretch of S (`wrong crowd` 0 to 0.46, `not one click` 0.54 to 1), one after the other. The sentence and its pills are static; the notes are the only thing that animates in the light section.
 - Within its span, `p`: text uncovered by `clip-path` over `p 0 to 0.4`, arrow body drawn `p 0.35 to 1` (the head in the last 10% of the arrow). Uses `pathLength=1` and `stroke-dashoffset`.
 - `PLACES[id]` sets where each sits: `x` (left, centre, right of its word), offsets `ax` and `ay` in em, `text` side, `flip`, `up`, `rot`, `s`. Tip positions are measured from the real word boxes with every pill fully open (`StatementNotes`), again on resize and after `document.fonts.ready`.
 - Notes live inside the sentence's own box, so they rise, fade and step aside with it.
@@ -228,7 +228,7 @@ Landing implementation (`StatementWheel.tsx`):
 | `u` | `rawU()` smoothed once: `u += (target - u) * (1 - exp(-dt * 9))`, `dt` capped at 0.05 s. The idle frame is skipped (no work when not scrolling and settled). |
 | `tau` | the timeline: `Finv(u)`, `u` with the dwells undone (5.3). Every clock below reads `tau`. |
 | `E` | arrival under the hero, 0 to 1 over `ENTRY` (one screen = 100 / 34 units). |
-| `S` | words, 0 to 1 over `S_LEN = 6.2` from `U_WORDS = -1.9`. |
+| `S` | the pen notes, 0 to 1 over `S_LEN = 3.2` from `U_WORDS = -0.6`. |
 | `X` | the window reveal, 0 to 1 over `X_LEN = 3`, starting `T_X = T_WORDS + 0.7` (the only rest on the finished sentence). |
 | `prog` | pairs, 0 to `N - 0.1`, `PER_PAIR = 6.5` units each, starting at `T_PAIR = T_X + 0.95 * X_LEN`. |
 

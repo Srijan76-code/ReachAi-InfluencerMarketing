@@ -19,7 +19,7 @@ import { Label, Title } from "./parts";
 import { arcAt, clamp01, fixProgress, lerp, pairState, ringMood, smooth } from "./scene";
 import { RingView, createRing } from "./stage/Ring";
 import { createContent } from "./stage/Visuals";
-import { Icon, Sentence, StatementScene, WORDS_END, createFill, photo, updateStatement } from "./Statement";
+import { Icon, Sentence, StatementScene, NOTES_END, createFill, photo, updateStatement } from "./Statement";
 
 const R = 340;      // arc radius, px
 const STEP = 22;    // degrees between numbers on the arc
@@ -83,9 +83,9 @@ export function StatementWheel() {
         // runs on a clock of its own and nothing is a GSAP tween on the scroll.
         const unit = () => Math.max(1, (SCROLL_PER_UNIT / 100) * window.innerHeight);   // never 0 (a hidden or minimised window)
         const ENTRY = 100 / SCROLL_PER_UNIT;                // the arrival under the hero is one screen of scrolling
-        const U_WORDS = -1.9;                               // the first word lights as the sentence comes up under the hero's foot
-        const S_LEN = 6.2;                                  // units for the words clock to run 0 to 1 (the same pace the pinned reveal always had)
-        const T_WORDS = U_WORDS + WORDS_END * S_LEN;        // the last word (and the last note) is fully in here
+        const U_WORDS = -0.6;                               // the first note starts as the sentence settles into its place
+        const S_LEN = 3.2;                                  // units for the notes clock to run 0 to 1 (two notes, about 1.6 units each)
+        const T_WORDS = U_WORDS + NOTES_END * S_LEN;        // the last note is finished here
         const T_X = T_WORDS + 0.7;                          // the last pill starts to open a little after that: the sentence rests
         const X_LEN = 3;
         const T_PAIR = T_X + 0.95 * X_LEN;                  // the pairs start once the window is all but open (the page is already there in it)
@@ -97,7 +97,7 @@ export function StatementWheel() {
         // never jumps), while the dots and the pen keep moving on their own time. `tau` is the timeline's own time, `u` the scroll; F maps
         // one to the other, and every clock below reads `tau`. Both dwells have the same shape, so the pause feels like one thing.
         const HOLDS = [
-          { at: T_WORDS + 0.3, w: 0.9, e: 2.2 },          // the whole sentence, read at leisure
+          { at: T_WORDS + 0.3, w: 0.9, e: 1.6 },          // the whole sentence with its notes, read at leisure
           { at: T_PAIR + 0.5, w: 1.0, e: 3.0 },           // the first problem, once the page is all there
         ];
         const EXTRA = HOLDS.reduce((a, h) => a + h.e, 0);
