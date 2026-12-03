@@ -1,108 +1,58 @@
 "use client";
 
-// Statement, then the dark problem and fix scene. References: tyshahello.win (a statement with pills that grows
-// into the next scene), the owner's circles image, Wove's numbered arc and the owner's list video.
+// Statement, then the dark problem and fix scene. References: tyshahello.win (a sentence that reveals word by word, picture pills,
+// the last pill growing into the next scene), Wove's numbered arc and the owner's list video.
 // Sections alternate light and dark (owner, Dec 2026): the statement is light, the problem and fix scene dark.
-// One pinned scene on desktop, scrubbed with the scroll (no snapping):
-//   1. Statement: words go from grey to ink, pill numbers count up.
-//   2. The dark "0" pill grows until it fills the screen; the page is now dark (with the soft top-corner glows).
-//   3. Problem → fix on black, two held beats per pair. Grid: title top left; the numbered arc down the left, faded
-//      before it reaches the title; the dot field on the right third line, vertically centred, in its own square;
-//      "Problem" / "The fix" and the count top right. The field (./stage/Ring.tsx): a restless band of dots around
-//      the problem tightens into one clean ring around the fix.
-// Phones and reduced motion: no pin; the light statement, then the pairs as cards in a dark band.
+// One pinned scene on desktop, scrubbed with the scroll:
+//   1. Statement (./Statement.tsx): three lines, the words come up one by one, the three pills open.
+//   2. The last pill (the phone face-down) grows into the whole screen, then the picture goes dark: the page is now black
+//      (with the soft top-corner glows).
+//   3. Problem → fix, five pairs, as ONE continuous scroll (owner, Dec 2026: "no stopping feeling"). One clock `u` (scroll in
+//      units from the pin) drives all three parts; a ticker turns it into everything on screen (./scene.ts): the dot ring, the words,
+//      the little product pictures (./stage/Visuals.tsx), the arc and its counters. Nothing holds still or snaps, and
+//      idle micro animations keep the scene alive even while the visitor is not scrolling.
+// Phones and reduced motion: no pin; the plain statement, then the pairs as cards in a dark band.
 import { Fragment, useEffect, useRef } from "react";
-import { Eye, Heart } from "lucide-react";
 import { gsap, useGSAP, MEDIA, ScrollTrigger } from "@/lib/gsap";
-import { N, PAIRS, STATEMENT, STATEMENT_CAPTION, STATEMENT_TEXT, pad, type Token } from "./content";
+import { N, PAIRS, PILLS, pad } from "./content";
 import { Label, Title } from "./parts";
-import type { Timing } from "./stage/shared";
-import { RingView, buildRing } from "./stage/Ring";
+import { arcAt, clamp01, fixProgress, lerp, pairState, ringMood, smooth } from "./scene";
+import { RingView, createRing } from "./stage/Ring";
+import { createContent } from "./stage/Visuals";
+import { Icon, Sentence, StatementScene, WORDS_END, createFill, photo, updateStatement } from "./Statement";
 
 const R = 340;      // arc radius, px
 const STEP = 22;    // degrees between numbers on the arc
-const ARC_X = 220;  // where the arc's rightmost point sits, px from the container's left edge
+const ARC_X = 190;  // where the arc's rightmost point sits, px from the container's left edge
 
-// How long things hold, in timeline units (about 0.38 of a screen of scrolling each)
-const HOLD_PROBLEM = 1.1;
-const CHANGE_TO_FIX = 1.0;
-const HOLD_FIX = 1.1;
-const CHANGE_TO_NEXT = 0.9;
-const PER_PAIR = HOLD_PROBLEM + CHANGE_TO_FIX + HOLD_FIX + CHANGE_TO_NEXT;
-const SCROLL_PER_UNIT = 38; // % of the screen height
+// Length of one pair in timeline units; 1 unit is SCROLL_PER_UNIT % of the screen height of scrolling.
+const PER_PAIR = 6.5;
+const SCROLL_PER_UNIT = 34;
+const LAND = 0.5;        // the sentence slows into its place over the last half screen of the rise (see the ticker)
+const OVERLAP_VH = -11;  // where the statement scene starts against the hero's foot (negative: that much of a screen below it). The sentence is lifted by LAND/2 of a screen while it rises (see the ticker), so this keeps the same air under the portrait
 
-// The arc shows the current number and one neighbour each side: it fades in below the title (which ends at 260px)
-// and fades out symmetrically below the centre.
-const ARC_MASK = "linear-gradient(to bottom, transparent 268px, #000 330px, #000 calc(50% + 150px), transparent calc(50% + 230px))";
+// The arc and the dot field share one vertical centre, --cy: the middle of the screen, but never higher than 430px, so
+// the title (which now ends at about 220px) always keeps a clear band of more than 100px above the arc's first visible point.
+const ARC_MASK = "linear-gradient(to bottom, transparent 352px, #000 418px, #000 calc(var(--cy) + 150px), transparent calc(var(--cy) + 230px))";
 
-// The dark atmosphere from docs/DESIGN_PRINCIPLES.md §4: two soft glows along the top edge.
-const TOP_GLOW = [
-  "radial-gradient(ellipse 12% 19% at 9% 0%, rgba(255,255,255,0.094) 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0) 100%)",
-  "radial-gradient(ellipse 13% 17% at 82% 0%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.045) 45%, rgba(255,255,255,0) 100%)",
-  "radial-gradient(ellipse 9% 27% at 94% 0%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.035) 50%, rgba(255,255,255,0) 100%)",
-].join(",");
+// ticks around the arc: a long one at every number, four short ones between
+const TICK_STEP = STEP / 5;
+const TICKS = Array.from({ length: (N - 1) * 5 + 1 + 24 }, (_, k) => (k - 12) * TICK_STEP);
 
-function Pill({ t }: { t: Extract<Token, object> }) {
-  const zero = t.pill === "zero";
-  return (
-    <span
-      data-token
-      data-pill={t.pill}
-      className={`mx-[0.12em] inline-flex -translate-y-[0.06em] items-center gap-[0.18em] rounded-full align-middle font-medium tracking-[-0.01em] ${
-        zero
-          ? "h-[0.9em] min-w-[1.6em] justify-center bg-[#000] px-[0.4em] text-[0.62em] text-[#d6d3ca]"
-          : "h-[0.86em] bg-[var(--lp-paper)] px-[0.34em] text-[0.42em] text-[var(--lp-ink)] ring-1 ring-[var(--lp-line-strong)]"
-      }`}
-    >
-      {t.pill === "views" && <Eye className="size-[0.8em]" strokeWidth={1.75} aria-hidden />}
-      {t.pill === "likes" && <Heart className="size-[0.8em]" strokeWidth={1.75} aria-hidden />}
-      <span data-count={zero ? undefined : t.value} className="tabular-nums">
-        {t.value}
-      </span>
-    </span>
-  );
-}
+// The dark atmosphere (docs/DESIGN_PRINCIPLES.md §4): a slim, soft glow on the top edge right behind each heading, centred on it
+// and as wide as it is plus a little. It belongs to the heading's own box, so it can never drift off it. Brightest on the top edge.
+const HEAD_GLOW = "radial-gradient(ellipse 50% 100% at 50% 0%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.045) 42%, rgba(255,255,255,0.012) 75%, rgba(255,255,255,0) 100%)";
+const HeadGlow = ({ extra }: { extra: number }) => (
+  <span aria-hidden className="pointer-events-none absolute left-1/2 -top-[60px] -z-10 h-[230px] -translate-x-1/2" style={{ width: `calc(100% + ${extra}px)`, background: HEAD_GLOW }} />
+);
 
-function Statement() {
-  return (
-    <p className="text-[clamp(34px,6.2vw,92px)] font-medium leading-[1.08] tracking-[-0.04em] text-[var(--lp-ink)]">
-      {STATEMENT.map((line, i) => (
-        <span key={i} className="block">
-          {line.map((t, j) =>
-            typeof t === "string" ? (
-              <span key={j} data-token className="inline-block whitespace-pre">
-                {t}{" "}
-              </span>
-            ) : (
-              <Pill key={j} t={t} />
-            ),
-          )}
-        </span>
-      ))}
-    </p>
-  );
-}
-
-function StatementFoot() {
-  return (
-    <div className="grid gap-6 border-t border-[var(--lp-ink)] pt-6 md:grid-cols-2">
-      <p className="text-[11px] font-medium uppercase leading-[1.6] tracking-[0.08em] text-[var(--lp-ink)]">
-        {STATEMENT_CAPTION[0]}
-        <br />
-        <span className="text-[var(--lp-ink-sub)]">{STATEMENT_CAPTION[1]}</span>
-      </p>
-      <p className="max-w-[44ch] text-[18px] leading-[1.5] text-[var(--lp-ink)]">{STATEMENT_TEXT}</p>
-    </div>
-  );
-}
-
-// "48.2k" → 48.2 and back, for counting up
-const parse = (v: string) => parseFloat(v);
-const fmt = (n: number, v: string) => (v.endsWith("k") ? `${n.toFixed(1)}k` : String(Math.round(n)));
+const roll = (el: HTMLElement, v: number) => {   // v: 0 in place, 1 waiting below, -1 gone above
+  el.style.transform = `translateY(${v * 100}%)`;
+  el.style.opacity = String(1 - Math.min(1, Math.abs(v)));
+};
 
 export function StatementWheel() {
   const root = useRef<HTMLElement>(null);
-
   useEffect(() => {
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(id);
@@ -112,210 +62,268 @@ export function StatementWheel() {
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add(MEDIA.motionOk, () => {
-        const hero = document.querySelector<HTMLElement>(".lp-hero");
-        if (hero) {
-          gsap.to(hero, { opacity: 0.35, scale: 0.97, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
-        }
-      });
-
-      // Phones: the statement simply lights up as it scrolls past.
-      mm.add(`${MEDIA.motionOk} and ${MEDIA.mobile}`, () => {
-        gsap.fromTo("[data-flow] [data-token]", { opacity: 0.15 }, {
-          opacity: 1, stagger: 0.1, ease: "none",
-          scrollTrigger: { trigger: "[data-flow]", start: "top 75%", end: "top 15%", scrub: true },
-        });
-      });
-
-      mm.add(`${MEDIA.motionOk} and ${MEDIA.desktop}`, () => {
+      mm.add(`${MEDIA.motionOk}`, () => {
         const scene = root.current!.querySelector<HTMLElement>("[data-scene]")!;
-        const zero = scene.querySelector<HTMLElement>('[data-pill="zero"]')!;
-        const tokens = gsap.utils.toArray<HTMLElement>("[data-light] [data-token]");
-        const nums = gsap.utils.toArray<HTMLElement>("[data-num]");
-        const names = gsap.utils.toArray<HTMLElement>("[data-name]");
-        const counts = gsap.utils.toArray<HTMLElement>("[data-count-n]");  // "01" … "05" top right
-        const beats = gsap.utils.toArray<HTMLElement>("[data-beat]");      // "Problem", "The fix", per pair
-        const ir = { immediateRender: false };
+        const light = scene.querySelector<HTMLElement>("[data-light]")!;
+        const nums = gsap.utils.toArray<HTMLElement>("[data-num]", scene);
+        const ticks = gsap.utils.toArray<HTMLElement>("[data-tick]", scene);
+        const names = gsap.utils.toArray<HTMLElement>("[data-name]", scene);
+        const counts = gsap.utils.toArray<HTMLElement>("[data-count-n]", scene);   // "01" … "05" top right
+        const beats = gsap.utils.toArray<HTMLElement>("[data-beat]", scene);       // "Problem", "The fix", per pair
+        const arc = scene.querySelector<HTMLElement>("[data-arc]")!;
+        const pointer = scene.querySelector<HTMLElement>("[data-pointer]")!;
+        const progress = scene.querySelector<HTMLElement>("[data-prog]")!;
+        const stage = scene.querySelector<HTMLElement>("[data-stage]")!;
 
-        // the flood layer starts exactly on the "0" pill (measured again on every refresh)
-        const fromPill = () => {
-          const b = scene.getBoundingClientRect();
-          const r = zero.getBoundingClientRect();
-          return `inset(${r.top - b.top}px ${b.right - r.right}px ${b.bottom - r.bottom}px ${r.left - b.left}px round ${r.height / 2}px)`;
+        // ONE clock for everything (owner, Dec 2026: "the same scroll through the whole sentence"). `u` is the scroll in timeline units from the
+        // moment the scene pins (negative while it is still arriving under the hero); one unit is SCROLL_PER_UNIT % of the screen height.
+        // The words, the pill, the dark scene and the pairs are all straight-line functions of `u`, smoothed once. Before, the words crept
+        // during the arrival and ran about twice as fast once pinned, the dark scene's tweens followed the raw scroll while the shape and the
+        // pairs followed two differently smoothed clocks (that mismatch was the flicker when the problem page first appeared). Now nothing
+        // runs on a clock of its own and nothing is a GSAP tween on the scroll.
+        const unit = () => Math.max(1, (SCROLL_PER_UNIT / 100) * window.innerHeight);   // never 0 (a hidden or minimised window)
+        const ENTRY = 100 / SCROLL_PER_UNIT;                // the arrival under the hero is one screen of scrolling
+        const U_WORDS = -1.9;                               // the first word lights as the sentence comes up under the hero's foot
+        const S_LEN = 6.2;                                  // units for the words clock to run 0 to 1 (the same pace the pinned reveal always had)
+        const T_WORDS = U_WORDS + WORDS_END * S_LEN;        // the last word (and the last note) is fully in here
+        const T_X = T_WORDS + 0.7;                          // the last pill starts to open a little after that: the sentence rests
+        const X_LEN = 3;
+        const T_PAIR = T_X + 0.95 * X_LEN;                  // the pairs start once the window is all but open (the page is already there in it)
+        const END_PROG = N - 0.1;                           // the last fix is in by here; nothing changes after it
+        const T_END = T_PAIR + END_PROG * PER_PAIR;
+
+        // Dwells (owner, Dec 2026): the finished sentence, and the first problem, went by too fast to read at a normal scroll. A dwell is not a
+        // stop: it adds scroll length around a moment, so the timeline slows smoothly into it and eases out again (a smoothstep, so the speed
+        // never jumps), while the dots and the pen keep moving on their own time. `tau` is the timeline's own time, `u` the scroll; F maps
+        // one to the other, and every clock below reads `tau`. Both dwells have the same shape, so the pause feels like one thing.
+        const HOLDS = [
+          { at: T_WORDS + 0.3, w: 0.9, e: 2.2 },          // the whole sentence, read at leisure
+          { at: T_PAIR + 0.5, w: 1.0, e: 3.0 },           // the first problem, once the page is all there
+        ];
+        const EXTRA = HOLDS.reduce((a, h) => a + h.e, 0);
+        const F = (t: number) => HOLDS.reduce((a, h) => a + h.e * smooth(h.at - h.w, h.at + h.w, t), t);
+        const Finv = (uu: number) => {                      // F rises steadily, so a short bisection undoes it
+          let lo = uu - EXTRA, hi = uu;
+          for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (F(mid) < uu) lo = mid; else hi = mid; }
+          return (lo + hi) / 2;
         };
+        const SMOOTH = 9;                                   // the one smoothing, per second, on top of Lenis
 
-        const T_FLOOD = 1.5;               // the statement holds a while before the pill floods
-        const T_SCENE = T_FLOOD + 0.8;
-        const T_PAIR = T_SCENE + 0.9;      // first problem settled
-        const t: Timing = {
-          fixAt: (i) => T_PAIR + i * PER_PAIR + HOLD_PROBLEM,
-          nextAt: (i) => T_PAIR + i * PER_PAIR + HOLD_PROBLEM + CHANGE_TO_FIX + HOLD_FIX,
+        // The scene is held on screen by CSS `position: sticky`, not by a ScrollTrigger pin (the pin was the fast-scroll flicker: it switches the
+        // scene to position:fixed from JS, and with `anticipatePin` it did so up to 500px early on a fast scroll, one frame away from the
+        // sentence's own offset, so the sentence jumped up and slid back). The track is as tall as the scene plus its scroll, the scene
+        // sticks inside it, and the browser does the holding on the compositor, with nothing to switch. `u` is read from the track's own box.
+        const track = scene.parentElement as HTMLElement;
+        const setTrack = () => { track.style.height = `${window.innerHeight + F(T_END) * unit()}px`; };
+        const fill = createFill(scene);
+        const sentenceBox = light.querySelector<HTMLElement>("[data-st-sentence]")!;
+        let dead = false;                                   // set on cleanup, so a late fonts.ready cannot touch a scene that has gone
+        const onRefresh = () => { if (dead) return; setTrack(); fill.invalidate(); sentenceBox.dataset.em = ""; fill.prepare(); };
+        onRefresh();
+        ScrollTrigger.addEventListener("refresh", onRefresh);
+        void document.fonts?.ready.then(onRefresh);
+
+        // the problem page's parts, each fading in a little after the one before (document order: the two heads, the dial, the names)
+        const sentence = light.querySelector<HTMLElement>("[data-st-in]")!;
+        const arrivals = gsap.utils.toArray<HTMLElement>("[data-head], [data-wheel], [data-names]", scene);
+
+        // the scene driver: a pure function of `u`
+        const ring = createRing(stage);
+        const content = createContent(stage, N);
+        const rawU = () => -track.getBoundingClientRect().top / unit();   // read first in the tick, while the layout is clean
+        let u = rawU(), last = 0, first = true;
+        const tick = (time: number) => {
+          const dt = Math.min(0.05, last ? time - last : 0.016);
+          last = time;
+          const target = rawU();
+          if (!Number.isFinite(target)) return;
+          u += (target - u) * (1 - Math.exp(-dt * SMOOTH));
+          const live = target > -ENTRY - 0.5 && target < F(T_END) + 1.5;     // on screen, or about to be
+          if (!live && !first && Math.abs(target - u) < 1e-3) return;
+          first = false;
+
+          // the statement
+          const tau = Finv(u);
+          const S = clamp01((tau - U_WORDS) / S_LEN), E = clamp01((tau + ENTRY) / ENTRY), X = clamp01((tau - T_X) / X_LEN);
+          const warm = E > 0.15 && X <= 0.002;                // the dark page is already laid out and painted (at a hair's opacity) before the window opens, so its first paint is not paid for mid-scroll
+          updateStatement(light, S, E, X);
+          // Landing: until it pins, the scene rises with the page at full speed and then stops dead, while the hero above keeps moving up.
+          // That change of speed is the "friction" the owner saw. So the sentence slows into its place instead: over the last `LAND` of a
+          // screen its speed falls in a straight line from the page's to zero (an offset of d^2 / 2·d0 from the centre), and before that
+          // it keeps a constant lift of d0 / 2, which is out of sight below the screen. The speed never exceeds the page's, so there is no
+          // bump. It follows the raw scroll (the scene's own motion), never the smoothed clock, so the two cannot disagree.
+          const d = Math.max(0, -target * unit()), d0 = LAND * window.innerHeight;
+          const ty = d < d0 ? (d * d) / (2 * d0) - d : -d0 / 2;
+          sentence.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0)`;
+          fill.update(X, warm);
+
+          // the problem page, inside the window, fades in where it will stay (opacity only: nothing moves, so nothing can flicker)
+          arrivals.forEach((el, i) => {
+            const a = smooth(0, 1, (X - 0.45 - i * 0.05) / 0.4);
+            el.style.visibility = a > 0 || warm ? "visible" : "hidden"; el.style.opacity = String(warm ? 0.002 : a);
+          });
+          const sa = smooth(0, 1, (X - 0.4) / 0.45);
+          stage.style.visibility = sa > 0 || warm ? "visible" : "hidden"; stage.style.opacity = String(warm ? 0.002 : sa);
+
+          const prog = Math.min(END_PROG, Math.max(0, (tau - T_PAIR) / PER_PAIR));
+          const m = ringMood(prog, N);
+
+          ring.draw({ time, m, k: prog, q: fixProgress(prog, N) });
+          content.update(prog, time, dt);
+
+          // names, counters and small labels roll up as the pairs hand over
+          PAIRS.forEach((_, j) => {
+            const s = pairState(j, prog, N);
+            roll(names[j], s.name); roll(counts[j], s.name);
+            roll(beats[j * 2], s.beatP); roll(beats[j * 2 + 1], s.beatF);
+          });
+
+          // the arc turns steadily, one number per pair; the number at the pointer is the biggest, its neighbours fade
+          const at = arcAt(prog, N);
+          const rot = -STEP * at;
+          arc.style.transform = `rotate(${rot}deg)`;
+          nums.forEach((n, i) => {
+            const e = 1 - clamp01(Math.abs(i - at));
+            n.style.opacity = String(lerp(0.22, 1, e));
+            n.style.transform = `scale(${lerp(0.55, 1, e)})`;
+          });
+          ticks.forEach((t, k) => {
+            const near = 1 - clamp01(Math.abs(TICKS[k] + rot) / 34);
+            t.style.opacity = String(lerp(0.12, 0.85, near * near));
+          });
+          pointer.style.transform = `translate(-50%, -50%) scale(${1 + 0.9 * m})`;
+          // a hairline under the name fills as the pair goes from problem to fix
+          const idx = Math.min(N - 1, Math.max(0, Math.floor(prog)));
+          const f = clamp01(prog - idx);
+          progress.style.transform = `scaleX(${f})`;
+          progress.style.opacity = String(smooth(0, 0.05, f) * (1 - smooth(0.95, 1, f)));
         };
-        const T_END = t.fixAt(N - 1) + CHANGE_TO_FIX + HOLD_FIX + 0.4;
+        gsap.ticker.add(tick);
+        tick(0);
 
-        const tl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: scene,
-            pin: true,
-            scrub: 1,                      // follows the scroll with about a second of smoothing; no snapping
-            end: () => `+=${T_END * SCROLL_PER_UNIT}%`,
-            invalidateOnRefresh: true,
-          },
-        });
 
-        // 1 · statement: words light up, pill numbers count up
-        tl.fromTo(tokens, { opacity: 0.15 }, { opacity: 1, stagger: 0.08, duration: 0.3 }, 0);
-        scene.querySelectorAll<HTMLElement>("[data-count]").forEach((el, i) => {
-          const v = el.dataset.count!;
-          const o = { n: 0 };
-          tl.to(o, { n: parse(v), duration: 0.5, onUpdate: () => (el.textContent = fmt(o.n, v)) }, 0.2 + i * 0.3);
-        });
-
-        // 2 · the "0" pill floods the screen: light to dark
-        tl.set("[data-flood]", { autoAlpha: 1 }, T_FLOOD)
-          .set(zero, { opacity: 0 }, T_FLOOD)
-          .fromTo("[data-flood]", { clipPath: fromPill }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.8, ease: "power2.in" }, T_FLOOD);
-
-        // 3 · the problem and fix scene arrives on black, once
-        tl.fromTo("[data-head], [data-wheel], [data-names]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.4 }, T_SCENE)
-          .fromTo("[data-stage]", { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, T_SCENE + 0.1);
-
-        // small labels change by rolling up out of a mask
-        const roll = (from: Element, to: Element, at: number) =>
-          tl.fromTo(from, { autoAlpha: 1, yPercent: 0 }, { autoAlpha: 0, yPercent: -100, duration: 0.3, ease: "power2.in", ...ir }, at)
-            .fromTo(to, { autoAlpha: 0, yPercent: 100 }, { autoAlpha: 1, yPercent: 0, duration: 0.35, ease: "power3.out", ...ir }, at + 0.12);
-        gsap.set([...beats.slice(1), ...names.slice(1), ...counts.slice(1)], { autoAlpha: 0, yPercent: 100 });
-        gsap.set(nums.slice(1), { opacity: 0.22, scale: 0.55 });
-
-        PAIRS.forEach((_, i) => {
-          roll(beats[i * 2], beats[i * 2 + 1], t.fixAt(i));               // Problem → The fix
-          if (i < N - 1) {
-            const n = t.nextAt(i);
-            roll(beats[i * 2 + 1], beats[(i + 1) * 2], n);               // The fix → Problem
-            roll(names[i], names[i + 1], n);
-            roll(counts[i], counts[i + 1], n);
-            // the arc turns to the next number as the dots scatter
-            tl.fromTo("[data-arc]", { rotation: -i * STEP }, { rotation: -(i + 1) * STEP, duration: CHANGE_TO_NEXT, ease: "power2.inOut", ...ir }, n)
-              .fromTo(nums[i], { opacity: 1, scale: 1 }, { opacity: 0.22, scale: 0.55, duration: 0.6, ...ir }, n)
-              .fromTo(nums[i + 1], { opacity: 0.22, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.6, ...ir }, n + 0.2);
-          }
-        });
-
-        // the centrepiece
-        const done = buildRing({ tl, root: scene.querySelector<HTMLElement>("[data-stage]")!, t });
-        tl.to({}, { duration: 0.01 }, T_END);   // keep the last fix up until the end
-        return () => { if (typeof done === "function") done(); };
+        return () => {
+          gsap.ticker.remove(tick);
+          ring.dispose();
+          content.dispose();
+          dead = true;
+          ScrollTrigger.removeEventListener("refresh", onRefresh);
+          track.style.height = "";
+        };
       });
 
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, revertOnUpdate: true },
   );
 
   return (
-    <section ref={root} aria-labelledby="ps-title">
+    <section ref={root} aria-labelledby="ps-title" className="-mt-[var(--lp-overlap)] motion-reduce:mt-0" style={{ "--lp-overlap": `${OVERLAP_VH}vh` } as React.CSSProperties}>
       {/* Desktop, motion allowed: one pinned scene */}
-      <div data-scene aria-hidden className="relative hidden h-screen overflow-hidden md:block md:motion-reduce:hidden">
+      <div data-track>
+      <div data-scene aria-hidden className="lp-ps sticky top-0 z-[2] h-screen overflow-hidden motion-reduce:hidden">
         {/* 1 · statement (light) */}
-        <div data-light className="lp-container relative h-full">
-          <span className="pointer-events-none absolute left-1/2 top-0 h-[22%] w-px bg-[var(--lp-line)]" />
-          <span className="pointer-events-none absolute bottom-0 left-1/2 top-[66%] w-px bg-[var(--lp-line)]" />
-          <div className="absolute inset-x-[72px] top-[112px]">
-            <Label>01 / 02 · Statement</Label>
-          </div>
-          <div className="absolute inset-x-[72px] top-[25%]">
-            <Statement />
-          </div>
-          <div className="absolute inset-x-[72px] bottom-[72px]">
-            <StatementFoot />
-          </div>
+        <div data-light className="lp-container relative h-full" style={{ "--cy": "var(--ps-light-cy)" } as React.CSSProperties}>
+          <StatementScene />
         </div>
 
-        {/* 2 · the flood: full width, starts as the "0" pill; carries the dark atmosphere */}
-        <div data-flood className="lp-dark invisible absolute inset-0">
-          <div className="pointer-events-none absolute inset-0 mix-blend-screen" style={{ background: TOP_GLOW }} />
-        </div>
-
-        {/* 3 · problem and fix, on black */}
-        <div className="lp-dark pointer-events-none absolute inset-0 !bg-transparent">
-          <div className="lp-container relative h-full">
-            {/* top left: label and title */}
-            <div data-head className="invisible absolute left-[72px] top-[112px] flex flex-col gap-4">
-              <Label>02 / 02 · Problem &amp; fix</Label>
-              <Title />
-            </div>
-
-            {/* top right: which beat, and how far through */}
-            <div data-head className="invisible absolute right-[72px] top-[112px] flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.08em]">
-              <div className="relative h-[14px] w-[64px] overflow-hidden text-right">
-                {PAIRS.map((p) => (
-                  <Fragment key={p.name}>
-                    <span data-beat className="absolute inset-0 text-[var(--lp-ink-sub)]">Problem</span>
-                    <span data-beat className="absolute inset-0 text-[var(--lp-ink)]">The fix</span>
-                  </Fragment>
-                ))}
+        {/* 2 · a window that opens from the last pill (owner's pick, Dec 2026: "window reveal"). The window holds the last pill's picture
+            (which fades to nothing as it opens) over the real problem and fix page at pure black, already laid out where it will stay,
+            so opening the window can never move or swap anything: at the end the screen is the dark page itself. */}
+        <div data-fill className="pointer-events-none absolute inset-0 overflow-hidden" style={{ visibility: "hidden", background: "#000" }}>
+          <div data-fill-img className="absolute will-change-transform" style={{ transformOrigin: "50% 50%", ...photo(PILLS.zero) }} />
+          <div className="lp-dark pointer-events-none absolute inset-0 !bg-transparent">
+            <div className="lp-container relative h-full" style={{ "--cy": "var(--ps-cy)" } as React.CSSProperties}>
+              {/* top left: label and title */}
+              <div data-head className="invisible absolute left-[var(--sx)] top-[60px] isolate flex flex-col gap-4">
+                <HeadGlow extra={220} />
+                <Label>Problem &amp; fix</Label>
+                <Title />
               </div>
-              <span className="h-px w-8 bg-[var(--lp-line-strong)]" />
-              <div className="flex tabular-nums text-[var(--lp-ink)]">
-                <span className="relative h-[14px] w-[16px] overflow-hidden">
-                  {PAIRS.map((_, i) => (
-                    <span key={i} data-count-n className="absolute inset-0">{pad(i + 1)}</span>
-                  ))}
-                </span>
-                <span className="text-[var(--lp-ink-sub)]">&nbsp;/ {pad(N)}</span>
-              </div>
-            </div>
 
-            {/* the numbered arc (Wove), vertically centred; faded out before it can reach the title */}
-            {/* one neighbour shows faintly above and below the current number; the rest fades out (never cut in half) */}
-            <div className="absolute inset-0" style={{ maskImage: ARC_MASK, WebkitMaskImage: ARC_MASK }}>
-              <div data-wheel className="invisible absolute" style={{ left: ARC_X - R, top: "50%" }}>
-                <svg className="absolute overflow-visible" style={{ left: -R, top: -R, width: R * 2, height: R * 2 }} aria-hidden>
-                  <circle cx={R} cy={R} r={R} fill="none" stroke="var(--lp-line-strong)" strokeWidth={1} />
-                </svg>
-                <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--lp-ink)]" style={{ left: R, top: 0 }} />
-                <div data-arc className="absolute left-0 top-0">
-                  {PAIRS.map((p, i) => (
-                    <div key={p.name} className="absolute left-0 top-0" style={{ transform: `rotate(${i * STEP}deg)` }}>
-                      <span className="absolute size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--lp-ink-3)]" style={{ left: R, top: 0 }} />
-                      <span
-                        data-num
-                        className="absolute origin-left -translate-y-1/2 text-[64px] font-medium leading-none tracking-[-0.04em] tabular-nums text-[var(--lp-ink)]"
-                        style={{ left: R + 24, top: 0 }}
-                      >
-                        {pad(i + 1)}
-                      </span>
-                    </div>
+              {/* top right: which beat, and how far through */}
+              <div data-head className="invisible absolute right-[var(--sx)] top-[60px] isolate flex items-center gap-4 text-[12px] font-medium uppercase tracking-[0.08em]">
+                <HeadGlow extra={200} />
+                <div className="relative h-[14px] w-[64px] overflow-hidden text-right">
+                  {PAIRS.map((p) => (
+                    <Fragment key={p.name}>
+                      <span data-beat className="absolute inset-0 text-[var(--lp-ink-sub)]">Problem</span>
+                      <span data-beat className="absolute inset-0 text-[var(--lp-ink)]">The fix</span>
+                    </Fragment>
                   ))}
+                </div>
+                <span className="h-px w-8 bg-[var(--lp-line-strong)]" />
+                <div className="flex tabular-nums text-[var(--lp-ink)]">
+                  <span className="relative h-[14px] w-[16px] overflow-hidden">
+                    {PAIRS.map((_, i) => (
+                      <span key={i} data-count-n className="absolute inset-0">{pad(i + 1)}</span>
+                    ))}
+                  </span>
+                  <span className="text-[var(--lp-ink-sub)]">&nbsp;/ {pad(N)}</span>
+                </div>
+              </div>
+
+              {/* the numbered arc (Wove), vertically centred; faded out before it can reach the title.
+                  It turns steadily with the scroll, with a ring of ticks like a dial; the pointer dot swells while a fix shows. */}
+              <div className="absolute inset-0 max-[767px]:hidden" style={{ maskImage: ARC_MASK, WebkitMaskImage: ARC_MASK }}>
+                <div data-wheel className="invisible absolute" style={{ left: ARC_X - R, top: "var(--cy)" }}>
+                  <svg className="absolute overflow-visible" style={{ left: -R, top: -R, width: R * 2, height: R * 2 }} aria-hidden>
+                    <circle cx={R} cy={R} r={R} fill="none" stroke="var(--lp-line-strong)" strokeWidth={1} />
+                  </svg>
+                  <span data-pointer className="absolute size-2 rounded-full bg-[var(--lp-ink)] shadow-[0_0_14px_2px_rgba(214,211,202,0.35)]" style={{ left: R, top: 0, transform: "translate(-50%, -50%)" }} />
+                  <div data-arc className="absolute left-0 top-0">
+                    {TICKS.map((a, k) => {
+                      const major = Math.abs(a / STEP - Math.round(a / STEP)) < 1e-6;
+                      const len = major ? 12 : 5;
+                      return (
+                        <div key={k} className="absolute left-0 top-0" style={{ transform: `rotate(${a}deg)` }}>
+                          <span data-tick className="absolute h-px bg-[var(--lp-ink)]" style={{ left: R - len / 2 + (major ? 8 : 4), top: 0, width: len }} />
+                        </div>
+                      );
+                    })}
+                    {PAIRS.map((p, i) => (
+                      <div key={p.name} className="absolute left-0 top-0" style={{ transform: `rotate(${i * STEP}deg)` }}>
+                        <span
+                          data-num
+                          className="absolute origin-left -translate-y-1/2 text-[64px] font-medium leading-none tracking-[-0.04em] tabular-nums text-[var(--lp-ink)]"
+                          style={{ left: R + 24, top: 0 }}
+                        >
+                          {pad(i + 1)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              {/* beside the current number: the problem's name, with a hairline that fills as the pair moves to its fix */}
+              <div data-names className="invisible absolute w-[200px] -translate-y-1/2 max-[1099px]:hidden" style={{ left: ARC_X + 120, top: "var(--cy)" }}>
+                <div className="relative h-[24px] overflow-hidden">
+                  {PAIRS.map((p) => (
+                    <p key={p.name} data-name className="absolute inset-0 text-[16px] font-medium leading-[24px] text-[var(--lp-ink)]">{p.name}</p>
+                  ))}
+                </div>
+                <span data-prog className="mt-2 block h-px w-[120px] origin-left bg-[var(--lp-ink)]" />
+              </div>
+
+              {/* the field: centred on the right third line of the content area, vertically centred */}
+              <div
+                className="absolute left-[var(--fx)] top-[var(--cy)] -translate-x-1/2 -translate-y-1/2"
+              >
+                <div data-stage className="invisible">
+                  <RingView />
                 </div>
               </div>
             </div>
-            {/* beside the current number: the problem's name */}
-            <div data-names className="invisible absolute h-[24px] w-[200px] -translate-y-1/2 overflow-hidden" style={{ left: ARC_X + 120, top: "50%" }}>
-              {PAIRS.map((p) => (
-                <p key={p.name} data-name className="absolute inset-0 text-[16px] font-medium leading-[24px] text-[var(--lp-ink)]">{p.name}</p>
-              ))}
-            </div>
-
-            {/* the field: centred on the right third line of the content area, vertically centred */}
-            <div
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 [--d:min(60vh,540px)]"
-              style={{ left: "calc(72px + (100% - 144px) * 2 / 3)" }}
-            >
-              <div data-stage className="invisible">
-                <RingView />
-              </div>
-            </div>
           </div>
+          <div data-fill-icon className="absolute"><Icon id="zero" fit /></div>
         </div>
+      </div>
       </div>
 
       {/* Phones and reduced motion; also what screen readers read on desktop */}
-      <div className="md:sr-only md:motion-reduce:not-sr-only">
+      <div className="sr-only motion-reduce:not-sr-only">
         <div data-flow className="lp-container flex flex-col gap-12 py-24 md:py-32">
-          <Statement />
-          <StatementFoot />
+          <Sentence className="text-[clamp(34px,6.2vw,92px)]" />
         </div>
         <div className="lp-dark py-24 md:py-32">
           <div className="lp-container flex flex-col gap-12">
@@ -327,7 +335,7 @@ export function StatementWheel() {
               {PAIRS.map((p, i) => (
                 <li key={p.name} className="relative md:grid md:grid-cols-2">
                   <div className="rounded-[32px] bg-[var(--lp-paper)] p-6 pb-16 text-[var(--lp-ink)] ring-1 ring-[var(--lp-line-strong)] md:p-8">
-                    <p className="mb-4 text-[11px] font-medium tabular-nums tracking-[0.08em] text-[var(--lp-ink-sub)]">
+                    <p className="mb-4 text-[12px] font-medium tabular-nums tracking-[0.08em] text-[var(--lp-ink-sub)]">
                       {pad(i + 1)} / {pad(N)}
                     </p>
                     <h3 className="mb-2 text-lg font-medium tracking-[-0.01em]">{p.name}</h3>

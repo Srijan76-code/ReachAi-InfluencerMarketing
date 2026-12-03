@@ -37,6 +37,18 @@ const READY_FALLBACK_MS = 2500;
 const L = { title: 104, cta: 32, scene: -16 };          // 48px of air under the bar, 32px title -> buttons; scene keeps her hair ~32px below the buttons
 const TITLE = { size: 52, lead: 56 };                           // measured from the owner's reference: Satoshi Medium, cap ≈ 4.6% of the screen height, leading 1.08
 const BTN_H = 40;
+/* The portrait's flat cut at the bottom of the screen dissolves into the page instead (owner, Dec 2026: hero and statement should read
+   as one canvas). A mask on the picture only, so the corner notes keep their full ink. Design px on desktop. */
+const footFade = (narrow: boolean): React.CSSProperties => {
+  // a smoothstep S-curve sampled in 8 steps, so the fade has no visible start or end edge (a straight ramp showed as a grey band)
+  const len = narrow ? 70 : 170;   // shorter than the first try (320): the owner found the soft foot too hazy on a large screen
+  const stops = Array.from({ length: 9 }, (_, i) => {
+    const p = i / 8;
+    return `rgba(0,0,0,${(1 - (3 * p * p - 2 * p ** 3)).toFixed(3)}) calc(100% - ${Math.round(len * (1 - p))}px)`;
+  }).join(", ");
+  const m = `linear-gradient(to bottom, ${stops})`;
+  return { maskImage: m, WebkitMaskImage: m };
+};
 
 /** The title: two lines of Satoshi Medium (owner's reference), plain ink. */
 function titleLines(): [React.ReactNode, React.ReactNode] {
@@ -164,7 +176,7 @@ export function Hero() {
     return {
       rect: s.narrow ? { x: CX_RING - s.w / s.u / 2, y: NARROW_RECT.y, w: s.w / s.u, h: nhRef.current } : { x: -s.sx, y: -s.sy - L.scene, w: DW + s.sx * 2, h: DH + s.sy },
       u: s.u, wide: !s.narrow, sx: s.narrow ? 0 : s.sx,
-      bg: cs.getPropertyValue("--lp-bg").trim() || "#f2f0ea",
+      bg: cs.getPropertyValue("--lp-bg").trim() || "#eae6de",
       dark: false,                                       // the hero is always light (no theme switch)
       font: cs.getPropertyValue("--lp-font-text").trim() || cs.fontFamily || "system-ui, sans-serif",
       mono: cs.getPropertyValue("--lp-font-card").trim() || "ui-monospace, monospace",
@@ -241,7 +253,7 @@ export function Hero() {
       ref={glCanvas}
       aria-hidden="true"
       className="pointer-events-none"
-      style={narrow ? { position: "absolute", inset: 0, width: "100%", height: "100%" } : { left: 0, top: 0, width: FW, height: FH }}
+      style={{ ...(narrow ? { position: "absolute", inset: 0, width: "100%", height: "100%" } : { left: 0, top: 0, width: FW, height: FH }), ...footFade(narrow) }}
       initial={{ opacity: 0, scale: 1.02 }}
       animate={glReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.02 }}
       transition={{ duration: 0.9, ease: SOFT }}
@@ -262,10 +274,10 @@ export function Hero() {
   if (narrow) {
     return (
       <MotionConfig reducedMotion="user">
-      <section ref={sectionRef} className="lp-hero" style={{ height: "auto", minHeight: "100svh", display: "flex", flexDirection: "column" }}>
+      <section ref={sectionRef} className="lp-hero" style={{ height: "auto", minHeight: "100svh", display: "flex", flexDirection: "column", "--lp-foot": "70px" } as React.CSSProperties}>
         <motion.header className="flex items-center justify-between" style={{ height: BAR, paddingInline: 20 }} {...rise(T.nav, 0)}>
           <span className="lp-logo">{COPY.brand}<sup>°</sup></span>
-          <div className="flex items-center gap-2"><NavMenu /><PrimaryButton small>{COPY.navCta} <ArrowUpRight size={12} /></PrimaryButton></div>
+          <div className="flex items-center gap-2"><NavMenu size={40} /><PrimaryButton small>{COPY.navCta} <ArrowUpRight size={12} /></PrimaryButton></div>
         </motion.header>
         <div className="px-6 text-center" style={{ paddingTop: 24 }}>
           <h1 className="lp-serif" style={{ fontSize: "clamp(28px, 8.4vw, 38px)", lineHeight: 1.08, textWrap: "balance" }}>
@@ -297,6 +309,7 @@ export function Hero() {
     <section
       ref={sectionRef}
       className="lp-hero"
+      style={{ "--lp-foot": `${170 * u}px` } as React.CSSProperties}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;            // parallax only for a real cursor
         const r = e.currentTarget.getBoundingClientRect();

@@ -6,7 +6,7 @@ ReachAI is an end-to-end creator marketing app for startup and solo founders. It
 1. **`docs/ROADMAP.md`**: every feature, its status (done / in progress / next / later), where its spec is, and which files it touches. **Start here. Pick the first `next` item unless the user says otherwise.**
 2. **`docs/TECHNICAL_SPEC.md`**: the full design. Each roadmap item links to its section (§).
 3. `backend/OUTREACH_EVALUATION.md`: how the outreach eval suite works.
-4. **`docs/UI_GUIDE.md`** before any frontend work: every page uses the same look and the shared controls. For landing-page animation, also `docs/ANIMATION_GUIDE.md`.
+4. **`docs/DESIGN_SYSTEM.md`** before building or changing any marketing section (tokens, the handwriting sketch, the scroll clock, the section recipe, the Definition of Done, the log of problems already solved). **`docs/UI_GUIDE.md`** for app pages (shared controls). For landing-page animation, also `docs/ANIMATION_GUIDE.md`.
    **Landing page work: read `docs/plans/landing-design-handoff.md` first** (owner's decisions, what was rejected, how the owner works, how to test with `frontend/scripts/landing-check.cjs`), then `docs/DESIGN_PRINCIPLES.md` and `docs/LANDING_PAGE.md`.
 5. **`docs/MODEL_BENCHMARKS.md`** before changing a model or a prompt: how each was chosen, with the tests to rerun (`backend/scripts/benchmarks/`).
 
@@ -33,7 +33,7 @@ Look at every frontend change the way an Apple product designer would, and **aud
 - **Depth and realism:** light, shadow and layering behave consistently; dark sections keep the dark atmosphere (soft top-corner glows); glass looks like glass.
 - **Motion:** smooth at 60 fps, one easing language, motion tied to meaning; things that matter hold still long enough to be read; nothing jumps, snaps or flickers; reduced motion still works.
 - **Readability and contrast:** WCAG AA for text; text never sits on busy backgrounds without help.
-- **Consistency:** same tokens, fonts and patterns as the rest of the page (`docs/DESIGN_PRINCIPLES.md`, `docs/UI_GUIDE.md`).
+- **Consistency:** same tokens, fonts and patterns as the rest of the page (`docs/DESIGN_SYSTEM.md`, `docs/DESIGN_PRINCIPLES.md`, `docs/UI_GUIDE.md`).
 
 ## Repo map
 ```

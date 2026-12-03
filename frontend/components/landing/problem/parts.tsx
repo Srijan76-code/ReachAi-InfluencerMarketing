@@ -3,7 +3,7 @@ import { HEADLINE } from "./content";
 
 export function Label({ children = "Problem & solution" }: { children?: string }) {
   return (
-    <p className="text-[11px] font-medium uppercase leading-[1.3] tracking-[0.08em] text-[var(--lp-ink-sub)]">{children}</p>
+    <p className="text-[12px] font-medium uppercase leading-[1.3] tracking-[0.08em] text-[var(--lp-ink-sub)]">{children}</p>
   );
 }
 
