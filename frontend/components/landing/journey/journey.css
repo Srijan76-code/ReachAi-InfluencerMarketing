@@ -1,0 +1,235 @@
+/* Journey section: the scroll-driven route with four product cards.
+   Converted from the proven prototype; everything is scoped under .jn (the section root).
+   Markup: JourneyWorld.tsx. Motion (transform/opacity only): Journey.tsx. */
+
+.jn {
+  --jn-bg: var(--lp-bg);
+  --jn-ink: var(--lp-ink);
+  --jn-sub: var(--lp-ink-sub);
+  --jn-line: var(--lp-line);
+  --jn-line2: var(--lp-line-strong);
+  --jn-good: var(--lp-good);
+  --jn-warn: var(--lp-warn);
+  --jn-bad: var(--lp-bad);
+  --jn-soft: rgba(20, 20, 19, 0.045);
+  --jn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jn-shadow: var(--lp-shadow);
+
+  position: relative;
+  background: var(--jn-bg);
+  color: var(--jn-ink);
+  font-family: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.jn,
+.jn * { box-sizing: border-box; }
+
+/* reset for the journey's own markup only (the closing buttons keep the site's styles) */
+.jn :where(.jn-world, .jn-stack, .jn-hdr, .jn-mini) :where(*:not(.lp-container)) { margin: 0; padding: 0; }
+.jn .jn-closing h2 { margin: 0; padding: 0; }
+
+.jn .jn-hand {
+  font-family: var(--font-hand), "Kalam", cursive;
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--jn-sub);
+}
+
+/* structure: tall track, sticky stage, 1280-wide design space scaled by JS */
+.jn .jn-track { position: relative; }
+.jn .jn-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.jn .jn-frame { position: absolute; top: 0; left: 0; width: 1280px; overflow: hidden; transform-origin: 0 0; }
+.jn .jn-world { position: absolute; left: 0; top: 0; width: 1280px; height: 4560px; will-change: transform; }
+
+/* route */
+.jn .jn-route { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+.jn .jn-ghost { fill: none; stroke: rgba(20, 20, 19, 0.22); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 9; }
+.jn .jn-ink { fill: none; stroke: var(--jn-ink); stroke-width: 2.5; stroke-linecap: butt; }
+.jn .jn-node { fill: var(--jn-bg); stroke: rgba(20, 20, 19, 0.35); stroke-width: 1.5; }
+.jn .jn-nodedot { fill: var(--jn-ink); }
+
+/* header */
+.jn .jn-hdr { position: absolute; left: 0; top: 112px; width: 1280px; text-align: center; z-index: 2; }
+.jn .jn-eyebrow { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--jn-sub); }
+.jn .jn-hdr h2 { font-weight: 500; font-size: 56px; line-height: 1.05; letter-spacing: -0.04em; margin: 16px auto 0; width: 760px; }
+.jn .jn-hdr .jn-hand { margin-top: 24px; }
+
+/* big faint step numeral behind each beat; left/top set from JS, centred on that point */
+.jn .jn-num {
+  position: absolute;
+  z-index: 0;
+  translate: -50% -50%;
+  font-weight: 500;
+  font-size: 360px;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: rgba(20, 20, 19, 0.045);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* beat copy */
+.jn .jn-copy { position: absolute; width: 330px; z-index: 3; translate: 0 -50%; will-change: transform, opacity; }
+.jn .jn-copy .jn-eyebrow { display: flex; gap: 8px; align-items: center; }
+.jn .jn-copy .jn-eyebrow b { font-weight: 500; color: var(--jn-ink); }
+.jn .jn-mask { overflow: hidden; margin-top: 16px; padding-bottom: 4px; }
+.jn .jn-copy h3 { font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: -0.035em; }
+.jn .jn-copy .jn-body { margin-top: 12px; color: var(--jn-sub); }
+.jn .jn-copy .jn-nomore { margin-top: 16px; }
+.jn .jn-st { position: relative; display: inline-block; }
+.jn .jn-st i { position: absolute; left: -2px; right: -2px; top: 54%; height: 1.5px; background: var(--jn-sub); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* card */
+.jn .jn-cardwrap { position: absolute; width: 460px; z-index: 4; translate: 0 -50%; will-change: transform, opacity; }
+.jn .jn-card { position: relative; width: 460px; height: var(--h); background: var(--jn-bg); border: 1px solid var(--jn-line); border-radius: 16px; box-shadow: var(--jn-shadow); }
+.jn .jn-layer { position: absolute; inset: 24px; display: flex; flex-direction: column; }
+.jn .jn-layer > * { flex: none; }
+.jn .jn-t3 { font-size: 12px; line-height: 16px; color: var(--jn-sub); }
+.jn .jn-t2m { font-size: 15px; font-weight: 500; }
+.jn .jn-lbl { font-size: 12px; line-height: 16px; color: var(--jn-sub); margin-bottom: 4px; }
+.jn .jn-mono { font-variant-numeric: tabular-nums; }
+.jn .jn-field { position: relative; height: 40px; border: 1px solid var(--jn-line2); border-radius: 12px; padding: 0 12px; display: flex; align-items: center; white-space: nowrap; }
+.jn .jn-caret { display: inline-block; width: 1.5px; height: 18px; background: var(--jn-ink); margin-left: 1px; animation: jn-blink 1s steps(2, jump-none) infinite; visibility: hidden; }
+@keyframes jn-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+.jn .jn-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; background: rgba(20, 20, 19, 0.07); color: var(--jn-ink); }
+.jn .jn-pill svg, .jn .jn-thumb svg, .jn .jn-pay svg, .jn .jn-fu svg { flex: none; }
+.jn .jn-pill.good { background: rgba(47, 125, 87, 0.14); color: var(--jn-good); }
+.jn .jn-pill.bad { background: rgba(168, 71, 63, 0.12); color: var(--jn-bad); }
+.jn .jn-pill.warn { background: rgba(154, 106, 31, 0.14); color: var(--jn-warn); }
+.jn .jn-field .jn-pill { position: absolute; right: 8px; top: 7px; }
+.jn .jn-ro { background: var(--jn-soft); border-radius: 12px; padding: 8px 12px; }
+.jn .jn-ro .jn-row { display: flex; align-items: center; height: 24px; }
+.jn .jn-ro .jn-row .jn-t3 { width: 80px; flex: none; }
+
+.jn .jn-btn { position: relative; height: 44px; border-radius: 999px; background: var(--jn-ink); color: var(--jn-bg); display: flex; align-items: center; justify-content: center; font-weight: 500; overflow: hidden; }
+.jn .jn-btn .jn-ripple { position: absolute; left: 0; top: 0; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; background: rgba(246, 244, 239, 0.5); opacity: 0; pointer-events: none; }
+.jn .jn-btn .t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.jn .jn-btn .bg2 { position: absolute; inset: 0; background: var(--jn-good); opacity: 0; }
+.jn .jn-btn.agree { margin-top: 16px; }
+
+.jn .jn-cursor { position: absolute; left: 0; top: 0; width: 32px; height: 32px; z-index: 9; pointer-events: none; opacity: 0; transform-origin: 14px 2px; }
+.jn .jn-cursor svg { display: block; overflow: visible; filter: drop-shadow(0 3px 3px rgba(20, 20, 19, 0.25)); }
+
+.jn .jn-av { width: 32px; height: 32px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; background: rgba(20, 20, 19, 0.08); }
+.jn .jn-av.s { width: 24px; height: 24px; font-size: 12px; border: 2px solid var(--jn-bg); box-sizing: content-box; margin: -2px; }
+.jn .jn-av.c1 { background: #d9d4c4; }
+.jn .jn-av.c2 { background: #cdd6cf; }
+.jn .jn-av.c3 { background: #d8cfcf; }
+
+/* beat 1: creator list */
+.jn .jn-hrow { display: flex; justify-content: space-between; align-items: baseline; height: 24px; }
+.jn .jn-rows { margin-top: 8px; }
+.jn .jn-crow { display: grid; grid-template-columns: 32px 1fr 32px; column-gap: 16px; align-items: center; height: 72px; border-top: 1px solid var(--jn-line); }
+.jn .jn-crow .jn-nm { display: flex; align-items: center; gap: 8px; line-height: 20px; }
+.jn .jn-crow .jn-why { font-size: 12px; line-height: 16px; color: var(--jn-sub); margin-top: 0; }
+.jn .jn-crow .jn-bar { height: 3px; border-radius: 3px; background: rgba(20, 20, 19, 0.08); margin-top: 8px; overflow: hidden; }
+.jn .jn-crow .jn-bar i { display: block; height: 100%; width: 100%; background: var(--jn-ink); transform-origin: 0 50%; transform: scaleX(0); border-radius: 3px; }
+.jn .jn-crow .jn-sc { text-align: right; font-weight: 500; }
+.jn .jn-fitnote { margin-top: 8px; border-top: 1px solid var(--jn-line); padding-top: 8px; }
+.jn .jn-strip { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--jn-line); padding-top: 12px; }
+.jn .jn-strip .jn-r1 { display: flex; align-items: center; gap: 12px; height: 24px; }
+.jn .jn-avs { display: flex; padding-left: 2px; }
+.jn .jn-avs .jn-av + .jn-av { margin-left: -4px; }
+.jn .jn-strip .jn-thumb { margin-left: auto; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.jn .jn-strip .jn-thumb svg { width: 16px; height: 16px; fill: var(--jn-ink); }
+.jn .jn-bubble { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; height: 32px; padding: 0 12px 0 4px; border-radius: 999px; background: var(--jn-soft); }
+.jn .jn-bubble .jn-av { width: 24px; height: 24px; }
+
+/* beat 2: price, draft, channels, follow-up */
+.jn .jn-price { display: flex; align-items: baseline; gap: 8px; height: 40px; }
+.jn .jn-price b { font-weight: 500; font-size: 32px; letter-spacing: -0.035em; line-height: 40px; }
+.jn .jn-draft { margin-top: 16px; border: 1px solid var(--jn-line); border-radius: 12px; padding: 12px 16px; height: 104px; background: var(--jn-soft); }
+.jn .jn-draft .jn-lines { margin-top: 8px; min-height: 44px; line-height: 22px; }
+.jn .jn-chans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.jn .jn-chan .jn-ch { position: relative; height: 32px; border-radius: 999px; border: 1px solid var(--jn-line2); display: flex; align-items: center; justify-content: center; font-weight: 500; overflow: hidden; }
+.jn .jn-chan .jn-ch .on { position: absolute; inset: -1px; background: var(--jn-ink); color: var(--jn-bg); display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0; border-radius: 999px; }
+.jn .jn-chan .jn-stat { margin-top: 4px; text-align: center; font-size: 12px; line-height: 16px; color: var(--jn-sub); height: 32px; }
+.jn .jn-chan .jn-stat.go { color: var(--jn-good); }
+.jn .jn-fu { display: flex; align-items: center; justify-content: space-between; height: 32px; margin-top: 8px; }
+.jn .jn-fu .l { display: flex; align-items: center; gap: 8px; }
+.jn .jn-fu svg.clk { width: 20px; height: 20px; }
+.jn .jn-tog { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.jn .jn-tog .tr { position: relative; width: 36px; height: 20px; border-radius: 999px; background: rgba(20, 20, 19, 0.16); overflow: hidden; }
+.jn .jn-tog .tr .fill { position: absolute; inset: 0; background: var(--jn-good); opacity: 0; }
+.jn .jn-tog .tr .kn { position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(20, 20, 19, 0.3); }
+
+/* beat 3: negotiation */
+.jn .jn-pill.tag { margin-left: auto; }
+.jn .jn-thread { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.jn .jn-msg { align-self: flex-start; display: inline-flex; align-items: baseline; gap: 12px; border-radius: 12px; padding: 8px 12px; background: var(--jn-soft); white-space: nowrap; }
+.jn .jn-msg.me { align-self: flex-end; background: var(--jn-ink); color: var(--jn-bg); }
+.jn .jn-msg.me .jn-t3 { color: rgba(246, 244, 239, 0.7); }
+.jn .jn-msg b { font-weight: 500; line-height: 20px; }
+.jn .jn-dock { display: grid; grid-template-columns: 1fr 128px; gap: 8px; margin-top: 16px; }
+.jn .jn-dock .chip { height: 32px; border: 1px solid var(--jn-line2); border-radius: 12px; padding: 0 12px; display: flex; align-items: center; font-weight: 500; white-space: nowrap; background: var(--jn-soft); }
+
+/* beat 4: results */
+.jn .jn-chart { display: block; width: 412px; height: 96px; overflow: visible; margin-top: 4px; }
+.jn .jn-thead, .jn .jn-trow { display: grid; grid-template-columns: 52px 56px 44px 52px 60px 1fr; column-gap: 8px; align-items: center; }
+.jn .jn-thead { margin-top: 16px; height: 16px; }
+.jn .jn-thead span:nth-child(n + 2):nth-child(-n + 5), .jn .jn-trow span:nth-child(n + 2):nth-child(-n + 5) { text-align: right; }
+.jn .jn-trow { height: 36px; border-top: 1px solid var(--jn-line); }
+.jn .jn-trow .v { justify-self: end; }
+.jn .jn-trow .nm { font-weight: 500; }
+.jn .jn-totals { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; height: 40px; }
+.jn .jn-totals b { font-weight: 500; font-size: 32px; letter-spacing: -0.035em; line-height: 40px; margin-right: 8px; }
+.jn .jn-totals .g { display: flex; align-items: baseline; }
+.jn .jn-pay { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.jn .jn-pay svg { width: 16px; height: 16px; flex: none; }
+
+/* closing */
+.jn .jn-closing { position: absolute; left: 0; width: 1280px; text-align: center; z-index: 3; will-change: transform, opacity; }
+.jn .jn-closing h2 { font-weight: 500; font-size: 40px; line-height: 1.1; letter-spacing: -0.04em; }
+.jn .jn-closing .btns { display: flex; gap: 16px; justify-content: center; margin-top: 32px; }
+.jn .jn-cta { gap: 8px; height: 48px; padding: 0 32px; border-radius: 999px; display: flex; align-items: center; font-weight: 500; font-size: 15px; border: 1px solid var(--jn-ink); color: var(--jn-ink); background: transparent; }
+.jn .jn-cta.p { background: var(--jn-ink); color: var(--jn-bg); }
+
+/* mini route: the same path, small, with the four labelled bends */
+.jn .jn-mini { position: absolute; right: 24px; top: 24px; z-index: 20; width: 112px; height: 176px; }
+.jn .jn-mini svg { position: absolute; right: 0; top: 0; overflow: visible; }
+.jn .jn-mini .jn-ml { position: absolute; left: 0; width: 56px; text-align: right; font-size: 12px; line-height: 16px; color: var(--jn-sub); margin-top: -8px; }
+.jn .jn-mini .jn-ml.on { color: var(--jn-ink); font-weight: 500; }
+.jn .jn-mg { fill: none; stroke: rgba(20, 20, 19, 0.22); stroke-width: 1.5; stroke-linecap: round; }
+.jn .jn-mi { fill: none; stroke: var(--jn-ink); stroke-width: 1.5; }
+.jn .jn-md { fill: var(--jn-bg); stroke: rgba(20, 20, 19, 0.4); stroke-width: 1.25; }
+
+/* stacked list: phones / tablets and reduced motion (no sticky stage, no cursors) */
+.jn .jn-stack { padding: 96px 0; }
+.jn .jn-stack .jn-hdr, .jn .jn-stack .jn-stack-beats, .jn .jn-stack .jn-closing { max-width: 560px; margin-inline: auto; }
+.jn .jn-stack .jn-closing { padding-top: 48px; }
+.jn .jn-stack .jn-beat { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 48px 0; }
+.jn .jn-stack .jn-copy, .jn .jn-stack .jn-cardwrap { position: static; translate: none; width: auto; }
+.jn .jn-stack .jn-cardwrap { width: 460px; transform-origin: 0 0; transform: scale(var(--s, 1)); }
+.jn .jn-stack .jn-num { position: absolute; right: 0; top: 8px; left: auto; translate: none; font-size: 160px; }
+.jn .jn-stack .jn-hdr { position: static; width: auto; text-align: left; }
+.jn .jn-stack .jn-hdr h2 { width: auto; margin-left: 0; font-size: clamp(32px, 9vw, 40px); }
+.jn .jn-stack .jn-closing { position: static; width: auto; }
+.jn .jn-stack .jn-cursor { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jn .jn-caret { animation: none; }
+}
+
+/* before the script runs (and between beats) nothing of the animated world shows except the title */
+.jn .jn-world .jn-cardwrap, .jn .jn-world .jn-copy, .jn .jn-world .jn-num { visibility: hidden; }
+.jn .jn-world .jn-closing h2, .jn .jn-world .jn-closing .btns { opacity: 0; }
+.jn .jn-md.done { fill: var(--jn-ink); }
+
+/* email is sent from your Gmail; the other three are written for you to send, so they light up softer */
+.jn .jn-chan:not(:first-child) .jn-ch .on { background: var(--jn-soft); color: var(--jn-ink); border: 1px solid var(--jn-line2); }
+/* a clear keyboard focus ring on the closing buttons */
+.jn .jn-cta:focus-visible { outline: 2px solid var(--jn-ink); outline-offset: 3px; }
+
+/* which tree shows: the animated route needs room (wide and tall enough, motion allowed); otherwise the list */
+.jn .jn-live { display: none; }
+@media (min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .jn .jn-live { display: block; }
+  /* the list stays for screen readers (title and beats); the live closing buttons are in the route */
+  .jn .jn-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .jn .jn-stack-closing { display: none; }
+}

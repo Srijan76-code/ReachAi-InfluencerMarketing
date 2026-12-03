@@ -14,9 +14,9 @@
   --lp-shadow: 0 22px 40px -22px rgba(30, 30, 40, 0.22), 0 4px 10px -6px rgba(30, 30, 40, 0.1);
   --lp-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --lp-pen: color-mix(in srgb, var(--lp-ink) 82%, transparent);
-  --lp-good: #2f7d57;      /* status colours inside the product cards (journey section) */
+  --lp-good: #25684a;      /* status colours inside the product cards (journey section) */
   --lp-warn: #9a6a1f;
-  --lp-bad: #a8473f;
+  --lp-bad: #9a3f38;
   --lp-max: 1280px;   /* page width (owner's pick): the hero and every section below; same as PAGE_MAX_W in Hero.tsx */
 
   background: var(--lp-bg);
