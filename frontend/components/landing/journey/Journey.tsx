@@ -17,7 +17,7 @@
 //
 // Phones, tablets under 1180px and reduced motion: no pin, the same four beats as a plain list with every card in
 // its finished state. On desktop that list is what screen readers read; the animated route is aria-hidden.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
@@ -36,13 +36,14 @@ const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 p
 const DESIGN_H = 720;
 // the staircase, in world px. Step j has its node N_j at (AX + j*DX, AY + j*DY); the camera keeps the current node at
 // the anchor (AX, AY) of the 1280 x 720 screen. Corners are quarter circles of radius R, so nothing is ever sharp.
-const AX = 540, AY = 100; // where the current node sits on screen
+const AX = 540, AY = 85; // where the current node sits on screen
 const DX = 700, DY = 550; // one step: run right, then drop
 const R = 110; // corner radius
 const LEAD_X = 220; // the line starts this far left of the first node
-const COPY_W = 300;
+const COPY_W = 280;
 const CARD_GAP = 40; // clear space between the line and a card (or the copy)
-const MID_DY = 260; // cards and copy are centred this far below their node (the middle of the 720 px screen)
+const MID_DY = DY / 2; // cards and copy are centred this far below their node: exactly midway between the stair's two treads, so every card
+// has the same gap above and below it (with AY = 85 that is also the middle of the 720 px screen)
 const WORLD_W = AX + 5 * DX + 1400, WORLD_H = AY + 5 * DY + 800;
 const Q = 1 - Math.SQRT1_2; // a corner's mid point sits Q*R inside the vertex
 const nodeX = (j: number) => AX + j * DX;
@@ -73,8 +74,7 @@ const ML1 = ML0 + 3 * (DX - 2 * R + 2 * ARC + DY - 2 * R) + (DX - 2 * R) + ARC +
 const MINI_W = Math.ceil(((4 * DX - R) * MK)) + 6, MINI_H = Math.ceil((4 * DY - R) * MK) + 6;
 const MINI = stairD(MK, MOX, MOY);
 const mx = (x: number) => (x - MOX) * MK, my = (y: number) => (y - MOY) * MK;
-type MapMode = "beside" | "top";
-const SPLITS = [40, 43, 46] as const; // where the vertical line sits across the screen, in %: copy left of it, card right
+const SPINE = 0.4 * W; // where the vertical line sits across the screen (owner, Dec 3: 40 / 60): copy left of it, card right
 
 
 /** the camera: where the world is, in steps (0..5). It holds still on every step while that step's card plays
@@ -87,12 +87,11 @@ const camS = (u: number) => {
   return k + f * f * (3 - 2 * f);
 };
 
-/** Composition: while the camera rests on a step, the vertical line sits at SPLIT % of the screen width (owner, Dec 3:
- *  about 40 / 60, copy left of the line and a wider card area right of it); the same shift for every step, eased between
- *  steps with the camera. The title (start) and the closing line (end) rest unshifted. */
-const shiftAt = (cs: number, spineX: number) => {
+/** Composition: while the camera rests on a step, the vertical line sits at 40% of the screen width (owner, Dec 3), the same
+ *  shift for every step, eased between steps with the camera. The title (start) and the closing line (end) rest unshifted. */
+const shiftAt = (cs: number) => {
   const j = Math.min(4, Math.floor(cs));
-  return lerp(j === 0 ? 0 : spineX - AX, j === 4 ? 0 : spineX - AX, cs - j);
+  return lerp(j === 0 ? 0 : SPINE - AX, j === 4 ? 0 : SPINE - AX, cs - j);
 };
 
 function StartButton({ children }: { children: React.ReactNode }) {
@@ -113,12 +112,6 @@ const Ctas = () => (
 
 export function Journey() {
   const root = useRef<HTMLElement>(null);
-  // TEMPORARY, for the owner to compare: where the line sits, and how the corner map's names sit. Remove after the pick.
-  const [split, setSplit] = useState<number>(SPLITS[0]);
-  const [map, setMap] = useState<MapMode>("beside");
-  const splitRef = useRef<number>(SPLITS[0]);
-  const redraw = useRef<() => void>(() => {});
-  useEffect(() => { splitRef.current = split; redraw.current(); }, [split]);
   /* ----- desktop: the animated route ----- */
   useGSAP(
     () => {
@@ -202,7 +195,7 @@ export function Journey() {
           ink.style.strokeDashoffset = (TOT - len).toFixed(2);
           // the camera glides down the stairs; every step keeps its node at the anchor when the camera rests on it
           const cs = camS(u);
-          world.style.transform = `translate3d(${(shiftAt(cs, (splitRef.current / 100) * W) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
+          world.style.transform = `translate3d(${(shiftAt(cs) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
           // the small route: its ink follows the big one, the nearest step's name is dark
           mi.style.strokeDasharray = `${(clamp(len - ML0, 0, ML1 - ML0) * MS).toFixed(2)} ${MTOT * 2}`;
@@ -270,7 +263,6 @@ export function Journey() {
           render(shown, performance.now() / 1000);
         };
         gsap.ticker.add(tick);
-        redraw.current = () => render(shown, performance.now() / 1000);
 
         const relayout = () => {
           fit();
@@ -285,7 +277,6 @@ export function Journey() {
 
         return () => {
           gsap.ticker.remove(tick);
-          redraw.current = () => {};
           ScrollTrigger.removeEventListener("refresh", onRefresh);
           st.kill();
           watch.kill();
@@ -362,8 +353,8 @@ export function Journey() {
             </div>
           </div>
           {/* the small route in the corner: the same staircase with the four steps named on its stairs; on the stage, not the scaled frame */}
-          <div aria-hidden className={`jn-mini jn-mini--${map}`} style={{ width: MINI_W + (map === "beside" ? 56 : 0), height: MINI_H + (map === "top" ? 20 : 0) }}>
-            <svg width={MINI_W} height={MINI_H} viewBox={`-3 -3 ${MINI_W} ${MINI_H}`} className="jn-mini-svg" style={{ top: map === "top" ? 20 : 0 }}>
+          <div aria-hidden className="jn-mini" style={{ width: MINI_W + 56, height: MINI_H }}>
+            <svg width={MINI_W} height={MINI_H} viewBox={`-3 -3 ${MINI_W} ${MINI_H}`} className="jn-mini-svg">
               <path className="jn-mg" d={MINI} />
               <path className="jn-mi" d={MINI} />
               {[1, 2, 3, 4].map((j) => {
@@ -372,23 +363,10 @@ export function Journey() {
               })}
             </svg>
             {BEATS.map((b, i) => {
-              const j = i + 1;
-              const name = b.name === "Track and rebook" ? "Track" : b.name;
-              const [dx, dy] = dotAt(j);
-              // beside: right of the corner, just under it. on top: sitting on the tread that leads into the corner
-              const pos = map === "beside"
-                ? { left: mx(dx) + 10 + 3, top: my(dy) + 3 + 1 }
-                : { left: mx(j === 1 ? MOX : nodeX(j - 1) + R) + 6 + 3, top: 20 + my(nodeY(j)) + 3 - 19 };
-              return <div key={b.key} className="jn-ml" style={{ left: Math.round(pos.left), top: Math.round(pos.top) }}>{name}</div>;
+              const [dx, dy] = dotAt(i + 1);
+              // each name sits right of its corner, just under it
+              return <div key={b.key} className="jn-ml" style={{ left: Math.round(mx(dx) + 13), top: Math.round(my(dy) + 4) }}>{b.name === "Track and rebook" ? "Track" : b.name}</div>;
             })}
-          </div>
-          {/* TEMPORARY: compare the two options, then delete */}
-          <div className="jn-cmp">
-            <span>Line</span>
-            {SPLITS.map((v) => <button key={v} aria-pressed={split === v} onClick={() => setSplit(v)}>{v} / {100 - v}</button>)}
-            <i />
-            <span>Names</span>
-            {(["beside", "top"] as const).map((v) => <button key={v} aria-pressed={map === v} onClick={() => setMap(v)}>{v === "beside" ? "Beside" : "On top"}</button>)}
           </div>
         </div>
       </div>

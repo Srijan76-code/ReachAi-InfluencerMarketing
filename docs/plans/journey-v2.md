@@ -80,4 +80,5 @@ Full prompts go in `docs/plans/portrait-prompts.md` once the options are picked.
 - Dec 3 (later): camera rests on each step for 55% of its scroll while the card plays (ink keeps drawing), then eases in and out to the next step for 45%; `SCREENS = 14`.
 - Dec 3 (later): composition fix: per-step sideways camera shift centres the copy + card group (equal margins); title aligned to the copy's left edge.
 - Dec 3 (later): top-right mini map restored with the step names on its stairs, node labels removed; step number is now a solid grey digit left of the title; the handwritten note keeps its place with a double underline instead of the arrow; Reach headline shortened to two lines.
-- Dec 3 (later): line at 40 / 60 (compare 43, 46); double underline closer; corner map now four stairs with names beside or on top. TEMPORARY compare bar in `Journey.tsx` (`jn-cmp`, `split`, `map` state): remove with the owner's pick.
+- Dec 3 (later): line at 40 / 60 (compare 43, 46); double underline closer; corner map now four stairs with names beside or on top.
+- Dec 3 (later): owner picked 40 / 60 with names beside the corners (compare bar removed); left block smaller (number 147 px, copy 280 px, title 28 px, sentence 14 px); card and copy centred midway between the stair's two treads so the gaps above and below are equal.
