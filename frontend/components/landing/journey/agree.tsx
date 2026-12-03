@@ -5,6 +5,7 @@ import { CREATORS, THREAD, TOMAS } from "./content";
 import { cursorPath, eq, placeCursor, put, refs, ripple, seg, setLeftTop, sine, typeInto } from "./anim";
 import { ChannelMark } from "./icons";
 import { Check, Photo, type BeatVariant, type Scene } from "./parts";
+import "./agree.css";
 
 const Spark = () => (
   <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden>

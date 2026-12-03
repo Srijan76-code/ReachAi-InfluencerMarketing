@@ -4,6 +4,7 @@
 import { CREATORS, SHARE, TEAM, TYPED } from "./content";
 import { clamp, cursorPath, eq, fmtN, lerp, placeCursor, put, refs, ripple, seg, setLeftTop, setText, sine, typeInto, vis } from "./anim";
 import { Check, Initials, Photo, Pill, Thumb, type BeatVariant, type Scene } from "./parts";
+import "./find.css";
 
 const LinkIcon = () => (
   <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

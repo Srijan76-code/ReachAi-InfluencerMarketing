@@ -1,0 +1,34 @@
+/* Find: this card's own styles. Shared pieces (card, field, pill, button, avatar, bubble) live in journey.css. */
+/* ---- beat 1, Find ---- */
+.jn .jn-prod { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; corner-shape: var(--sq); background: var(--jn-soft); }
+.jn .jn-prod-t { flex: 1; min-width: 0; }
+.jn .jn-mono-logo { width: 34px; height: 34px; border-radius: 14px; corner-shape: var(--sq); background: var(--jn-ink); color: var(--jn-bg); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex: none; }
+.jn .jn-rows { margin-top: 8px; }
+.jn .jn-crow { display: grid; grid-template-columns: 44px 1fr 32px; column-gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--jn-line); }
+.jn .jn-cmain { min-width: 0; }
+.jn .jn-crow .jn-nm { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; line-height: 22px; }
+.jn .jn-crow .jn-why { font-size: 12.5px; line-height: 17px; color: var(--jn-ink); opacity: 0.8; }
+.jn .jn-crow .jn-meta { font-size: 11.5px; line-height: 16px; color: var(--jn-sub); }
+.jn .jn-crow .jn-bar { height: 3px; border-radius: 3px; background: rgba(20, 20, 19, 0.08); margin-top: 7px; overflow: hidden; }
+.jn .jn-crow .jn-bar i { display: block; height: 100%; width: 100%; background: var(--jn-ink); transform-origin: 0 50%; transform: scaleX(0); border-radius: 3px; }
+.jn .jn-crow .jn-sc { text-align: right; font-weight: 500; font-size: 16px; }
+.jn .jn-fitnote { border-top: 1px solid var(--jn-line); padding-top: 10px; }
+.jn .jn-linkchip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--jn-line2); border-radius: 999px; font-size: 12px; background: var(--jn-soft); }
+.jn .jn-team { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+.jn .jn-srows { border-top: 1px solid var(--jn-line); }
+.jn .jn-srow { display: grid; grid-template-columns: 32px 1fr auto; column-gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--jn-line); }
+.jn .jn-votes { display: flex; gap: 8px; min-width: 66px; justify-content: flex-end; }
+.jn .jn-vote { position: relative; display: inline-flex; }
+.jn .jn-badge { position: absolute; right: -4px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 8.5px; font-weight: 600; line-height: 1; color: #fff; box-shadow: 0 0 0 1.5px var(--jn-bg); }
+.jn .jn-badge.ok { background: var(--jn-good); }
+.jn .jn-badge.ask { background: var(--jn-warn); }
+.jn .jn-cmts { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.jn .jn-cmt { display: flex; gap: 8px; align-items: flex-start; }
+.jn .jn-bub { position: relative; border-radius: 4px 18px 18px 18px; corner-shape: var(--sq); padding: 7px 12px; background: var(--jn-soft); font-size: 13px; line-height: 19px; }
+.jn .jn-dots { position: absolute; left: 12px; top: 12px; display: flex; gap: 3px; }
+.jn .jn-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--jn-sub); animation: jn-bob 1s ease-in-out infinite; }
+.jn .jn-dots i:nth-child(2) { animation-delay: 0.15s; }
+.jn .jn-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes jn-bob { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
+.jn .jn-decide { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; margin-top: 12px; border-radius: 999px; background: var(--jn-ink); color: var(--jn-bg); font-size: 13px; font-weight: 500; }
+.jn .jn-decide .sep { width: 1px; height: 14px; background: rgba(246, 244, 239, 0.35); }

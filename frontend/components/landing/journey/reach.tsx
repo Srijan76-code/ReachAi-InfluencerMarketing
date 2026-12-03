@@ -3,6 +3,7 @@ import { PITCH, TOMAS } from "./content";
 import { clamp, eq, put, refs, seg, sine, typeInto, typeSegs, vis } from "./anim";
 import { ChannelMark, type Channel } from "./icons";
 import { Check, Photo, type BeatVariant, type Scene } from "./parts";
+import "./reach.css";
 
 const CHANNELS: Channel[] = ["email", "instagram", "x", "linkedin"];
 

@@ -1,0 +1,33 @@
+/* Agree: this card's own styles. Shared pieces (card, field, pill, button, avatar, bubble) live in journey.css. */
+/* ---- beat 3, Agree ---- */
+.jn .ag { display: grid; }
+.jn .ag.a { grid-template-columns: 150px 1fr; column-gap: 22px; padding: 24px; }
+.jn .ag-list { border-right: 1px solid var(--jn-line); padding-right: 16px; }
+.jn .ag-lh { margin-bottom: 6px; }
+.jn .ag-li { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.jn .ag-s { font-size: 11.5px; line-height: 15px; color: var(--jn-sub); display: flex; align-items: center; gap: 5px; }
+.jn .ag-s::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(20, 20, 19, 0.3); flex: none; }
+.jn .ag-s[data-s="turn"] { color: var(--jn-ink); }
+.jn .ag-s[data-s="turn"]::before { background: var(--jn-warn); }
+.jn .ag-s[data-s="agreed"] { color: var(--jn-good); font-weight: 500; }
+.jn .ag-s[data-s="agreed"]::before { background: var(--jn-good); }
+.jn .ag-thread { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.jn .ag-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--jn-line); }
+.jn .ag-via { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; }
+.jn .ag-msg { align-self: flex-start; max-width: 96%; padding: 8px 12px; border-radius: 4px 18px 18px 18px; corner-shape: var(--sq); background: var(--jn-soft); }
+.jn .ag-b { font-size: 13px; line-height: 19px; }
+.jn .ag-t { display: block; margin-top: 2px; font-size: 10.5px; color: var(--jn-sub); }
+.jn .ag-read { display: flex; align-items: center; gap: 6px; padding-left: 4px; font-size: 12px; color: var(--jn-sub); }
+.jn .ag-read svg { color: var(--jn-good); flex: none; }
+.jn .ag-read b { font-weight: 500; color: var(--jn-ink); }
+.jn .ag-draft { padding: 10px 12px; border: 1px dashed var(--jn-line2); border-radius: 20px; corner-shape: var(--sq); }
+.jn .ag-dn { display: grid; margin-bottom: 4px; }
+.jn .ag-dn > * { grid-area: 1 / 1; }
+.jn .ag-dn .sent { display: flex; align-items: center; gap: 5px; color: var(--jn-good); }
+.jn .ag-draft .ag-b { min-height: 38px; }
+.jn .ag-act { margin-top: 8px; }
+.jn .ag-act .jn-btn { width: 150px; }
+.jn .ag-end { display: grid; margin-top: 2px; }
+.jn .ag-end > * { grid-area: 1 / 1; }
+.jn .ag-dock { display: flex; gap: 8px; align-items: center; }
+.jn .ag-dock .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--jn-line2); border-radius: 14px; corner-shape: var(--sq); background: var(--jn-soft); font-size: 12px; font-weight: 500; white-space: nowrap; }

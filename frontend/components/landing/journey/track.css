@@ -1,0 +1,26 @@
+/* Track: this card's own styles. Shared pieces (card, field, pill, button, avatar, bubble) live in journey.css. */
+/* ---- beat 4, Track ---- */
+.jn .tk-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
+.jn .tk-big { display: flex; flex-direction: column; gap: 2px; }
+.jn .tk-big.r { align-items: flex-end; }
+.jn .tk-big b { font-weight: 500; font-size: 34px; line-height: 38px; letter-spacing: -0.035em; }
+.jn .tk-head, .jn .tk-row { display: grid; grid-template-columns: 40px 112px 1fr 64px 108px; column-gap: 12px; align-items: center; }
+.jn .tk-head { padding: 0 8px 6px; }
+.jn .tk-row { --hi: 0; padding: 10px 8px; margin: 0 -8px; border-top: 1px solid var(--jn-line); border-radius: 16px; corner-shape: var(--sq); background: color-mix(in srgb, var(--jn-good) calc(var(--hi) * 9%), transparent); }
+.jn .tk-row[data-tone="bad"] > :not(.tk-v) { opacity: calc(1 - var(--hi) * 0.4); }
+.jn .tk-nm { min-width: 0; }
+.jn .tk-why { font-size: 11.5px; line-height: 15px; }
+.jn .tk-bars { min-width: 0; }
+.jn .tk-bar { height: 6px; border-radius: 3px; background: rgba(20, 20, 19, 0.06); overflow: hidden; margin-bottom: 4px; }
+.jn .tk-bar i { display: block; height: 100%; width: 100%; border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0); }
+.jn .tk-bar.v i { background: rgba(20, 20, 19, 0.3); }
+.jn .tk-bar.s i { background: var(--jn-ink); }
+.jn .tk-bl { display: block; font-size: 11px; line-height: 14px; white-space: nowrap; }
+.jn .tk-ps { text-align: right; font-weight: 500; }
+.jn .tk-v { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.jn .tk-act { display: grid; justify-items: end; }
+.jn .tk-act > * { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.jn .tk-act .a1 { border: 1px solid var(--jn-line2); }
+.jn .tk-act .a2 { color: var(--jn-good); opacity: 0; }
+.jn .tk-pay { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.jn .tb .tk-top { margin-top: 14px; margin-bottom: 0; }

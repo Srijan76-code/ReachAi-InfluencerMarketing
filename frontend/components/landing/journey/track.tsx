@@ -4,6 +4,7 @@
 import { CREATORS, TOMAS, JONAS, NIA, type Creator } from "./content";
 import { eq, fmtN, lerp, put, refs, seg, setText, sine } from "./anim";
 import { Check, Photo, Pill, type BeatVariant, type Scene } from "./parts";
+import "./track.css";
 
 const ORDER: Creator[] = [TOMAS, JONAS, NIA]; // most signups first
 const MAX_VIEWS = Math.max(...CREATORS.map((c) => c.views));
