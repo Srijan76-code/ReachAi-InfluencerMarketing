@@ -36,14 +36,14 @@ const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 p
 const DESIGN_H = 720;
 // the staircase, in world px. Step j has its node N_j at (AX + j*DX, AY + j*DY); the camera keeps the current node at
 // the anchor (AX, AY) of the 1280 x 720 screen. Corners are quarter circles of radius R, so nothing is ever sharp.
-const AX = 540, AY = 85; // where the current node sits on screen
+const AX = 540, AY = 72; // where the current node sits on screen
 const DX = 700, DY = 550; // one step: run right, then drop
 const R = 110; // corner radius
 const LEAD_X = 220; // the line starts this far left of the first node
-const COPY_W = 280;
+const COPY_W = 250;
 const CARD_GAP = 40; // clear space between the line and a card (or the copy)
-const MID_DY = DY / 2; // cards and copy are centred this far below their node: exactly midway between the stair's two treads, so every card
-// has the same gap above and below it (with AY = 85 that is also the middle of the 720 px screen)
+// a card hugs its stair's bend: CARD_GAP from the riser on the left and CARD_GAP above the lower tread, so its bottom-left corner
+// (radius R - CARD_GAP, css) runs parallel to the line's corner. The copy shares the card's centre line.
 const WORLD_W = AX + 5 * DX + 1400, WORLD_H = AY + 5 * DY + 800;
 const Q = 1 - Math.SQRT1_2; // a corner's mid point sits Q*R inside the vertex
 const nodeX = (j: number) => AX + j * DX;
@@ -74,7 +74,7 @@ const ML1 = ML0 + 3 * (DX - 2 * R + 2 * ARC + DY - 2 * R) + (DX - 2 * R) + ARC +
 const MINI_W = Math.ceil(((4 * DX - R) * MK)) + 6, MINI_H = Math.ceil((4 * DY - R) * MK) + 6;
 const MINI = stairD(MK, MOX, MOY);
 const mx = (x: number) => (x - MOX) * MK, my = (y: number) => (y - MOY) * MK;
-const SPINE = 0.4 * W; // where the vertical line sits across the screen (owner, Dec 3: 40 / 60): copy left of it, card right
+const SPINE = 0.35 * W; // where the vertical line sits across the screen (owner, Dec 3: 35 / 65): copy left of it, card right
 
 
 /** the camera: where the world is, in steps (0..5). It holds still on every step while that step's card plays
@@ -87,7 +87,7 @@ const camS = (u: number) => {
   return k + f * f * (3 - 2 * f);
 };
 
-/** Composition: while the camera rests on a step, the vertical line sits at 40% of the screen width (owner, Dec 3), the same
+/** Composition: while the camera rests on a step, the vertical line sits at 35% of the screen width (owner, Dec 3), the same
  *  shift for every step, eased between steps with the camera. The title (start) and the closing line (end) rest unshifted. */
 const shiftAt = (cs: number) => {
   const j = Math.min(4, Math.floor(cs));
@@ -136,13 +136,17 @@ export function Journey() {
           const sec = world.querySelectorAll<HTMLElement>(".jn-beat")[i];
           const q = refs(sec);
           const o = { uB, i, sec, wrap: q.one("wrap"), copy: q.one("copy"), num: q.one("num"), h: q.one("h"), bd: q.one("bd"), nm: q.one("nm"), ap: q.all("ap") };
-          const nx = nodeX(uB), cy = nodeY(uB) + MID_DY;
+          const nx = nodeX(uB);
           // the card sits right of the drop, the copy left of it; both are fixed to their step
-          o.wrap.style.left = `${nx + CARD_GAP}px`;
-          o.wrap.style.top = `${cy}px`;
-          o.copy.style.left = `${nx - CARD_GAP - COPY_W}px`;
-          o.copy.style.top = `${cy}px`;
-          return o;
+          const place = () => {
+            const cy = nodeY(uB + 1) - CARD_GAP - o.wrap.offsetHeight / 2; // measured, so a late font can not leave a gap
+            o.wrap.style.left = `${nx + CARD_GAP}px`;
+            o.wrap.style.top = `${cy}px`;
+            o.copy.style.left = `${nx - CARD_GAP - COPY_W}px`;
+            o.copy.style.top = `${cy}px`;
+          };
+          place();
+          return { ...o, place };
         });
         // the title waits on step 0 (camera at rest), the closing line on step 5
         hdr.style.top = `${AY + 180}px`;
@@ -266,6 +270,7 @@ export function Journey() {
 
         const relayout = () => {
           fit();
+          beats.forEach((b) => b.place());
           target = shown = st.progress;
           render(shown, 0);
         };

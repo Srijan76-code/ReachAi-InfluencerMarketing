@@ -33,7 +33,7 @@ export const BEATS: Beat[] = [
   { key: "find", n: 1, name: "Find", headline: "Paste your site. Get creators who fit.", text: "We read your page, then rank creators by how well they match your buyer.", note: "Never scroll channels and guess again." },
   { key: "reach", n: 2, name: "Reach out", headline: "A personal message for each creator.", text: "From their real videos. Follow-ups run by themselves.", note: "Forget writing pitches one by one." },
   { key: "agree", n: 3, name: "Agree", headline: "You say yes. Nothing is agreed without you.", text: "ReachAI reads each reply and drafts your move. You approve it.", note: "Say goodbye to haggling by email." },
-  { key: "track", n: 4, name: "Track and rebook", headline: "See who actually brought signups.", text: "Posts are found and counted each day. Add one snippet to count signups.", note: "No more pasting links and checking by hand." },
+  { key: "track", n: 4, name: "Track and rebook", headline: "See who actually brought signups.", text: "Posts are found and counted each day. Add one snippet to count signups.", note: "No more pasting links by hand." },
 ];
 
 /** The three made-up creators. Photos and post stills are placeholders: replace the files, keep the names. */
