@@ -67,11 +67,11 @@ export const STATEMENT: Token[][] = [
   ["and", { pill: "likes" }, "2K+", "likes."],
   ["But", "it", "brought", { pill: "zero" }, "zero", "signups."],
 ];
-// the sketched notes (the only thing that animates in the sentence): `anchor` what its arrow points at (a word, or "pill:N" for the Nth picture pill), and `text` its words (one to three)
+// the sketched notes: `word` is the word each one is finished with, `anchor` what its arrow points at (a word, or "pill:N" for the Nth picture pill), and `text` its words (one to three)
 export type NoteId = "views" | "zero";
-export const NOTES: Record<NoteId, { anchor: string; text: string }> = {
-  views: { anchor: "pill:0", text: "wrong crowd" },
-  zero: { anchor: "pill:2", text: "not one click" },
+export const NOTES: Record<NoteId, { word: string; anchor: string; text: string }> = {
+  views: { word: "views", anchor: "pill:0", text: "wrong crowd" },
+  zero: { word: "signups.", anchor: "pill:2", text: "not one click" },
 };
 // Each pill is a soft tinted gradient (an SVG, 3:2, so the pill and the full-screen copy crop it the same way) with a small flat icon
 // on top (drawn in ./icons.tsx). `size` is the icon's square box as a share of the pill's height; `tone` is the icon's colour, a darker step of the pill's own hue.
