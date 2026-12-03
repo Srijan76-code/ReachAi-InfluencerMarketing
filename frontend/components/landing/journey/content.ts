@@ -7,8 +7,8 @@
 
 export const JOURNEY = {
   label: "The whole campaign",
-  title: "Know which creator brought each signup.",
-  note: "An example campaign. Names and numbers are made up.",
+  /** two short, balanced lines (owner, Dec 4): the first is where the journey starts (Find), the second where it ends (Track) */
+  title: ["Paste your site.", "Trace every signup."],
   end: "Likes don’t pay. Now you know what did.",
   primary: "Start free",
   secondary: "See the demo",

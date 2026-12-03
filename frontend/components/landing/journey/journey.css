@@ -56,11 +56,11 @@
 .jn .jn-hdr { position: absolute; left: 0; top: 112px; width: 1280px; text-align: center; z-index: 2; }
 .jn .jn-eyebrow { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--jn-sub); }
 .jn .jn-hdr h2 { font-weight: 500; font-size: 56px; line-height: 1.05; letter-spacing: -0.04em; margin: 16px auto 0; width: 760px; }
-.jn .jn-hdr .jn-hand { margin-top: 24px; }
 
 /* the title is the copy of step 0: it sits left of the first drop, like every beat's copy */
 .jn .jn-world .jn-hdr { left: 100px; width: 250px; text-align: left; }
-.jn .jn-world .jn-hdr h2 { font-size: 36px; width: auto; margin: 16px 0 0; }
+.jn .jn-world .jn-hdr h2 { font-size: 30px; width: auto; margin: 16px 0 0; white-space: nowrap; } /* 30 so "Trace every signup." (238 wide) stays inside the 250 copy column, 50 clear of the road */
+.jn .jn-hdr h2 span { display: block; }
 
 /* all four corners of a card are the one that hugs the line's bend: line corner radius 100, card 40 px away, so 60 (reach 1.6 x 60 = 96) */
 .jn .jn-world .jn-card { border-radius: 96px; }

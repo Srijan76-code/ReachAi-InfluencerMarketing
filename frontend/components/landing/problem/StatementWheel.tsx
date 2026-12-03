@@ -17,7 +17,7 @@ import { gsap, useGSAP, MEDIA, ScrollTrigger } from "@/lib/gsap";
 import { N, PAIRS, PILLS, pad } from "./content";
 import { Label, Title } from "./parts";
 import { arcAt, clamp01, fixProgress, lerp, pairState, ringMood, smooth } from "./scene";
-import { RingView, createRing } from "./stage/Ring";
+import { RingView, createExit, createRing } from "./stage/Ring";
 import { createContent } from "./stage/Visuals";
 import { Icon, Sentence, StatementScene, WORDS_END, createFill, photo, updateStatement } from "./Statement";
 
@@ -28,6 +28,8 @@ const ARC_X = 190;  // where the arc's rightmost point sits, px from the contain
 // Length of one pair in timeline units; 1 unit is SCROLL_PER_UNIT % of the screen height of scrolling.
 const PER_PAIR = 6.5;
 const SCROLL_PER_UNIT = 34;
+const EXIT_AT = 0.5;     // after the last fix is in, the dial rests this long (units) before it opens
+const EXIT_LEN = 4.6;    // units of scroll the ring takes to open into the journey's stone page (about 1.6 screens, no stop in it)
 const LAND = 0.5;        // the sentence slows into its place over the last half screen of the rise (see the ticker)
 const OVERLAP_VH = -11;  // where the statement scene starts against the hero's foot (negative: that much of a screen below it). The sentence is lifted by LAND/2 of a screen while it rises (see the ticker), so this keeps the same air under the portrait
 
@@ -91,6 +93,8 @@ export function StatementWheel() {
         const T_PAIR = T_X + 0.95 * X_LEN;                  // the pairs start once the window is all but open (the page is already there in it)
         const END_PROG = N - 0.1;                           // the last fix is in by here; nothing changes after it
         const T_END = T_PAIR + END_PROG * PER_PAIR;
+        const T_OUT = T_END + EXIT_AT;                      // the ring starts to open
+        const T_DONE = T_OUT + EXIT_LEN;                    // the screen is stone; the scene lets go and the journey scrolls in
 
         // Dwells (owner, Dec 2026): the finished sentence, and the first problem, went by too fast to read at a normal scroll. A dwell is not a
         // stop: it adds scroll length around a moment, so the timeline slows smoothly into it and eases out again (a smoothstep, so the speed
@@ -114,7 +118,7 @@ export function StatementWheel() {
         // sentence's own offset, so the sentence jumped up and slid back). The track is as tall as the scene plus its scroll, the scene
         // sticks inside it, and the browser does the holding on the compositor, with nothing to switch. `u` is read from the track's own box.
         const track = scene.parentElement as HTMLElement;
-        const setTrack = () => { track.style.height = `${window.innerHeight + F(T_END) * unit()}px`; };
+        const setTrack = () => { track.style.height = `${window.innerHeight + F(T_DONE) * unit()}px`; };
         const fill = createFill(scene);
         const sentenceBox = light.querySelector<HTMLElement>("[data-st-sentence]")!;
         let dead = false;                                   // set on cleanup, so a late fonts.ready cannot touch a scene that has gone
@@ -129,6 +133,7 @@ export function StatementWheel() {
 
         // the scene driver: a pure function of `u`
         const ring = createRing(stage);
+        const exit = createExit(scene, stage.querySelector<HTMLElement>("[data-field]")!);
         const content = createContent(stage, N);
         const rawU = () => -track.getBoundingClientRect().top / unit();   // read first in the tick, while the layout is clean
         let u = rawU(), last = 0, first = true;
@@ -138,7 +143,7 @@ export function StatementWheel() {
           const target = rawU();
           if (!Number.isFinite(target)) return;
           u += (target - u) * (1 - Math.exp(-dt * SMOOTH));
-          const live = target > -ENTRY - 0.5 && target < F(T_END) + 1.5;     // on screen, or about to be
+          const live = target > -ENTRY - 0.5 && target < F(T_DONE) + 1.5;     // on screen, or about to be
           if (!live && !first && Math.abs(target - u) < 1e-3) return;
           first = false;
 
@@ -162,7 +167,8 @@ export function StatementWheel() {
             const a = smooth(0, 1, (X - 0.45 - i * 0.05) / 0.4);
             el.style.visibility = a > 0 || warm ? "visible" : "hidden"; el.style.opacity = String(warm ? 0.002 : a);
           });
-          const sa = smooth(0, 1, (X - 0.4) / 0.45);
+          const XO = clamp01((tau - T_OUT) / EXIT_LEN);       // 0 until the ring opens, 1 when the screen is stone
+          const sa = smooth(0, 1, (X - 0.4) / 0.45) * (1 - smooth(0, 0.16, XO));   // the little picture inside the ring melts as the disc reaches it
           stage.style.visibility = sa > 0 || warm ? "visible" : "hidden"; stage.style.opacity = String(warm ? 0.002 : sa);
 
           const prog = Math.min(END_PROG, Math.max(0, (tau - T_PAIR) / PER_PAIR));
@@ -170,6 +176,7 @@ export function StatementWheel() {
 
           ring.draw({ time, m, k: prog, q: fixProgress(prog, N) });
           content.update(prog, time, dt);
+          exit.update(XO);
 
           // names, counters and small labels roll up as the pairs hand over
           PAIRS.forEach((_, j) => {
@@ -205,6 +212,7 @@ export function StatementWheel() {
         return () => {
           gsap.ticker.remove(tick);
           ring.dispose();
+          exit.dispose();
           content.dispose();
           dead = true;
           ScrollTrigger.removeEventListener("refresh", onRefresh);
@@ -317,6 +325,11 @@ export function StatementWheel() {
           </div>
           <div data-fill-icon className="absolute"><Icon id="zero" fit /></div>
         </div>
+
+        {/* 3 · the ring opens into the journey (owner's pick, Dec 4): a stone disc grows from the ring's centre while the ring's ticks swell
+            outward ahead of it; at the end the screen is the journey's own stone and the scene lets go. Both are driven by `exit` (stage/Ring.tsx). */}
+        <div data-exit className="pointer-events-none absolute rounded-full will-change-transform" style={{ visibility: "hidden", background: "var(--lp-bg)", transform: "scale(0)" }} />
+        <canvas data-exit-canvas className="pointer-events-none absolute inset-0 h-full w-full" style={{ visibility: "hidden" }} />
       </div>
       </div>
 

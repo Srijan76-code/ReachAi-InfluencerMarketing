@@ -51,7 +51,6 @@ export const Closing = ({ cta }: { cta: ReactNode }) => (
 export const Header = ({ id }: { id?: string }) => (
   <div className="jn-hdr" data-r="hdr">
     <div className="jn-eyebrow">{JOURNEY.label}</div>
-    <h2 id={id}>{JOURNEY.title}</h2>
-    <div className="jn-hand">{JOURNEY.note}</div>
+    <h2 id={id}>{JOURNEY.title.map((l) => <span key={l}>{l}</span>)}</h2>
   </div>
 );

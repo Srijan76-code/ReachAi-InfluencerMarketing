@@ -99,3 +99,65 @@ export function createRing(root: HTMLElement) {
   };
   return { draw, dispose: () => { io.disconnect(); ro.disconnect(); } };
 }
+
+
+/** The ring opens into the next page (owner, Dec 4). After the last fix, the finished dial of ticks swells outward as if coming at the
+ *  camera while a stone disc grows from the ring's own centre, a fixed gap behind it, until the disc is the whole screen and the page is
+ *  the journey's stone. x: 0 (nothing happens, the dial sits where it was) to 1 (the screen is stone). A pure function of x; the disc is a
+ *  big circle that only scales (compositor), the ticks are the same 96 as the dial, at the same size when x is a hair above 0, so the
+ *  hand-over from the dial to the ticks cannot be seen. */
+export function createExit(scene: HTMLElement, field: HTMLElement) {
+  const canvas = scene.querySelector<HTMLCanvasElement>("[data-exit-canvas]")!;
+  const disc = scene.querySelector<HTMLElement>("[data-exit]")!;
+  const dial = field.querySelector<HTMLElement>("[data-field-canvas]")!;
+  const ctx = canvas.getContext("2d")!;
+  const ink = getComputedStyle(field).getPropertyValue("--lp-ink").trim() || "#d6d3ca";
+  let cx = 0, cy = 0, r0 = 0, rmax = 0, w = 0, h = 0, dpr = 1, on = false;
+
+  const measure = () => {
+    const sr = scene.getBoundingClientRect(), fr = field.getBoundingClientRect();
+    if (!sr.width || !fr.width) return;
+    w = sr.width; h = sr.height;
+    cx = fr.left + fr.width / 2 - sr.left; cy = fr.top + fr.height / 2 - sr.top; r0 = RING * fr.width;
+    rmax = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy)) + 4;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    disc.style.width = disc.style.height = `${(rmax * 2).toFixed(1)}px`;
+    disc.style.left = `${(cx - rmax).toFixed(1)}px`; disc.style.top = `${(cy - rmax).toFixed(1)}px`;
+  };
+  const ro = new ResizeObserver(measure);
+  ro.observe(scene);
+  ro.observe(field);
+
+  const update = (x: number) => {
+    const now = x > 0;
+    if (now !== on) {                                       // the dial and the ticks swap exactly once, at the same size
+      on = now;
+      disc.style.visibility = canvas.style.visibility = now ? "visible" : "hidden";
+      dial.style.visibility = now ? "hidden" : "visible";
+      if (!now) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    if (!on || !r0) return;
+    const e = Math.pow(x, 1.65);                            // eases in only: the opening keeps gaining speed until the edge has left the screen, so nothing slows into a stop at the end
+    const rr = r0 + rmax * e, k = rr / r0;
+    disc.style.transform = `scale(${Math.min(1, e).toFixed(5)})`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (e >= 1) return;
+    const fade = 1 - clamp01((x - 0.55) / 0.4);
+    ctx.fillStyle = ctx.strokeStyle = ink; ctx.lineCap = "round";
+    ctx.lineWidth = 1.3 * Math.sqrt(k);
+    ctx.globalAlpha = 0.85 * fade;
+    const TICKS = 96;
+    for (let i = 0; i < TICKS; i++) {
+      const a = TOP + (i / TICKS) * TAU;
+      const head = Math.max(0, 1 - (TICKS - i) / 3);       // the last ticks were the ones being reached, a little longer
+      const from = rr - 5 * k, to = from + (5 + head * 4) * k;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * from, cy + Math.sin(a) * from);
+      ctx.lineTo(cx + Math.cos(a) * to, cy + Math.sin(a) * to);
+      ctx.stroke();
+    }
+  };
+  return { update, measure, dispose: () => ro.disconnect() };
+}
