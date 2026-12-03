@@ -1,23 +1,21 @@
-// The one clock of the journey (owner, Dec 4: the line never waits; the card plays while it draws; then the camera slides).
-// Scroll maps to a clock measured in steps; one step is always the same amount of scrolling. Inside one step two things
-// happen one after the other, and nothing fades:
-//   1. DRAW  the line starts at the step's dot (the top of its drop) and draws without a pause down the drop, round the
-//            corner and along the tread to the next dot. The camera holds still, and the card plays over exactly this
-//            stretch: its play progress and the line's progress are the same 0..1, so they start and finish together.
-//   2. PAN   the camera slides to the next step; the cards and copy move with the world, nothing dissolves.
-// The title is step 0 (the line draws to the first dot, then PAN, no card); the closing line follows the last PAN.
-// Everything on screen is a pure function of the scroll progress p, so a resize or a late font can never leave anything
-// half-moved.
+// The one clock of the journey (owner, Dec 4: no stay anywhere, it must feel like one smooth scroll).
+// Scroll maps to a clock measured in steps; one step is always the same amount of scrolling. The LINE NEVER STOPS: it
+// is drawn at a constant speed from the start to the end, so at any scroll position something is moving. Per step k
+// (the line goes from dot k to dot k+1), in this order and with nothing fading:
+//   1. the card plays while the line draws down the drop and round the corner (CARD share of the step),
+//   2. the camera slides to the next step during the end of the step (the line is still drawing along the tread, so
+//      the camera eases in and out while the line keeps moving: nothing ever rests),
+//   3. the camera arrives exactly as the line reaches the next dot, and the next card starts to play there.
+// The title is step 0 (no card; the camera slides to the first step), the closing line follows the last slide.
+// Everything on screen is a pure function of the scroll progress p, so a resize or a late font can never leave
+// anything half-moved.
 import { clamp } from "./anim";
 
 export const BEAT_U = [1, 2, 3, 4] as const; // the step number of each card: its dot is the top of drop u
-const DRAW = 0.7; // share of one step: the line draws to the next dot while the card plays
-const PAN = 0.3; // share of one step: the camera slides to the next step
+const CARD = 0.6; // share of a step the card plays over (it finishes as the line comes round the corner)
 const LEAD = 0.15; // a short still lead-in so the title can be read before the line moves
-const TITLE_DRAW = 0.33; // the title slot: the line draws from the start to the first dot
-const TITLE_PAN = 0.27; // ...then the camera slides to the first step
 const CLOSE = 0.7; // the closing line: it appears, then rests
-export const T_END = LEAD + TITLE_DRAW + TITLE_PAN + 4 + CLOSE; // clock length of the whole route (title slot, four steps, closing)
+export const T_END = LEAD + 5 + CLOSE; // clock length of the whole route (title step, four steps, closing)
 
 export type Clock = {
   u: number; // how far the line is drawn, in steps (0 = start, k = at the dot of step k, 5 = the end)
@@ -30,19 +28,10 @@ const smooth = (x: number) => { const k = clamp(x); return k * k * (3 - 2 * k); 
 
 /** the state of the whole route at scroll progress p (0..1) */
 export function clockOfP(p: number): Clock {
-  const s = clamp(p) * T_END;
-  // the title slot: the line draws from the start to the first dot, then the camera slides to the first step
-  let u = clamp((s - LEAD) / TITLE_DRAW);
-  let cs = smooth((s - LEAD - TITLE_DRAW) / TITLE_PAN);
-  const m: number[] = [];
-  const base = LEAD + TITLE_DRAW + TITLE_PAN; // the clock when step 1 starts to play
-  for (let k = 1; k <= 4; k++) {
-    const b = base + (k - 1);
-    // the card and the line share one progress, so the line reaches the next dot as the card finishes
-    const d = clamp((s - b) / DRAW);
-    m.push(d);
-    if (s >= b) u = k + d;
-    if (s >= b + DRAW) cs = k + smooth((s - b - DRAW) / PAN);
-  }
-  return { u, cs, m, cl: clamp((s - base - 4) / (CLOSE * 0.7)) };
+  const t = clamp(p) * T_END - LEAD; // steps since the line started
+  const u = clamp(t, 0, 5); // constant speed: the line never waits
+  const k = clamp(Math.floor(t), 0, 4); // the step the line is on
+  const cs = t >= 5 ? 5 : k + smooth((t - k - CARD) / (1 - CARD)); // the camera slides over the last stretch of each step
+  const m = BEAT_U.map((k) => clamp((t - k) / CARD));
+  return { u, cs, m, cl: clamp((t - 5) / (CLOSE * 0.7)) };
 }
