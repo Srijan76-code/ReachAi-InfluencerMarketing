@@ -175,11 +175,11 @@ function Beat4() {
         <svg className="jn-chart" viewBox="0 0 412 96" aria-hidden>
           <line x1="0" y1="88.5" x2="344" y2="88.5" stroke="rgba(20,20,19,.12)" />
           <path data-r="s0" pathLength={1} fill="none" stroke="#6b6b6b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 1" strokeDashoffset="1" d="" />
-          <path data-r="s1" pathLength={1} fill="none" stroke="#2f7d57" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 1" strokeDashoffset="1" d="" />
+          <path data-r="s1" pathLength={1} fill="none" stroke="#25684a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 1" strokeDashoffset="1" d="" />
           <path data-r="s2" pathLength={1} fill="none" stroke="#141413" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 1" strokeDashoffset="1" d="" />
           <g fontFamily="Satoshi, sans-serif" fontSize="12">
             <text data-r="lab" x="352" y="14" fill="#141413" fontWeight="500" opacity="0">Tomás</text>
-            <text data-r="lab" x="352" y="36" fill="#2f7d57" fontWeight="500" opacity="0">Jonas</text>
+            <text data-r="lab" x="352" y="36" fill="#25684a" fontWeight="500" opacity="0">Jonas</text>
             <text data-r="lab" x="352" y="52" fill="#6b6b6b" fontWeight="500" opacity="0">Nia</text>
           </g>
         </svg>
@@ -201,7 +201,7 @@ function Beat4() {
           <div className="g"><b className="jn-mono" data-r="t2">$0.00</b><span className="jn-t3">per signup</span></div>
         </div>
         <div className="jn-pay jn-t3" data-r="pay">
-          <svg viewBox="0 0 16 16" fill="none" stroke="#2f7d57" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l2 2 3.6-4" /></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="#25684a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="8" cy="8" r="6.5" /><path d="M5.2 8.2l2 2 3.6-4" /></svg>
           <span>Payments: you record each one. We never move money.</span>
         </div>
       </div>

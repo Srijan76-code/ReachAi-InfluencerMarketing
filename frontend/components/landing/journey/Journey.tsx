@@ -25,7 +25,8 @@ import { SCENES, sceneFinal } from "./scenes";
 import "./journey.css";
 
 const SCREENS = 9; // scroll length of the whole route, in screen heights (the problem scene is about 8.8)
-const DESKTOP = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+// the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
+const DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
 const DESIGN_H = 720;
 
@@ -57,9 +58,9 @@ const BT: BeatT[] = [
   { s: 0.03, e: 0.33, gd: 0.073, side: 1 },
   { s: 0.33, e: 0.54, gd: 0.06, side: -1 },
   { s: 0.54, e: 0.73, gd: 0.06, side: 1 },
-  { s: 0.73, e: 0.92, gd: 0.06, side: -1 },
+  { s: 0.73, e: 0.9, gd: 0.06, side: -1 },
 ].map((b, i) => ({ ...b, side: b.side as 1 | -1, y: YB[i], dock: b.s + b.gd }));
-const CLOSE = { s: 0.92, gd: 0.047 };
+const CLOSE = { s: 0.9, gd: 0.047 };
 const GLIDES = [...BT.map((b) => ({ s: b.s, gd: b.gd })), CLOSE]; // 5 glides: node j-1 -> node j
 
 function StartButton({ children }: { children: React.ReactNode }) {
@@ -115,11 +116,11 @@ export function Journey() {
           o.wrap.style.transformOrigin = b.side > 0 ? "100% 50%" : "0% 50%";
           o.copy.style.left = `${copyX}px`;
           o.copy.style.top = `${b.y}px`;
-          o.num.style.left = `${copyX + 165}px`; // centred behind the 330px copy column
+          o.num.style.left = `${copyX + 165 + (b.side > 0 ? -70 : 70)}px`; // behind the copy column, pushed away from the card
           o.num.style.top = `${b.y}px`;
           return o;
         });
-        closing.style.top = `${Y5 + 72}px`;
+        closing.style.top = `${Y5 + 40}px`;
 
         // lengths along the road: total, and at each bend (prefix paths measured separately, so the bends are exact)
         const TOT = ink.getTotalLength();
@@ -223,9 +224,9 @@ export function Journey() {
             put(b.num, co2, 0, -(b.y - pt.y) * 0.4);
             SCENES[i](b.sec, m, t);
           });
-          put(cl1, eq(seg(p, 0.945, 0.975)), 0, 16 * (1 - eq(seg(p, 0.945, 0.975))));
-          put(cl2, eq(seg(p, 0.962, 0.99)), 0, 16 * (1 - eq(seg(p, 0.962, 0.99))));
-          vis(cl2, p >= 0.945); // hidden buttons can not take keyboard focus before they appear
+          put(cl1, eq(seg(p, 0.925, 0.955)), 0, 16 * (1 - eq(seg(p, 0.925, 0.955))));
+          put(cl2, eq(seg(p, 0.94, 0.968)), 0, 16 * (1 - eq(seg(p, 0.94, 0.968))));
+          vis(cl2, p >= 0.925); // hidden buttons can not take keyboard focus before they appear
         };
 
         // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
@@ -301,17 +302,17 @@ export function Journey() {
   return (
     <section ref={root} aria-labelledby="journey-title" className="jn relative">
       {/* Phones, tablets and reduced motion: the same story as a plain list. On desktop it is what screen readers read (title and beats); the live closing buttons are in the route. */}
-      <div className="jn-stack lg:sr-only lg:motion-reduce:not-sr-only">
+      <div className="jn-stack">
         <div className="lp-container">
           <Header id="journey-title" />
           <div className="jn-stack-beats">
             {BEATS.map((_, i) => <BeatBlock key={i} i={i} />)}
           </div>
-          <div className="lg:hidden lg:motion-reduce:block"><Closing cta={<Ctas />} /></div>
+          <div className="jn-stack-closing"><Closing cta={<Ctas />} /></div>
         </div>
       </div>
       {/* Desktop route. The decorative parts are hidden from screen readers (the list above is what they read); the closing buttons stay reachable. Hidden for reduced motion. */}
-      <div data-track className="relative hidden lg:block lg:motion-reduce:hidden" style={{ height: `${SCREENS * 100}svh` }}>
+      <div data-track className="jn-live relative" style={{ height: `${SCREENS * 100}svh` }}>
         <div data-stage className="jn-stage">
           <div className="jn-frame">
             <div className="jn-world">
@@ -331,22 +332,22 @@ export function Journey() {
               </div>
               <Closing cta={<Ctas />} />
             </div>
-            <div aria-hidden className="jn-mini" style={{ width: MINI_W + 8 + 56, height: MINI_H }}>
-              <svg width={MINI_W} height={MINI_H} viewBox={`0 0 ${MINI_W} ${MINI_H}`} className="jn-mini-svg">
-                <path className="jn-mg" d={MINI} />
-                <path className="jn-mi" d={MINI} />
-                {NODES.slice(1, 5).map(([x, y], i) => (
-                  <circle key={i} className="jn-md" r={3.5} cx={((x - MOX) * MK).toFixed(2)} cy={((y - MOY) * MK).toFixed(2)} />
-                ))}
-              </svg>
-              {BEATS.map((b, i) => (
-                <div key={b.key} className="jn-ml" style={{ top: `${((NODES[i + 1][1] - MOY) * MK).toFixed(1)}px` }}>{b.name === "Track and rebook" ? "Track" : b.name}</div>
+          </div>
+          {/* the small route in the corner: the same road, with the four bends named; on the stage, not the scaled frame */}
+          <div aria-hidden className="jn-mini" style={{ width: MINI_W + 8 + 56, height: MINI_H }}>
+            <svg width={MINI_W} height={MINI_H} viewBox={`0 0 ${MINI_W} ${MINI_H}`} className="jn-mini-svg">
+              <path className="jn-mg" d={MINI} />
+              <path className="jn-mi" d={MINI} />
+              {NODES.slice(1, 5).map(([x, y], i) => (
+                <circle key={i} className="jn-md" r={3.5} cx={((x - MOX) * MK).toFixed(2)} cy={((y - MOY) * MK).toFixed(2)} />
               ))}
-            </div>
+            </svg>
+            {BEATS.map((b, i) => (
+              <div key={b.key} className="jn-ml" style={{ top: `${((NODES[i + 1][1] - MOY) * MK).toFixed(1)}px` }}>{b.name === "Track and rebook" ? "Track" : b.name}</div>
+            ))}
           </div>
         </div>
       </div>
-
     </section>
   );
 }

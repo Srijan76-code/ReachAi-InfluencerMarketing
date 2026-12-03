@@ -135,7 +135,7 @@ const HAND_TIP = [14, 2] as const;
 /** quadratic curve from the card's lower right corner to the button; all in unscaled layout px inside the card wrapper */
 function curPos(btn: HTMLElement, wrap: HTMLElement, t: number, sx: number, sy: number) {
   const b = relPos(btn, wrap);
-  const ex = b.x + b.w * 0.62, ey = b.y + b.h * 0.5;
+  const ex = b.x + b.w * 0.5 + 70, ey = b.y + b.h * 0.5;
   const C = { x: ex + 120, y: ey + 36 };
   const u = 1 - t;
   return { x: u * u * sx + 2 * u * t * C.x + t * t * ex, y: u * u * sy + 2 * u * t * C.y + t * t * ey, ex, ey, b };
