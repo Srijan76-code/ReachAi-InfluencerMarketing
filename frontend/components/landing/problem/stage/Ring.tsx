@@ -129,7 +129,7 @@ export function createExit(scene: HTMLElement, field: HTMLElement) {
     if (now !== on) { on = now; disc.style.visibility = now ? "visible" : "hidden"; }
     if (on) disc.style.transform = `scale(${Math.min(1, e).toFixed(5)})`;
   };
-  /** the disc now, in the scene's pixels (the journey's title is lit by it) */
+  /** the disc now, in the scene's pixels (the journey's title is clipped to it) */
   const geo = () => ({ cx, cy, r: radius, rmax });
   return { update, measure, geo, dispose: () => ro.disconnect() };
 }

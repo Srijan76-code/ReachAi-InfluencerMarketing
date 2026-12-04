@@ -31,7 +31,7 @@ import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
 import { BEAT_U, clockOfP } from "./timeline";
 import "./journey.css";
 
-const SCREENS = 14; // scroll length of the whole route, in screen heights: about 2.6 per step, the same for every step
+const SCREENS = 13; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
 const DESKTOP = JOURNEY_DESKTOP;
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
@@ -144,14 +144,12 @@ export function Journey() {
         // disc (problem/StatementWheel.tsx draws the same block, in the same place, held on screen); this copy takes over the moment the
         // stage sticks, so the hand-over is exact: same markup, same box. Until then it stays hidden.
         hdr.style.top = HDR_TOP + "px";
-        const startDot = world.querySelector<SVGCircleElement>(".jn-startdot")!;
         const enterNow = () => clamp(1 - track.getBoundingClientRect().top / window.innerHeight); // 0 as the section's top reaches the screen's bottom, 1 when it sticks
         closing.style.left = `${nodeX(5) - AX}px`;
         closing.style.top = `${nodeY(5) - AY + 290}px`;
 
         // lengths along the line: total, and at each beat's node (found on the line itself, so the nodes are exact)
         const TOT = ink.getTotalLength();
-        ink.style.strokeDasharray = `${TOT} ${TOT}`;
         // length along the big line at a world point (the nearest point on it)
         const findLen = (tx: number, ty: number) => {
           let best = 0, bd = 1e12;
@@ -191,10 +189,11 @@ export function Journey() {
           vOff = (FH - DESIGN_H) / 2; // taller screens get equal space above and below
         };
 
-        const render = (p: number, t: number, enter: number) => {
+        const render = (p: number, t: number) => {
           const { u, cs, m: plays, cl } = clockOfP(p);
           const len = lenAtU(u);
-          ink.style.strokeDashoffset = (TOT - len).toFixed(2);
+          // the road is only drawn from the first step on: the title screen has no line (owner, Dec 4); the part before dot 1 stays hidden
+          ink.style.strokeDasharray = `0 ${NL[1]} ${Math.max(0, len - NL[1]).toFixed(2)} ${TOT * 2}`;
           // the camera glides down the stairs; every step keeps its node at the anchor when the camera rests on it
           world.style.transform = `translate3d(${(shiftAt(cs) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
           dots.forEach((d, i) => d.setAttribute("opacity", len >= NL[i + 1] - 0.5 ? "1" : "0"));
@@ -213,8 +212,6 @@ export function Journey() {
 
           // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
           vis(hdr, cs < 1.05 && enterT >= 1); // on only once the stage has stuck: before that the held copy in the problem scene shows
-          // the dot under the title follows as the stage arrives
-          startDot.setAttribute("opacity", eq(seg(enter, 0.88, 1)).toFixed(3));
 
           beats.forEach((b) => {
             const active = Math.abs(cs - b.uB) < 1.05; // on screen, or about to slide in / just slid out
@@ -239,7 +236,7 @@ export function Journey() {
         };
 
         // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
-        let target = 0, shown = 0, near = true, enterT = enterNow(), enterS = enterT;
+        let target = 0, shown = 0, near = true, enterT = enterNow();
         const st = ScrollTrigger.create({
           trigger: track,
           start: "top top",
@@ -256,13 +253,11 @@ export function Journey() {
         const tick = (_: number, dtMs: number) => {
           enterT = enterNow();
           if (enterT < 1) shown = target; // not pinned yet (arriving, or scrolled back up past it): no lag, so a stale deep state can never show under the held title
-          if (!near && shown === target && enterS === enterT) return;
+          if (!near && shown === target) return;
           const dt = Math.min(0.1, dtMs / 1000);
           shown += (target - shown) * (1 - Math.exp(-dt * 7));
           if (Math.abs(target - shown) < 1e-5) shown = target;
-          enterS += (enterT - enterS) * (1 - Math.exp(-dt * 7));
-          if (Math.abs(enterT - enterS) < 1e-4) enterS = enterT;
-          render(shown, performance.now() / 1000, enterS);
+          render(shown, performance.now() / 1000);
         };
         gsap.ticker.add(tick);
 
@@ -270,8 +265,8 @@ export function Journey() {
           fit();
           beats.forEach((b) => b.place());
           target = shown = st.progress;
-          enterT = enterS = enterNow();
-          render(shown, 0, enterS);
+          enterT = enterNow();
+          render(shown, 0);
         };
         fit();
         relayout();
@@ -335,9 +330,10 @@ export function Journey() {
           <div className="jn-frame">
             <div className="jn-world">
               <svg aria-hidden className="jn-route" width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`}>
-                <path className="jn-ghost" d={ROAD} />
+                {/* the road only exists from the first step's dot on (owner, Dec 4): everything left of dot 1 is cut away */}
+                <clipPath id="jn-from-dot1"><rect x={dotAt(1)[0]} y={0} width={WORLD_W} height={WORLD_H} /></clipPath>
+                <path className="jn-ghost" d={ROAD} clipPath="url(#jn-from-dot1)" />
                 <path className="jn-ink" d={ROAD} />
-                <circle className="jn-startdot" cx={nodeX(0)} cy={Y0} r={3.5} />
                 {[1, 2, 3, 4].map((j) => {
                   const [x, y] = dotAt(j);
                   return (

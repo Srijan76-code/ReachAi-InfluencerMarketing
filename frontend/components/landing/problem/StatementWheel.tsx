@@ -136,10 +136,9 @@ export function StatementWheel() {
         // the scene driver: a pure function of `u`
         const ring = createRing(stage);
         const exit = createExit(scene, stage.querySelector<HTMLElement>("[data-field]")!);
-        // the journey's title, lit inside the disc and held there until the journey's own stage sticks and takes over (see stage/Title.ts)
+        // the journey's title, uncovered by the disc and held there until the journey's own stage sticks and takes over (see stage/Title.ts)
         const title = createTitle(track.querySelector<HTMLElement>("[data-title]")!, scene);
         const deskMq = window.matchMedia(JOURNEY_DESKTOP);
-        const X_FULL = () => 1 + (0.5 * window.innerHeight / unit()) / EXIT_LEN;   // the last word is in half a screen after the disc fills it
         const content = createContent(stage, N);
         const rawU = () => -track.getBoundingClientRect().top / unit();   // read first in the tick, while the layout is clean
         let u = rawU(), last = 0, first = true;
@@ -184,7 +183,7 @@ export function StatementWheel() {
           ring.draw({ time, m, k: prog, q: fixProgress(prog, N) });
           content.update(prog, time, dt);
           exit.update(XO);
-          title.update((tau - T_OUT) / EXIT_LEN, X_FULL(), exit.geo(), deskMq.matches && trackBottom > 0.5);
+          title.update(XO, exit.geo(), deskMq.matches && trackBottom > 0.5);
 
           // names, counters and small labels roll up as the pairs hand over
           PAIRS.forEach((_, j) => {
@@ -341,8 +340,10 @@ export function StatementWheel() {
       </div>
       {/* the journey's title, held on screen from the ring opening until the journey's own stage takes over (zero height, sticky, above the scene) */}
       <div data-title aria-hidden className="pointer-events-none sticky top-0 z-[3] h-0 motion-reduce:hidden">
-        <div className="jn" style={{ position: "absolute", left: 0, top: 0, width: 1280, height: 0, transformOrigin: "0 0", visibility: "hidden", background: "transparent" }}>
-          <JourneyTitle />
+        <div className="absolute left-0 top-0 h-screen w-full" style={{ visibility: "hidden" }}>
+          <div className="jn" style={{ position: "absolute", left: 0, top: 0, width: 1280, height: 0, transformOrigin: "0 0", background: "transparent" }}>
+            <JourneyTitle />
+          </div>
         </div>
       </div>
       </div>
