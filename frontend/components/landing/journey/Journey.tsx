@@ -120,6 +120,7 @@ export function Journey() {
         const closing = world.querySelector<HTMLElement>("[data-r=closing]")!;
         const cl1 = closing.querySelector<HTMLElement>("[data-r=cl1]")!;
         const cl2 = closing.querySelector<HTMLElement>("[data-r=cl2]")!;
+        const mini = stage.querySelector<HTMLElement>(".jn-mini")!;
         const mi = stage.querySelector<SVGPathElement>(".jn-mi")!;
         const mdots = Array.from(stage.querySelectorAll<SVGCircleElement>(".jn-md"));
         const mlabs = Array.from(stage.querySelectorAll<HTMLElement>(".jn-ml"));
@@ -209,6 +210,9 @@ export function Journey() {
             mlabs.forEach((l, i) => l.classList.toggle("on", i === act));
           }
           mdots.forEach((d, i) => d.classList.toggle("done", len >= NL[i + 1] - 0.5));
+
+          // the small route belongs to the steps: it is not there on the title screen and comes in as the camera reaches Find (owner, Dec 4)
+          mini.style.opacity = eq(seg(cs, 0.8, 1)).toFixed(3);
 
           // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
           vis(hdr, cs < 1.05 && enterT >= 1); // on only once the stage has stuck: before that the held copy in the problem scene shows

@@ -8,7 +8,7 @@ import "./journey.css";
 export const JOURNEY_DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 
 /** where the title block starts in the journey's 1280 x 720 design space (the problem scene draws the same block at the same place) */
-export const HDR_TOP = 200;
+export const HDR_TOP = 190;
 
 export const Header = ({ id }: { id?: string }) => (
   <div className="jn-hdr" data-r="hdr">

@@ -53,9 +53,9 @@
 .jn .jn-nodedot { fill: var(--jn-ink); }
 
 /* header */
-.jn .jn-hdr { position: absolute; left: 0; top: 112px; width: 1280px; text-align: center; z-index: 2; }
+.jn .jn-hdr { position: absolute; left: 64px; top: 112px; width: 1152px; text-align: left; z-index: 2; }
 .jn .jn-eyebrow { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--jn-sub); }
-.jn .jn-hdr h2 { font-weight: 500; font-size: 128px; line-height: 1; letter-spacing: -0.055em; margin: 16px auto 0; width: 1240px; }
+.jn .jn-hdr h2 { font-weight: 500; font-size: 152px; line-height: 1; letter-spacing: -0.055em; margin: 16px 0 0; white-space: nowrap; }
 
 .jn .jn-hdr h2 span { display: block; }
 
@@ -150,7 +150,7 @@
 .jn .jn-stack .jn-cardwrap { width: var(--w, 500px); transform-origin: 0 0; transform: scale(var(--s, 1)); }
 .jn .jn-stack .jn-num { position: absolute; right: 0; top: 8px; left: auto; translate: none; font-size: 160px; color: rgba(20, 20, 19, 0.05); }
 .jn .jn-stack .jn-hdr { position: static; width: auto; text-align: left; }
-.jn .jn-stack .jn-hdr h2 { width: auto; margin-left: 0; font-size: clamp(32px, 9vw, 40px); }
+.jn .jn-stack .jn-hdr h2 { width: auto; margin-left: 0; font-size: clamp(32px, 9vw, 40px); line-height: 1.05; letter-spacing: -0.045em; white-space: normal; }
 .jn .jn-stack .jn-closing { position: static; width: auto; }
 .jn .jn-stack .jn-cursor { display: none; }
 .jn .jn-stack .jn-mini { display: none; }
@@ -176,7 +176,7 @@
 }
 
 /* mini route: the same path, small, four stairs, each named beside or on top (owner compares both) */
-.jn .jn-mini { position: absolute; right: 24px; top: 24px; z-index: 20; }
+.jn .jn-mini { position: absolute; right: 24px; top: 24px; z-index: 20; opacity: 0; }
 .jn .jn-mini svg { position: absolute; left: 0; overflow: visible; }
 .jn .jn-mini .jn-ml { position: absolute; font-size: 12px; line-height: 16px; color: var(--jn-sub); white-space: nowrap; transition: color 0.3s ease; }
 .jn .jn-mini .jn-ml.on { color: var(--jn-ink); font-weight: 500; }
