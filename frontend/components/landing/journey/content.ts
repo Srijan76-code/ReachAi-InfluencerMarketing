@@ -6,9 +6,8 @@
 // and never moves money; tracking works for YouTube posts only today; a results email is NOT built yet.
 
 export const JOURNEY = {
-  label: "The whole campaign",
-  /** two short, balanced lines (owner, Dec 4): the first is where the journey starts (Find), the second where it ends (Track) */
-  title: ["Paste your site.", "Trace every signup."],
+  /** the giant title, in two lines so the first can drift right and the second left on scroll (owner, Dec 4); shown in capitals by the CSS */
+  title: ["How it", "works"],
   end: "Likes don’t pay. Now you know what did.",
   primary: "Start free",
   secondary: "See the demo",

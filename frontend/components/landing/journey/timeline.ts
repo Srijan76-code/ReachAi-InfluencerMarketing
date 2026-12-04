@@ -27,6 +27,10 @@ export type Clock = {
 const smooth = (x: number) => { const k = clamp(x); return k * k * (3 - 2 * k); };
 
 /** the state of the whole route at scroll progress p (0..1) */
+/** how far the giant title has drifted (0 to 1) once the stage is pinned: it starts at the half the disc left it at (problem/StatementWheel.tsx
+ *  drives the first half) and ends as the camera has fully left the title step (t = 1) */
+export const titleDriftOfP = (p: number) => 0.5 + 0.5 * clamp((clamp(p) * T_END) / (1 + LEAD));
+
 export function clockOfP(p: number): Clock {
   const t = clamp(p) * T_END - LEAD; // steps since the line started
   const u = clamp(t, 0, 5); // constant speed: the line never waits

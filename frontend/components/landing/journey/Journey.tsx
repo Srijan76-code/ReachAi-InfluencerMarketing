@@ -26,9 +26,9 @@ import { clamp, eq, lerp, put, refs, seg, vis, wipe } from "./anim";
 import { PARTS as parts } from "./beats";
 import { BEATS } from "./content";
 import { BeatBlock, Closing, Header } from "./JourneyWorld";
-import { HDR_TOP, JOURNEY_DESKTOP } from "./JourneyHeader";
+import { HDR_TOP, JOURNEY_DESKTOP, driftTitle } from "./JourneyHeader";
 import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
-import { BEAT_U, clockOfP } from "./timeline";
+import { BEAT_U, clockOfP, titleDriftOfP } from "./timeline";
 import "./journey.css";
 
 const SCREENS = 12.4; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
@@ -215,6 +215,7 @@ export function Journey() {
           mini.style.opacity = eq(seg(cs, 0.65, 1)).toFixed(3);
 
           // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
+          driftTitle(hdr, titleDriftOfP(p));
           vis(hdr, cs < 1.05 && enterT >= 1); // on only once the stage has stuck: before that the held copy in the problem scene shows
 
           beats.forEach((b) => {

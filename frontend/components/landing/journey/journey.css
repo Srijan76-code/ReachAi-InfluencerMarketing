@@ -54,8 +54,7 @@
 
 /* header */
 .jn .jn-hdr { position: absolute; left: 64px; top: 112px; width: 1152px; text-align: left; z-index: 2; }
-.jn .jn-eyebrow { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.01em; color: var(--jn-sub); }
-.jn .jn-hdr h2 { font-weight: 500; font-size: 148px; line-height: 1; letter-spacing: -0.055em; margin: 24px 0 0; white-space: nowrap; color: color-mix(in srgb, var(--jn-ink) 55%, var(--jn-bg)); } /* a tone, not full ink: this much type in black was too hard against the stone (owner, Dec 4) */
+.jn .jn-hdr h2 { font-weight: 500; font-size: 148px; line-height: 1; letter-spacing: -0.055em; margin: 0; text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--jn-ink) 80%, var(--jn-bg)); } /* 80% ink, 8.6:1 on the stone: a tone, not full black (owner, Dec 4) */
 
 .jn .jn-hdr h2 span { display: block; }
 
