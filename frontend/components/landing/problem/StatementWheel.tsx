@@ -19,6 +19,8 @@ import { Label, Title } from "./parts";
 import { arcAt, clamp01, fixProgress, lerp, pairState, ringMood, smooth } from "./scene";
 import { RingView, createExit, createRing } from "./stage/Ring";
 import { createContent } from "./stage/Visuals";
+import { createTitle } from "./stage/Title";
+import { Header as JourneyTitle, JOURNEY_DESKTOP } from "../journey/JourneyHeader";
 import { Icon, Sentence, StatementScene, WORDS_END, createFill, photo, updateStatement } from "./Statement";
 
 const R = 340;      // arc radius, px
@@ -134,6 +136,10 @@ export function StatementWheel() {
         // the scene driver: a pure function of `u`
         const ring = createRing(stage);
         const exit = createExit(scene, stage.querySelector<HTMLElement>("[data-field]")!);
+        // the journey's title, lit inside the disc and held there until the journey's own stage sticks and takes over (see stage/Title.ts)
+        const title = createTitle(track.querySelector<HTMLElement>("[data-title]")!, scene);
+        const deskMq = window.matchMedia(JOURNEY_DESKTOP);
+        const X_FULL = () => 1 + (0.85 * window.innerHeight / unit()) / EXIT_LEN;   // the last word is in a little before the scene has gone
         const content = createContent(stage, N);
         const rawU = () => -track.getBoundingClientRect().top / unit();   // read first in the tick, while the layout is clean
         let u = rawU(), last = 0, first = true;
@@ -142,8 +148,9 @@ export function StatementWheel() {
           last = time;
           const target = rawU();
           if (!Number.isFinite(target)) return;
+          const trackBottom = track.getBoundingClientRect().bottom;   // read now, while the layout is clean: 0 when the journey's stage sticks
           u += (target - u) * (1 - Math.exp(-dt * SMOOTH));
-          const live = target > -ENTRY - 0.5 && target < F(T_DONE) + 1.5;     // on screen, or about to be
+          const live = target > -ENTRY - 0.5 && target < F(T_DONE) + window.innerHeight / unit() + 0.5;     // on screen, or about to be
           if (!live && !first && Math.abs(target - u) < 1e-3) return;
           first = false;
 
@@ -177,6 +184,7 @@ export function StatementWheel() {
           ring.draw({ time, m, k: prog, q: fixProgress(prog, N) });
           content.update(prog, time, dt);
           exit.update(XO);
+          title.update((tau - T_OUT) / EXIT_LEN, X_FULL(), exit.geo(), deskMq.matches && trackBottom > 0.5);
 
           // names, counters and small labels roll up as the pairs hand over
           PAIRS.forEach((_, j) => {
@@ -213,6 +221,7 @@ export function StatementWheel() {
           gsap.ticker.remove(tick);
           ring.dispose();
           exit.dispose();
+          title.dispose();
           content.dispose();
           dead = true;
           ScrollTrigger.removeEventListener("refresh", onRefresh);
@@ -329,6 +338,12 @@ export function StatementWheel() {
         {/* 3 · the ring opens into the journey (owner's pick, Dec 4; only the reveal, no swelling dial): a stone disc grows from the ring's
             centre; at the end the screen is the journey's own stone and the scene lets go. Driven by `exit` (stage/Ring.tsx). */}
         <div data-exit className="pointer-events-none absolute rounded-full will-change-transform" style={{ visibility: "hidden", background: "var(--lp-bg)", transform: "scale(0)" }} />
+      </div>
+      {/* the journey's title, held on screen from the ring opening until the journey's own stage takes over (zero height, sticky, above the scene) */}
+      <div data-title aria-hidden className="pointer-events-none sticky top-0 z-[3] h-0 motion-reduce:hidden">
+        <div className="jn" style={{ position: "absolute", left: 0, top: 0, width: 1280, height: 0, transformOrigin: "0 0", visibility: "hidden", background: "transparent" }}>
+          <JourneyTitle />
+        </div>
       </div>
       </div>
 

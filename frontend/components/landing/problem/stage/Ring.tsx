@@ -107,13 +107,13 @@ export function createRing(root: HTMLElement) {
  *  no repaint). The ease only accelerates, so the edge leaves the screen at speed and nothing slows into a stop. */
 export function createExit(scene: HTMLElement, field: HTMLElement) {
   const disc = scene.querySelector<HTMLElement>("[data-exit]")!;
-  let rmax = 0, on = false;
+  let rmax = 0, cx = 0, cy = 0, radius = 0, on = false;
 
   const measure = () => {
     const sr = scene.getBoundingClientRect(), fr = field.getBoundingClientRect();
     if (!sr.width || !fr.width) return;
     const w = sr.width, h = sr.height;
-    const cx = fr.left + fr.width / 2 - sr.left, cy = fr.top + fr.height / 2 - sr.top;
+    cx = fr.left + fr.width / 2 - sr.left; cy = fr.top + fr.height / 2 - sr.top;
     rmax = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy)) + 4;
     disc.style.width = disc.style.height = `${(rmax * 2).toFixed(1)}px`;
     disc.style.left = `${(cx - rmax).toFixed(1)}px`; disc.style.top = `${(cy - rmax).toFixed(1)}px`;
@@ -124,9 +124,12 @@ export function createExit(scene: HTMLElement, field: HTMLElement) {
 
   const update = (x: number) => {
     const e = Math.pow(clamp01((x - 0.06) / 0.94), 1.65);    // starts a hair after the dial has begun to melt
+    radius = rmax * Math.min(1, e);
     const now = e > 0;
     if (now !== on) { on = now; disc.style.visibility = now ? "visible" : "hidden"; }
     if (on) disc.style.transform = `scale(${Math.min(1, e).toFixed(5)})`;
   };
-  return { update, measure, dispose: () => ro.disconnect() };
+  /** the disc now, in the scene's pixels (the journey's title is lit by it) */
+  const geo = () => ({ cx, cy, r: radius, rmax });
+  return { update, measure, geo, dispose: () => ro.disconnect() };
 }

@@ -48,9 +48,4 @@ export const Closing = ({ cta }: { cta: ReactNode }) => (
   </div>
 );
 
-export const Header = ({ id }: { id?: string }) => (
-  <div className="jn-hdr" data-r="hdr">
-    <div className="jn-eyebrow">{JOURNEY.label}</div>
-    <h2 id={id}>{JOURNEY.title.map((l) => <span key={l}>{l}</span>)}</h2>
-  </div>
-);
+export { Header } from "./JourneyHeader";

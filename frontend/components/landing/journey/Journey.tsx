@@ -26,13 +26,14 @@ import { clamp, eq, lerp, put, refs, seg, vis, wipe } from "./anim";
 import { PARTS as parts } from "./beats";
 import { BEATS } from "./content";
 import { BeatBlock, Closing, Header } from "./JourneyWorld";
+import { HDR_TOP, JOURNEY_DESKTOP } from "./JourneyHeader";
 import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
 import { BEAT_U, clockOfP } from "./timeline";
 import "./journey.css";
 
 const SCREENS = 14; // scroll length of the whole route, in screen heights: about 2.6 per step, the same for every step
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
-const DESKTOP = "(min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
+const DESKTOP = JOURNEY_DESKTOP;
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
 const DESIGN_H = 720;
 // the staircase, in world px. Step j has its node N_j at (AX + j*DX, AY + j*DY); the camera keeps the current node at
@@ -139,11 +140,12 @@ export function Journey() {
           place();
           return { ...o, place };
         });
-        // the title waits on step 0 (camera at rest), centred above the road's first dot; its lines rise in as the page scrolls in (see render)
-        hdr.style.top = "172px";
-        const hdrParts = [hdr.querySelector<HTMLElement>(".jn-eyebrow")!, ...Array.from(hdr.querySelectorAll<HTMLElement>("h2 span"))];
+        // the title waits on step 0 (camera at rest), centred above the road's first dot. Its words are lit by the problem scene's opening
+        // disc (problem/StatementWheel.tsx draws the same block, in the same place, held on screen); this copy takes over the moment the
+        // stage sticks, so the hand-over is exact: same markup, same box. Until then it stays hidden.
+        hdr.style.top = HDR_TOP + "px";
         const startDot = world.querySelector<SVGCircleElement>(".jn-startdot")!;
-        const enterNow = () => clamp(1 + track.getBoundingClientRect().top / window.innerHeight); // 0 as the section's top reaches the screen's bottom, 1 when it sticks
+        const enterNow = () => clamp(1 - track.getBoundingClientRect().top / window.innerHeight); // 0 as the section's top reaches the screen's bottom, 1 when it sticks
         closing.style.left = `${nodeX(5) - AX}px`;
         closing.style.top = `${nodeY(5) - AY + 290}px`;
 
@@ -210,12 +212,8 @@ export function Journey() {
           mdots.forEach((d, i) => d.classList.toggle("done", len >= NL[i + 1] - 0.5));
 
           // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
-          vis(hdr, cs < 1.05);
-          // the title: eyebrow, then each line, rises a little and appears while the stone page arrives under the closing ring; the dot follows
-          hdrParts.forEach((h, k) => {
-            const a = eq(seg(enter, 0.5 + 0.1 * k, 0.78 + 0.1 * k));
-            put(h, a, 0, 14 * (1 - a));
-          });
+          vis(hdr, cs < 1.05 && enterT >= 1); // on only once the stage has stuck: before that the held copy in the problem scene shows
+          // the dot under the title follows as the stage arrives
           startDot.setAttribute("opacity", eq(seg(enter, 0.88, 1)).toFixed(3));
 
           beats.forEach((b) => {

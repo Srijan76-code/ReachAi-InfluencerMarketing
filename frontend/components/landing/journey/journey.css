@@ -58,6 +58,7 @@
 .jn .jn-hdr h2 { font-weight: 500; font-size: 68px; line-height: 1.05; letter-spacing: -0.045em; margin: 16px auto 0; width: 900px; }
 
 .jn .jn-hdr h2 span { display: block; }
+.jn .jn-hdr h2 .jn-w { display: inline-block; }
 
 /* all four corners of a card are the one that hugs the line's bend: line corner radius 100, card 40 px away, so 60 (reach 1.6 x 60 = 96) */
 .jn .jn-world .jn-card { border-radius: 96px; }
