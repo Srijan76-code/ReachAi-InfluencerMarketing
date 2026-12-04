@@ -28,7 +28,7 @@ const ARC_X = 190;  // where the arc's rightmost point sits, px from the contain
 // Length of one pair in timeline units; 1 unit is SCROLL_PER_UNIT % of the screen height of scrolling.
 const PER_PAIR = 6.5;
 const SCROLL_PER_UNIT = 34;
-const EXIT_AT = 0.5;     // after the last fix is in, the dial rests this long (units) before the journey's page starts to rise over it
+const EXIT_AT = 0.5;     // after the last fix is in, the dial rests this long (units), then the scene lets go and the page scrolls on normally
 const LAND = 0.5;        // the sentence slows into its place over the last half screen of the rise (see the ticker)
 const OVERLAP_VH = -11;  // where the statement scene starts against the hero's foot (negative: that much of a screen below it). The sentence is lifted by LAND/2 of a screen while it rises (see the ticker), so this keeps the same air under the portrait
 
@@ -92,8 +92,7 @@ export function StatementWheel() {
         const T_PAIR = T_X + 0.95 * X_LEN;                  // the pairs start once the window is all but open (the page is already there in it)
         const END_PROG = N - 0.1;                           // the last fix is in by here; nothing changes after it
         const T_END = T_PAIR + END_PROG * PER_PAIR;
-        const T_OUT = T_END + EXIT_AT;                      // the journey's title page starts to rise over the resting scene
-        const T_DONE = T_OUT + ENTRY;                       // it has covered the screen (one screen of scrolling, the same as the scene's own arrival); the scene lets go
+        const T_DONE = T_END + EXIT_AT;                     // the scene lets go and scrolls away with the page; the journey's title follows it in the normal flow, no effect between them (owner, Dec 4)
 
         // Dwells (owner, Dec 2026): the finished sentence, and the first problem, went by too fast to read at a normal scroll. A dwell is not a
         // stop: it adds scroll length around a moment, so the timeline slows smoothly into it and eases out again (a smoothstep, so the speed

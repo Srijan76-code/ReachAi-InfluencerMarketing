@@ -1,25 +1,23 @@
 "use client";
 
-// The giant title between the problem scene and the route (owner's pick, Dec 4: "cross over", from four options). A plain stone page that
-// rises over the pinned dark scene like any page (no disc, no effect), then pins for a few screens while the two lines cross: "HOW IT"
-// slides in from the left edge of the screen to just left of centre, "WORKS" from the right edge to just right of centre, and then they keep
-// going and swap sides. Capitals, stacked tight so the lines just touch. When it lets go the route (Journey.tsx) rises in from below.
+// The giant title between the problem scene and the route (owner's pick, Dec 4). The pages simply follow each other in the normal scroll: no
+// rise-over, no disc, no effect between them. The title starts as the owner drew it: "HOW IT" a little right of centre, "WORKS" a little left,
+// so as the page scrolls in you see HOW IT first and then the rest. Then it pins and one slow scroll brings both lines to the centre, at a
+// constant rate (a straight line from scroll to position: the same delay everywhere, no easing, nothing that can overshoot or spring), and holds
+// there to be read. When it lets go the route (Journey.tsx) rises in from below.
 //
-// Smoothness (owner: "super smooth, not laggy or springy"): this is a pure function of the scroll position, drawn in the same frame that
-// Lenis moves the page (the GSAP ticker, after Lenis). There is no second ease on top of Lenis, and no overshoot in any curve.
+// Smoothness: a pure function of the scroll position, drawn in the same frame that Lenis moves the page (the GSAP ticker, after Lenis). There
+// is no second ease on top of Lenis.
 // Desktop route only (JOURNEY_DESKTOP); phones and reduced motion get the plain heading from the list in Journey.tsx.
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { clamp, lerp, seg } from "./anim";
+import { clamp } from "./anim";
 import { JOURNEY } from "./content";
 import { JOURNEY_DESKTOP } from "./JourneyHeader";
 import "./journey.css";
 
-const REST = 0.06;     // each line rests this far off centre, as a share of the screen width (line 1 left, line 2 right)
-const ARRIVE = 0.6;    // the lines start to come in while the page is still rising: when its top edge is at 60% of the screen height
-const PAD = 24;        // px of clear air past the screen edge, so the lines start fully out of sight
-const outQuart = (t: number) => 1 - Math.pow(1 - t, 4);                                    // fast start, soft landing, no overshoot
-const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);  // the cross: slow, steady, slow
+const START = { a: 0.07, b: -0.055 }; // where the lines start, as a share of the screen width off centre: HOW IT right, WORKS left (the owner's picture)
+const TRAVEL = 0.8;   // the lines are centred after this share of the pinned scroll; the rest is a hold
 
 export function JourneyTitle() {
   const root = useRef<HTMLElement>(null);
@@ -31,32 +29,25 @@ export function JourneyTitle() {
         const el = root.current!;
         const stage = el.querySelector<HTMLElement>("[data-stage]")!;
         const [a, b] = Array.from(el.querySelectorAll<HTMLElement>(".ln"));
-        const wa = { v: 0 }, wb = { v: 0 };
-        const measure = () => { wa.v = a.querySelector<HTMLElement>(".m")!.offsetWidth; wb.v = b.querySelector<HTMLElement>(".m")!.offsetWidth; };
         let last = -1;
 
-        const render = (p: number) => {
-          const vw = window.innerWidth, rest = REST * vw, c = vw / 2;
-          const e1 = outQuart(seg(p, 0, 0.42)), e2 = outQuart(seg(p, 0.06, 0.48)), d = inOut(seg(p, 0.5, 0.95));
-          // start fully off the screen (its far edge at the screen's edge), end just past the other side of centre
-          const x1 = lerp(-(c + wa.v / 2 + PAD), -rest, e1) + lerp(0, 2 * rest, d);
-          const x2 = lerp(c + wb.v / 2 + PAD, rest, e2) - lerp(0, 2 * rest, d);
-          a.style.transform = `translate3d(${x1.toFixed(2)}px,0,0)`;
-          b.style.transform = `translate3d(${x2.toFixed(2)}px,0,0)`;
+        const render = (q: number) => {
+          const vw = window.innerWidth, k = 1 - q;   // q: 0 at the start, 1 when centred; a straight line
+          a.style.transform = `translate3d(${(START.a * vw * k).toFixed(2)}px,0,0)`;
+          b.style.transform = `translate3d(${(START.b * vw * k).toFixed(2)}px,0,0)`;
         };
 
         const tick = () => {
-          const r = el.getBoundingClientRect(), vh = window.innerHeight;
-          const p = clamp((ARRIVE * vh - r.top) / (r.height - vh + ARRIVE * vh));
-          if (p === last) return;
-          last = p;
-          render(p);
+          const r = el.getBoundingClientRect(), pinned = r.height - window.innerHeight;
+          const q = clamp(-r.top / (pinned * TRAVEL));
+          if (q === last) return;
+          last = q;
+          render(q);
         };
 
-        const ro = new ResizeObserver(() => { measure(); last = -1; tick(); });
+        const ro = new ResizeObserver(() => { last = -1; tick(); });
         ro.observe(stage);
-        document.fonts?.ready.then(() => { measure(); last = -1; tick(); });
-        measure();
+        document.fonts?.ready.then(() => { last = -1; tick(); });
         el.dataset.ready = "";
         gsap.ticker.add(tick);
         tick();

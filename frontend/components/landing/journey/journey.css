@@ -58,8 +58,8 @@
 
 /* the giant title section: a tall track with a sticky stage; JourneyTitle.tsx moves the two lines by scroll. 80% ink over the stone is 8.6:1,
    a tone and not full black (owner, Dec 4). Capitals, stacked so the lines just touch. Only on the desktop route (see the end of the file). */
-.jn.jn-title { display: none; height: 520svh; border-radius: 32px 32px 0 0; corner-shape: var(--sq); }
-.jn-title .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; border-radius: 32px 32px 0 0; corner-shape: var(--sq); }
+.jn.jn-title { display: none; height: 420svh; }
+.jn-title .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .jn-title .stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; --fs: min(19.5vw, 37svh); }
 .jn-title .ln { display: block; font-size: var(--fs); line-height: 0.8; font-weight: 500; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; text-align: center; color: color-mix(in srgb, var(--jn-ink) 80%, var(--jn-bg)); will-change: transform; visibility: hidden; }
 .jn-title[data-ready] .ln { visibility: visible; }
@@ -176,9 +176,8 @@
 .jn .jn-live { display: none; }
 @media (min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .jn .jn-live { display: block; }
-  /* the title page rises over the pinned dark scene's last screen: a plain page, no effect (owner, Dec 4). The journey after it follows in the
-     normal flow, so Find rises in from below. */
-  .jn.jn-title { display: block; margin-top: -100svh; z-index: 4; }
+  /* the title page just follows the problem scene in the normal scroll, no effect between them (owner, Dec 4); the journey follows it the same way */
+  .jn.jn-title { display: block; }
   .jn .jn-stage { background: var(--jn-bg); }
   /* the list stays for screen readers (title and beats); the live closing buttons are in the route */
   .jn .jn-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
