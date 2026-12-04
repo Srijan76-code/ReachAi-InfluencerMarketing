@@ -13,7 +13,7 @@ import { clamp } from "./anim";
 
 export const BEAT_U = [1, 2, 3, 4] as const; // the step number of each card: its dot is the top of drop u
 const CARD = 0.6; // share of a step the card plays over (it finishes as the line comes round the corner)
-const LEAD = -0.3; // the title step starts 0.3 in: the title has already been seen (it is lit inside the opening disc), so no still lead-in
+const LEAD = -0.5; // the clock starts 0.5 in: the stage pins as the opening circle fills the screen, and the camera leaves the title after a short beat (0.1 step) so it can be read
 const CLOSE = 0.7; // the closing line: it appears, then rests
 export const T_END = LEAD + 5 + CLOSE; // clock length of the whole route (title step, four steps, closing)
 

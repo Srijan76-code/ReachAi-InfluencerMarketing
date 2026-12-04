@@ -31,7 +31,7 @@ import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
 import { BEAT_U, clockOfP } from "./timeline";
 import "./journey.css";
 
-const SCREENS = 13; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
+const SCREENS = 12.4; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
 const DESKTOP = JOURNEY_DESKTOP;
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
@@ -212,7 +212,7 @@ export function Journey() {
           mdots.forEach((d, i) => d.classList.toggle("done", len >= NL[i + 1] - 0.5));
 
           // the small route belongs to the steps: it is not there on the title screen and comes in as the camera reaches Find (owner, Dec 4)
-          mini.style.opacity = eq(seg(cs, 0.8, 1)).toFixed(3);
+          mini.style.opacity = eq(seg(cs, 0.65, 1)).toFixed(3);
 
           // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
           vis(hdr, cs < 1.05 && enterT >= 1); // on only once the stage has stuck: before that the held copy in the problem scene shows
@@ -256,6 +256,7 @@ export function Journey() {
         });
         const tick = (_: number, dtMs: number) => {
           enterT = enterNow();
+          track.style.visibility = enterT >= 1 ? "visible" : "hidden"; // pinned or past: the stage is on; before that the problem scene's circle owns the screen
           if (enterT < 1) shown = target; // not pinned yet (arriving, or scrolled back up past it): no lag, so a stale deep state can never show under the held title
           if (!near && shown === target) return;
           const dt = Math.min(0.1, dtMs / 1000);
@@ -270,6 +271,7 @@ export function Journey() {
           beats.forEach((b) => b.place());
           target = shown = st.progress;
           enterT = enterNow();
+          track.style.visibility = enterT >= 1 ? "visible" : "hidden";
           render(shown, 0);
         };
         fit();
