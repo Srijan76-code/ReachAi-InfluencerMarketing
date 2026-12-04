@@ -17,10 +17,8 @@ import { gsap, useGSAP, MEDIA, ScrollTrigger } from "@/lib/gsap";
 import { N, PAIRS, PILLS, pad } from "./content";
 import { Label, Title } from "./parts";
 import { arcAt, clamp01, fixProgress, lerp, pairState, ringMood, smooth } from "./scene";
-import { RingView, createExit, createRing } from "./stage/Ring";
+import { RingView, createRing } from "./stage/Ring";
 import { createContent } from "./stage/Visuals";
-import { createTitle } from "./stage/Title";
-import { Header as JourneyTitle, JOURNEY_DESKTOP } from "../journey/JourneyHeader";
 import { Icon, Sentence, StatementScene, WORDS_END, createFill, photo, updateStatement } from "./Statement";
 
 const R = 340;      // arc radius, px
@@ -30,8 +28,7 @@ const ARC_X = 190;  // where the arc's rightmost point sits, px from the contain
 // Length of one pair in timeline units; 1 unit is SCROLL_PER_UNIT % of the screen height of scrolling.
 const PER_PAIR = 6.5;
 const SCROLL_PER_UNIT = 34;
-const EXIT_AT = 0.5;     // after the last fix is in, the dial rests this long (units) before it opens
-const EXIT_LEN = 4.6;    // units of scroll the ring takes to open into the journey's stone page (about 1.6 screens, no stop in it)
+const EXIT_AT = 0.5;     // after the last fix is in, the dial rests this long (units) before the journey's page starts to rise over it
 const LAND = 0.5;        // the sentence slows into its place over the last half screen of the rise (see the ticker)
 const OVERLAP_VH = -11;  // where the statement scene starts against the hero's foot (negative: that much of a screen below it). The sentence is lifted by LAND/2 of a screen while it rises (see the ticker), so this keeps the same air under the portrait
 
@@ -95,8 +92,8 @@ export function StatementWheel() {
         const T_PAIR = T_X + 0.95 * X_LEN;                  // the pairs start once the window is all but open (the page is already there in it)
         const END_PROG = N - 0.1;                           // the last fix is in by here; nothing changes after it
         const T_END = T_PAIR + END_PROG * PER_PAIR;
-        const T_OUT = T_END + EXIT_AT;                      // the ring starts to open
-        const T_DONE = T_OUT + EXIT_LEN;                    // the screen is stone; the scene lets go and the journey scrolls in
+        const T_OUT = T_END + EXIT_AT;                      // the journey's title page starts to rise over the resting scene
+        const T_DONE = T_OUT + ENTRY;                       // it has covered the screen (one screen of scrolling, the same as the scene's own arrival); the scene lets go
 
         // Dwells (owner, Dec 2026): the finished sentence, and the first problem, went by too fast to read at a normal scroll. A dwell is not a
         // stop: it adds scroll length around a moment, so the timeline slows smoothly into it and eases out again (a smoothstep, so the speed
@@ -113,7 +110,6 @@ export function StatementWheel() {
           for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (F(mid) < uu) lo = mid; else hi = mid; }
           return (lo + hi) / 2;
         };
-        const SMOOTH = 9;                                   // the one smoothing, per second, on top of Lenis
 
         // The scene is held on screen by CSS `position: sticky`, not by a ScrollTrigger pin (the pin was the fast-scroll flicker: it switches the
         // scene to position:fixed from JS, and with `anticipatePin` it did so up to 500px early on a fast scroll, one frame away from the
@@ -135,10 +131,6 @@ export function StatementWheel() {
 
         // the scene driver: a pure function of `u`
         const ring = createRing(stage);
-        const exit = createExit(scene, stage.querySelector<HTMLElement>("[data-field]")!);
-        // the journey's title, uncovered by the disc and held there until the journey's own stage sticks and takes over (see stage/Title.ts)
-        const title = createTitle(track.querySelector<HTMLElement>("[data-title]")!, scene);
-        const deskMq = window.matchMedia(JOURNEY_DESKTOP);
         const content = createContent(stage, N);
         const rawU = () => -track.getBoundingClientRect().top / unit();   // read first in the tick, while the layout is clean
         let u = rawU(), last = 0, first = true;
@@ -147,8 +139,7 @@ export function StatementWheel() {
           last = time;
           const target = rawU();
           if (!Number.isFinite(target)) return;
-          const trackBottom = track.getBoundingClientRect().bottom;   // read now, while the layout is clean: 0 when the journey's stage sticks
-          u += (target - u) * (1 - Math.exp(-dt * SMOOTH));
+          u = target;                                         // no second smoothing on top of Lenis: it only made the scene lag and trail (owner, Dec 4)
           const live = target > -ENTRY - 0.5 && target < F(T_DONE) + window.innerHeight / unit() + 0.5;     // on screen, or about to be
           if (!live && !first && Math.abs(target - u) < 1e-3) return;
           first = false;
@@ -173,8 +164,7 @@ export function StatementWheel() {
             const a = smooth(0, 1, (X - 0.45 - i * 0.05) / 0.4);
             el.style.visibility = a > 0 || warm ? "visible" : "hidden"; el.style.opacity = String(warm ? 0.002 : a);
           });
-          const XO = clamp01((tau - T_OUT) / EXIT_LEN);       // 0 until the ring opens, 1 when the screen is stone
-          const sa = smooth(0, 1, (X - 0.4) / 0.45) * (1 - smooth(0, 0.12, XO));   // the little picture and the dial melt away first, then the disc grows
+          const sa = smooth(0, 1, (X - 0.4) / 0.45);
           stage.style.visibility = sa > 0 || warm ? "visible" : "hidden"; stage.style.opacity = String(warm ? 0.002 : sa);
 
           const prog = Math.min(END_PROG, Math.max(0, (tau - T_PAIR) / PER_PAIR));
@@ -182,8 +172,6 @@ export function StatementWheel() {
 
           ring.draw({ time, m, k: prog, q: fixProgress(prog, N) });
           content.update(prog, time, dt);
-          exit.update(XO);
-          title.update(XO, exit.geo(), deskMq.matches && trackBottom > 0.5);
 
           // names, counters and small labels roll up as the pairs hand over
           PAIRS.forEach((_, j) => {
@@ -219,8 +207,6 @@ export function StatementWheel() {
         return () => {
           gsap.ticker.remove(tick);
           ring.dispose();
-          exit.dispose();
-          title.dispose();
           content.dispose();
           dead = true;
           ScrollTrigger.removeEventListener("refresh", onRefresh);
@@ -334,17 +320,6 @@ export function StatementWheel() {
           <div data-fill-icon className="absolute"><Icon id="zero" fit /></div>
         </div>
 
-        {/* 3 · the ring opens into the journey (owner's pick, Dec 4; only the reveal, no swelling dial): a stone disc grows from the ring's
-            centre; at the end the screen is the journey's own stone and the scene lets go. Driven by `exit` (stage/Ring.tsx). */}
-        <div data-exit className="pointer-events-none absolute rounded-full will-change-transform" style={{ visibility: "hidden", background: "var(--lp-bg)", transform: "scale(0)" }} />
-      </div>
-      {/* the journey's title, held on screen from the ring opening until the journey's own stage takes over (zero height, sticky, above the scene) */}
-      <div data-title aria-hidden className="pointer-events-none sticky top-0 z-[3] h-0 motion-reduce:hidden">
-        <div className="absolute left-0 top-0 h-screen w-full" style={{ visibility: "hidden" }}>
-          <div className="jn" style={{ position: "absolute", left: 0, top: 0, width: 1280, height: 0, transformOrigin: "0 0", background: "transparent" }}>
-            <JourneyTitle />
-          </div>
-        </div>
       </div>
       </div>
 

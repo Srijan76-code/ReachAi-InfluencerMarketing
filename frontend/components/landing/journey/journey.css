@@ -52,11 +52,18 @@
 .jn .jn-node { fill: var(--jn-bg); stroke: rgba(20, 20, 19, 0.35); stroke-width: 1.5; }
 .jn .jn-nodedot { fill: var(--jn-ink); }
 
-/* header */
-.jn .jn-hdr { position: absolute; left: 64px; top: 112px; width: 1152px; text-align: left; z-index: 2; }
-.jn .jn-hdr h2 { font-weight: 500; font-size: 148px; line-height: 1; letter-spacing: -0.055em; margin: 0; text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--jn-ink) 80%, var(--jn-bg)); } /* 80% ink, 8.6:1 on the stone: a tone, not full black (owner, Dec 4) */
+/* the plain heading (the list on phones; what screen readers read on desktop). The giant animated title is .jn-title below. */
+.jn .jn-hdr h2 { font-weight: 500; color: var(--jn-ink); }
+.jn .jn-hdr h2 span:not(:last-child)::after { content: " "; }
 
-.jn .jn-hdr h2 span { display: block; }
+/* the giant title section: a tall track with a sticky stage; JourneyTitle.tsx moves the two lines by scroll. 80% ink over the stone is 8.6:1,
+   a tone and not full black (owner, Dec 4). Capitals, stacked so the lines just touch. Only on the desktop route (see the end of the file). */
+.jn.jn-title { display: none; height: 520svh; border-radius: 32px 32px 0 0; corner-shape: var(--sq); }
+.jn-title .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; border-radius: 32px 32px 0 0; corner-shape: var(--sq); }
+.jn-title .stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; --fs: min(19.5vw, 37svh); }
+.jn-title .ln { display: block; font-size: var(--fs); line-height: 0.8; font-weight: 500; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; text-align: center; color: color-mix(in srgb, var(--jn-ink) 80%, var(--jn-bg)); will-change: transform; visibility: hidden; }
+.jn-title[data-ready] .ln { visibility: visible; }
+.jn-title .ln .m { display: inline-block; padding: 0.06em 0.04em 0.03em; margin: -0.06em -0.04em -0.03em; vertical-align: top; }
 
 /* all four corners of a card are the one that hugs the line's bend: line corner radius 100, card 40 px away, so 60 (reach 1.6 x 60 = 96) */
 .jn .jn-world .jn-card { border-radius: 96px; }
@@ -168,10 +175,10 @@
 /* which tree shows: the animated route needs room (wide and tall enough, motion allowed); otherwise the list */
 .jn .jn-live { display: none; }
 @media (min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  .jn .jn-live { display: block; visibility: hidden; } /* shown (inline) only while the stage is pinned, so the problem scene's circle is never covered by it */
-  /* the journey is pulled up over the problem scene's last screen: the stage pins the moment the circle fills the screen, with no dead scroll between them.
-     It is above the scene (z 4), see-through until then (the stage carries the stone), and `section.` keeps this off the title copy drawn inside the scene */
-  section.jn { margin-top: -100svh; z-index: 4; background: transparent; }
+  .jn .jn-live { display: block; }
+  /* the title page rises over the pinned dark scene's last screen: a plain page, no effect (owner, Dec 4). The journey after it follows in the
+     normal flow, so Find rises in from below. */
+  .jn.jn-title { display: block; margin-top: -100svh; z-index: 4; }
   .jn .jn-stage { background: var(--jn-bg); }
   /* the list stays for screen readers (title and beats); the live closing buttons are in the route */
   .jn .jn-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

@@ -28,7 +28,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   if (!enabled) return <>{children}</>;
 
   return (
-    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.07, wheelMultiplier: 0.8, anchors: true }}>
+    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.1, wheelMultiplier: 0.8, anchors: true }}>
       <ScrollTriggerSync />
       {children}
     </ReactLenis>

@@ -26,12 +26,12 @@ import { clamp, eq, lerp, put, refs, seg, vis, wipe } from "./anim";
 import { PARTS as parts } from "./beats";
 import { BEATS } from "./content";
 import { BeatBlock, Closing, Header } from "./JourneyWorld";
-import { HDR_TOP, JOURNEY_DESKTOP, driftTitle } from "./JourneyHeader";
+import { JOURNEY_DESKTOP } from "./JourneyHeader";
 import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
-import { BEAT_U, clockOfP, titleDriftOfP } from "./timeline";
+import { BEAT_U, clockOfP } from "./timeline";
 import "./journey.css";
 
-const SCREENS = 12.4; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
+const SCREENS = 11.2; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
 const DESKTOP = JOURNEY_DESKTOP;
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
@@ -116,7 +116,6 @@ export function Journey() {
         const world = stage.querySelector<HTMLElement>(".jn-world")!;
         const ink = world.querySelector<SVGPathElement>(".jn-ink")!;
         const dots = Array.from(world.querySelectorAll<SVGCircleElement>(".jn-nodedot"));
-        const hdr = world.querySelector<HTMLElement>("[data-r=hdr]")!;
         const closing = world.querySelector<HTMLElement>("[data-r=closing]")!;
         const cl1 = closing.querySelector<HTMLElement>("[data-r=cl1]")!;
         const cl2 = closing.querySelector<HTMLElement>("[data-r=cl2]")!;
@@ -141,11 +140,6 @@ export function Journey() {
           place();
           return { ...o, place };
         });
-        // the title waits on step 0 (camera at rest), centred above the road's first dot. Its words are lit by the problem scene's opening
-        // disc (problem/StatementWheel.tsx draws the same block, in the same place, held on screen); this copy takes over the moment the
-        // stage sticks, so the hand-over is exact: same markup, same box. Until then it stays hidden.
-        hdr.style.top = HDR_TOP + "px";
-        const enterNow = () => clamp(1 - track.getBoundingClientRect().top / window.innerHeight); // 0 as the section's top reaches the screen's bottom, 1 when it sticks
         closing.style.left = `${nodeX(5) - AX}px`;
         closing.style.top = `${nodeY(5) - AY + 290}px`;
 
@@ -193,7 +187,7 @@ export function Journey() {
         const render = (p: number, t: number) => {
           const { u, cs, m: plays, cl } = clockOfP(p);
           const len = lenAtU(u);
-          // the road is only drawn from the first step on: the title screen has no line (owner, Dec 4); the part before dot 1 stays hidden
+          // the road is only drawn from the first step on (owner, Dec 4); the part before dot 1 stays hidden
           ink.style.strokeDasharray = `0 ${NL[1]} ${Math.max(0, len - NL[1]).toFixed(2)} ${TOT * 2}`;
           // the camera glides down the stairs; every step keeps its node at the anchor when the camera rests on it
           world.style.transform = `translate3d(${(shiftAt(cs) - cs * DX).toFixed(2)}px,${(vOff - cs * DY).toFixed(2)}px,0)`;
@@ -211,12 +205,10 @@ export function Journey() {
           }
           mdots.forEach((d, i) => d.classList.toggle("done", len >= NL[i + 1] - 0.5));
 
-          // the small route belongs to the steps: it is not there on the title screen and comes in as the camera reaches Find (owner, Dec 4)
-          mini.style.opacity = eq(seg(cs, 0.65, 1)).toFixed(3);
+          // the small route belongs to the steps, so it is there from the first one (owner, Dec 4)
+          mini.style.opacity = "1";
 
-          // nothing fades: the title, the cards and the copy sit in the world and leave with the camera
-          driftTitle(hdr, titleDriftOfP(p));
-          vis(hdr, cs < 1.05 && enterT >= 1); // on only once the stage has stuck: before that the held copy in the problem scene shows
+          // nothing fades: the cards and the copy sit in the world and leave with the camera
 
           beats.forEach((b) => {
             const active = Math.abs(cs - b.uB) < 1.05; // on screen, or about to slide in / just slid out
@@ -240,8 +232,9 @@ export function Journey() {
           vis(cl2, cl > 0.3); // hidden buttons can not take keyboard focus before they appear
         };
 
-        // ---- the lag layer: scroll only sets a target; the shown progress eases toward it ----
-        let target = 0, shown = 0, near = true, enterT = enterNow();
+        // ---- scroll sets the progress, and the route is drawn from it in the same frame. No second smoothing here: Lenis already
+        // smooths the scroll (components/animations/SmoothScroll.tsx), and a second ease on top is what made it lag and trail (owner, Dec 4).
+        let target = 0, shown = 0, near = true;
         const st = ScrollTrigger.create({
           trigger: track,
           start: "top top",
@@ -255,14 +248,9 @@ export function Journey() {
           end: "bottom top",
           onToggle: (self) => { near = self.isActive; },
         });
-        const tick = (_: number, dtMs: number) => {
-          enterT = enterNow();
-          track.style.visibility = enterT >= 1 ? "visible" : "hidden"; // pinned or past: the stage is on; before that the problem scene's circle owns the screen
-          if (enterT < 1) shown = target; // not pinned yet (arriving, or scrolled back up past it): no lag, so a stale deep state can never show under the held title
+        const tick = () => {
           if (!near && shown === target) return;
-          const dt = Math.min(0.1, dtMs / 1000);
-          shown += (target - shown) * (1 - Math.exp(-dt * 7));
-          if (Math.abs(target - shown) < 1e-5) shown = target;
+          shown = target;
           render(shown, performance.now() / 1000);
         };
         gsap.ticker.add(tick);
@@ -271,8 +259,6 @@ export function Journey() {
           fit();
           beats.forEach((b) => b.place());
           target = shown = st.progress;
-          enterT = enterNow();
-          track.style.visibility = enterT >= 1 ? "visible" : "hidden";
           render(shown, 0);
         };
         fit();
@@ -353,7 +339,6 @@ export function Journey() {
                 <circle className="jn-node" cx={END[0]} cy={END[1]} r={6} />
               </svg>
               <div aria-hidden>
-                <Header />
                 {BEATS.map((_, i) => <BeatBlock key={i} i={i} bv={parts[i]} />)}
               </div>
               <Closing cta={<Ctas />} />
