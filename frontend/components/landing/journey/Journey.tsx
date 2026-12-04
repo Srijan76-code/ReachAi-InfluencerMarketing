@@ -255,6 +255,7 @@ export function Journey() {
         });
         const tick = (_: number, dtMs: number) => {
           enterT = enterNow();
+          if (enterT < 1) shown = target; // not pinned yet (arriving, or scrolled back up past it): no lag, so a stale deep state can never show under the held title
           if (!near && shown === target && enterS === enterT) return;
           const dt = Math.min(0.1, dtMs / 1000);
           shown += (target - shown) * (1 - Math.exp(-dt * 7));

@@ -139,7 +139,7 @@ export function StatementWheel() {
         // the journey's title, lit inside the disc and held there until the journey's own stage sticks and takes over (see stage/Title.ts)
         const title = createTitle(track.querySelector<HTMLElement>("[data-title]")!, scene);
         const deskMq = window.matchMedia(JOURNEY_DESKTOP);
-        const X_FULL = () => 1 + (0.85 * window.innerHeight / unit()) / EXIT_LEN;   // the last word is in a little before the scene has gone
+        const X_FULL = () => 1 + (0.5 * window.innerHeight / unit()) / EXIT_LEN;   // the last word is in half a screen after the disc fills it
         const content = createContent(stage, N);
         const rawU = () => -track.getBoundingClientRect().top / unit();   // read first in the tick, while the layout is clean
         let u = rawU(), last = 0, first = true;
