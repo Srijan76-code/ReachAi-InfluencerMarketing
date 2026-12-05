@@ -6,7 +6,6 @@ import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { StatementWheel } from "@/components/landing/problem/StatementWheel";
 import { Journey } from "@/components/landing/journey/Journey";
 import { JourneyTitle } from "@/components/landing/journey/JourneyTitle";
-import { AgentsStory } from "@/components/landing/agents/AgentsStory";
 import { SquircleFallback } from "@/components/landing/SquircleFallback";
 
 export default function Home() {
@@ -18,7 +17,6 @@ export default function Home() {
         <StatementWheel />
         <JourneyTitle />
         <Journey />
-        <AgentsStory />
         <SquircleFallback />
       </main>
     </SmoothScroll>
