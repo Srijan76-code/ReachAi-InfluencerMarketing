@@ -6,7 +6,7 @@ import { TITLE_TUNE, TITLE_TUNE_EVENT, setTune } from "./titleTune";
 
 const ROWS = [
   { key: "start", label: "Start", min: 0, max: 20, step: 0.5, fmt: (v: number) => `${v.toFixed(1)}% off centre` },
-  { key: "end", label: "End", min: -10, max: 10, step: 0.5, fmt: (v: number) => (v === 0 ? "centred" : `${v.toFixed(1)}% off centre`) },
+  { key: "end", label: "End", min: -30, max: 10, step: 0.5, fmt: (v: number) => (v === 0 ? "centred" : `${v.toFixed(1)}% off centre`) },
   { key: "speed", label: "Speed", min: 0.5, max: 3, step: 0.1, fmt: (v: number) => `${v.toFixed(1)}x` },
 ] as const;
 
