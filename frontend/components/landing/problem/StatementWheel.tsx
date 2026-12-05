@@ -28,7 +28,7 @@ const ARC_X = 190;  // where the arc's rightmost point sits, px from the contain
 // Length of one pair in timeline units; 1 unit is SCROLL_PER_UNIT % of the screen height of scrolling.
 const PER_PAIR = 6.5;
 const SCROLL_PER_UNIT = 34;
-const EXIT_AT = 0.5;     // after the last fix is in, the dial rests this long (units), then the scene lets go and the page scrolls on normally
+const EXIT_AT = 0;       // no rest after the last fix: the scene lets go the moment it is in and the page scrolls straight on (owner, Dec 5: "pure smooth scroll, not stuck")
 const LAND = 0.5;        // the sentence slows into its place over the last half screen of the rise (see the ticker)
 const OVERLAP_VH = -11;  // where the statement scene starts against the hero's foot (negative: that much of a screen below it). The sentence is lifted by LAND/2 of a screen while it rises (see the ticker), so this keeps the same air under the portrait
 

@@ -4,8 +4,9 @@
 // "HOW IT WORKS", set huge and stacked tight. Line 1 runs left and line 2 runs right, and they only move while the page scrolls: scroll fast
 // and they run fast, stop and they stop.
 //
-// It starts as the title used to: when the page's top edge reaches the bottom of the screen, line 1's "HOW IT" and line 2's "WORKS" are both
-// centred. From there each line moves SPEED px for every px the page scrolls, wrapping round after one phrase so the loop never shows a join.
+// It starts like this (owner, Dec 5): when the page's top edge reaches the bottom of the screen, line 1's "H" stands a little left of the
+// centre (HOW_AT of the width from the left edge) and "HOW IT" runs right from there; line 2 is its mirror: the "S" of "WORKS" ends the same
+// distance right of the centre and "WORKS" sits to the left of it. From there each line moves SPEED px for every px the page scrolls, wrapping round after one phrase so the loop never shows a join.
 //
 // No pin, no stick: the page is one screen tall and scrolls like any other. The position is a pure function of the scroll position, drawn in
 // the same frame that Lenis moves the page (the GSAP ticker, after Lenis): no easing of its own and no second smoothing, so it can neither
@@ -18,6 +19,7 @@ import { JOURNEY_DESKTOP } from "./JourneyHeader";
 import "./journey.css";
 
 const TRACKING = 0.055;   // the title's letter spacing, em (it trails the last letter, so the ink is this much wider than the box)
+const HOW_AT = 0.45;      // where line 1's H starts, as a share of the screen width from the left (0.5 is the centre); line 2 ends at 1 - HOW_AT
 const SPEED = 0.35;       // px each line moves for every px of scroll
 const COPIES = 5;         // phrases per line: enough to fill the screen at any point of the loop
 
@@ -30,24 +32,23 @@ export function JourneyTitle() {
       mm.add(JOURNEY_DESKTOP, () => {
         const el = root.current!;
         const [a, b] = Array.from(el.querySelectorAll<HTMLElement>(".ln"));
-        let ink1 = 0, ink2 = 0, off2 = 0, period = 0;   // ink width of "HOW IT" and "WORKS", where "WORKS" starts in a phrase, and the length of one loop
+        let ink2 = 0, off2 = 0, period = 0;   // ink width of "WORKS", where "WORKS" starts in a phrase, and the length of one loop
         let last = NaN;
 
         const measure = () => {
           const fs = parseFloat(getComputedStyle(a).fontSize);
           const p1 = a.querySelectorAll<HTMLElement>(".ph"), p2 = b.querySelectorAll<HTMLElement>(".ph");
-          ink1 = p1[0].querySelector<HTMLElement>(".w1")!.offsetWidth + TRACKING * fs;
           ink2 = p2[0].querySelector<HTMLElement>(".w2")!.offsetWidth + TRACKING * fs;
           off2 = p2[0].querySelector<HTMLElement>(".w2")!.getBoundingClientRect().left - p2[0].getBoundingClientRect().left;
           period = p1[1].getBoundingClientRect().left - p1[0].getBoundingClientRect().left;
         };
 
-        // s: px scrolled since the page entered. Line 1 starts with its second phrase's "HOW IT" centred and runs left; line 2 starts with its
-        // third phrase's "WORKS" centred and runs right. Each wraps after one phrase, and with five phrases a line always covers the screen.
+        // s: px scrolled since the page entered. Line 1 starts with its second phrase's H at HOW_AT and runs left; line 2 starts with its
+        // third phrase's S at 1 - HOW_AT and runs right. Each wraps after one phrase, and with five phrases a line always covers the screen.
         const render = (s: number) => {
           const vw = window.innerWidth, m = (((s * SPEED) % period) + period) % period;
-          a.style.transform = `translate3d(${(vw / 2 - ink1 / 2 - period - m).toFixed(2)}px,0,0)`;
-          b.style.transform = `translate3d(${(vw / 2 - ink2 / 2 - off2 - 2 * period + m).toFixed(2)}px,0,0)`;
+          a.style.transform = `translate3d(${(vw * HOW_AT - period - m).toFixed(2)}px,0,0)`;
+          b.style.transform = `translate3d(${(vw * (1 - HOW_AT) - ink2 - off2 - 2 * period + m).toFixed(2)}px,0,0)`;
         };
 
         const tick = () => {
