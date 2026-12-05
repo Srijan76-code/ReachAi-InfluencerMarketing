@@ -6,8 +6,9 @@
 // phrases run off the edges.
 //
 // No pin, no stick (owner, Dec 5: "it should scroll normally, and if someone scrolls fast it should scroll fast"). The page is one screen
-// tall and rises with the scroll like any other page. The slide is a straight line of the page's own rise: 0 when its top edge reaches the
-// bottom of the screen, 1 when it fills the screen. It adds no scroll distance, so a fast scroll is a fast slide and a slow scroll a slow one.
+// tall and rises with the scroll like any other page. The slide is a straight line of the page's own pass across the screen: 0 when its top
+// edge reaches the bottom of the screen, 1 when its bottom edge has left the top (owner, Dec 5: "continue until it is out of view"), so it is
+// half way when the page fills the screen. It adds no scroll distance, so a fast scroll is a fast slide and a slow scroll a slow one.
 // It is a pure function of the scroll position, drawn in the same frame that Lenis moves the page (the GSAP ticker, after Lenis): no easing
 // of its own and no second smoothing, so it can neither lag nor spring. The page before it hands over with a plain cut.
 // Desktop route only (JOURNEY_DESKTOP); phones and reduced motion get the plain heading from the list in Journey.tsx.
@@ -52,7 +53,7 @@ export function JourneyTitle() {
 
         const tick = () => {
           const vh = window.innerHeight;
-          const p = clamp(1 - el.getBoundingClientRect().top / vh);   // 0 as the page's top edge reaches the bottom of the screen, 1 when it fills it
+          const p = clamp((vh - el.getBoundingClientRect().top) / (vh + el.offsetHeight));   // 0 as the page's top edge reaches the bottom of the screen, 1 as its bottom edge leaves the top
           if (p === last) return;
           last = p;
           render(p);
