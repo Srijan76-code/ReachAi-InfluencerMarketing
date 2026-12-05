@@ -69,6 +69,10 @@ function stairD(k = 1, ox = 0, oy = 0) {
 }
 const ROAD = stairD();
 const END: [number, number] = [nodeX(5), nodeY(5)];
+// the wire that leaves the road's end node straight down, past the closing line (which hugs it) and off the bottom of the stage; the black section
+// after it (agents/AgentsStory.tsx) draws the rest and plugs it into one letter of its title. Same x on both sides: the centre of the screen.
+const DROP_LEN = 1600;
+const DROP = `M${END[0]} ${END[1] + 6}V${END[1] + 6 + DROP_LEN}`;
 
 // the small route in the top right corner: four stairs only (the risers under steps 1 to 4), each named. It is the same
 // path as the big one, drawn from the foot of the title's riser to the bottom of the fourth riser (dash window below).
@@ -116,6 +120,7 @@ export function Journey() {
         const world = stage.querySelector<HTMLElement>(".jn-world")!;
         const ink = world.querySelector<SVGPathElement>(".jn-ink")!;
         const dots = Array.from(world.querySelectorAll<SVGCircleElement>(".jn-nodedot"));
+        const drop = world.querySelector<SVGPathElement>(".jn-drop")!;
         const closing = world.querySelector<HTMLElement>("[data-r=closing]")!;
         const cl1 = closing.querySelector<HTMLElement>("[data-r=cl1]")!;
         const cl2 = closing.querySelector<HTMLElement>("[data-r=cl2]")!;
@@ -227,7 +232,9 @@ export function Journey() {
             b.ap.forEach((a, k) => { a.style.strokeDashoffset = (1 - eq(seg(m, 0.24 + 0.07 * k, 0.33 + 0.07 * k))).toFixed(3); });
             parts[b.i].scene(b.sec, m, t);
           });
-          put(cl1, eq(seg(cl, 0, 0.6)), 0, 16 * (1 - eq(seg(cl, 0, 0.6))));
+          // the wire drops first and the two halves of the sentence come in on either side of it
+          drop.style.strokeDasharray = `${(DROP_LEN * eq(seg(cl, 0, 0.75))).toFixed(1)} ${DROP_LEN * 2}`;
+          put(cl1, eq(seg(cl, 0.15, 0.7)), 0, 16 * (1 - eq(seg(cl, 0.15, 0.7))));
           put(cl2, eq(seg(cl, 0.3, 1)), 0, 16 * (1 - eq(seg(cl, 0.3, 1))));
           vis(cl2, cl > 0.3); // hidden buttons can not take keyboard focus before they appear
         };
@@ -336,6 +343,7 @@ export function Journey() {
                     </g>
                   );
                 })}
+                <path className="jn-ink jn-drop" d={DROP} style={{ strokeDasharray: `0 ${DROP_LEN * 2}` }} />
                 <circle className="jn-node" cx={END[0]} cy={END[1]} r={6} />
               </svg>
               <div aria-hidden>

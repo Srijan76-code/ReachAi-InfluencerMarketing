@@ -43,7 +43,7 @@ export function BeatBlock({ i, bv }: { i: number; bv: BeatVariant }) {
 
 export const Closing = ({ cta }: { cta: ReactNode }) => (
   <div className="jn-closing" data-r="closing">
-    <h2 data-r="cl1">{JOURNEY.end}</h2>
+    <h2 data-r="cl1"><span className="l">{JOURNEY.endParts[0]}</span>{" "}<span className="r">{JOURNEY.endParts[1]}</span></h2>
     <div className="btns" data-r="cl2">{cta}</div>
   </div>
 );

@@ -9,6 +9,8 @@ export const JOURNEY = {
   /** the giant title, in two lines so the first can drift right and the second left on scroll (owner, Dec 4); shown in capitals by the CSS */
   title: ["How it", "works"],
   end: "Likes don’t pay. Now you know what did.",
+  /** the same sentence in its two halves: on the desktop route the road's wire drops between them (spine layout) */
+  endParts: ["Likes don’t pay.", "Now you know what did."],
   primary: "Start free",
   secondary: "See the demo",
 } as const;
@@ -50,6 +52,8 @@ export type Creator = {
   meta: string;
   fit: number;
   tags: { label: string; tone: "good" | "warn" | "plain" }[];
+  /** the fair price ReachAI shows for this creator, about, in dollars (used by the "use it from your AI" scene) */
+  fair: number;
   views: number;
   clicks: number;
   signups: number;
@@ -64,19 +68,19 @@ export const CREATORS: Creator[] = [
     key: "tomas", name: "Tomás Reyes", first: "Tomás", initials: "TR", photo: "/landing/creators/tomas.png", post: "/landing/creators/tomas-post.jpg",
     postTitle: "My 3am outage, and what I use now", why: "Makes videos for developers who build SaaS", meta: "YouTube · 182k subscribers · 4.1% engaged", fit: 91,
     tags: [{ label: "Strong buy", tone: "good" }, { label: "Trending", tone: "warn" }],
-    views: 18900, clicks: 704, signups: 19, paid: 270, perSignup: 14.21, verdict: "Rebook", verdictWhy: "Most signups of the three",
+    fair: 250, views: 18900, clicks: 704, signups: 19, paid: 270, perSignup: 14.21, verdict: "Rebook", verdictWhy: "Most signups of the three",
   },
   {
     key: "nia", name: "Nia Okafor", first: "Nia", initials: "NO", photo: "/landing/creators/nia.png", post: "/landing/creators/nia-post.jpg",
     postTitle: "Five tools I'd pick again", why: "Reviews tools for solo founders and indie makers", meta: "YouTube · 240k subscribers · 3.4% engaged", fit: 86,
     tags: [{ label: "Good fit", tone: "plain" }],
-    views: 41300, clicks: 530, signups: 11, paid: 560, perSignup: 50.91, verdict: "Skip next time", verdictWhy: "Most views, fewest signups",
+    fair: 230, views: 41300, clicks: 530, signups: 11, paid: 560, perSignup: 50.91, verdict: "Skip next time", verdictWhy: "Most views, fewest signups",
   },
   {
     key: "jonas", name: "Jonas Brandt", first: "Jonas", initials: "JB", photo: "/landing/creators/jonas.png", post: "/landing/creators/jonas-post.jpg",
     postTitle: "Week 12: our uptime numbers", why: "Builds in public and shares weekly SaaS numbers", meta: "YouTube · 96k subscribers · 5.2% engaged", fit: 82,
     tags: [{ label: "Rising", tone: "good" }],
-    views: 21400, clicks: 612, signups: 14, paid: 150, perSignup: 10.71, verdict: "Rebook", verdictWhy: "Cheapest signups",
+    fair: 150, views: 21400, clicks: 612, signups: 14, paid: 150, perSignup: 10.71, verdict: "Rebook", verdictWhy: "Cheapest signups",
   },
 ];
 

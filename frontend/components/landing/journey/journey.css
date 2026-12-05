@@ -141,6 +141,12 @@
 .jn .jn-closing { position: absolute; left: 0; width: 1280px; text-align: center; z-index: 3; will-change: transform, opacity; }
 .jn .jn-closing h2 { font-weight: 500; font-size: 40px; line-height: 1.1; letter-spacing: -0.04em; }
 .jn .jn-closing .btns { display: flex; gap: 16px; justify-content: center; margin-top: 32px; }
+/* on the animated route the road's wire drops through the middle of the closing line (owner, Dec 5): the two sentences hug it, and the two buttons are
+   the same width so the wire falls exactly in the gap between them */
+.jn .jn-world .jn-closing h2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+.jn .jn-world .jn-closing h2 .l { text-align: right; }
+.jn .jn-world .jn-closing h2 .r { text-align: left; }
+.jn .jn-world .jn-closing .jn-cta { min-width: 196px; justify-content: center; }
 .jn .jn-cta { gap: 8px; height: 48px; padding: 0 32px; border-radius: 999px; display: flex; align-items: center; font-weight: 500; font-size: 15px; border: 1px solid var(--jn-ink); color: var(--jn-ink); background: transparent; }
 .jn .jn-cta.p { background: var(--jn-ink); color: var(--jn-bg); }
 
