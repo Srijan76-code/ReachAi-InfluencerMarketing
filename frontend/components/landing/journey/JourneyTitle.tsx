@@ -11,15 +11,15 @@
 // that Lenis moves the page (the GSAP ticker, after Lenis), with no second ease on top. The page before it hands over with a plain cut.
 // Desktop route only (JOURNEY_DESKTOP); phones and reduced motion get the plain heading from the list in Journey.tsx.
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
 import { clamp, lerp } from "./anim";
+import { TITLE_BASE_PIN, TITLE_TUNE, TITLE_TUNE_EVENT } from "./titleTune";
+import { TitleTuner } from "./TitleTuner"; // TEMPORARY dev-only panel
 import { JOURNEY } from "./content";
 import { JOURNEY_DESKTOP } from "./JourneyHeader";
 import "./journey.css";
 
 const TRACKING = 0.055;   // the title's letter spacing, em (it trails the last letter, so the ink is this much wider than the box)
-const START_A = 0.26;     // start: line 1's "HOW IT" begins this far across the screen (owner's picture)
-const START_B = 0.125;    // start: line 2's "WORKS" begins this far across the screen
 
 export function JourneyTitle() {
   const root = useRef<HTMLElement>(null);
@@ -43,11 +43,24 @@ export function JourneyTitle() {
           off2 = second.getBoundingClientRect().left - b.getBoundingClientRect().left;
         };
 
+        // where the visible word's centre sits: `start` and `end` are % of the screen width off centre, the same for both lines
+        // (line 1's HOW IT to the right of centre, line 2's WORKS to the left); the slide between them is a straight line of scroll
         const render = (p: number) => {
-          const vw = window.innerWidth;
-          a.style.transform = `translate3d(${lerp(START_A * vw, (vw - ink1) / 2, p).toFixed(2)}px,0,0)`;
-          b.style.transform = `translate3d(${(lerp(START_B * vw, (vw - ink2) / 2, p) - off2).toFixed(2)}px,0,0)`;
+          const vw = window.innerWidth, off = lerp(TITLE_TUNE.start, TITLE_TUNE.end, p) / 100;
+          a.style.transform = `translate3d(${(vw * (0.5 + off) - ink1 / 2).toFixed(2)}px,0,0)`;
+          b.style.transform = `translate3d(${(vw * (0.5 - off) - ink2 / 2 - off2).toFixed(2)}px,0,0)`;
         };
+
+        // the pinned length sets the speed: more speed, less scrolling for the same slide
+        const setLength = () => { el.style.height = `${100 + TITLE_BASE_PIN / TITLE_TUNE.speed}svh`; };
+        setLength();
+        let refreshTimer = 0;
+        const onTune = () => {
+          setLength(); last = -1; tick();
+          window.clearTimeout(refreshTimer);
+          refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);   // the page got longer or shorter: tell everything that measures it
+        };
+        window.addEventListener(TITLE_TUNE_EVENT, onTune);
 
         const tick = () => {
           const r = el.getBoundingClientRect();
@@ -68,8 +81,11 @@ export function JourneyTitle() {
 
         return () => {
           gsap.ticker.remove(tick);
+          window.removeEventListener(TITLE_TUNE_EVENT, onTune);
+          window.clearTimeout(refreshTimer);
           ro.disconnect();
           delete el.dataset.ready;
+          el.style.height = "";
           a.style.transform = b.style.transform = "";
         };
       });
@@ -80,6 +96,8 @@ export function JourneyTitle() {
 
   const [one, two] = JOURNEY.title;
   return (
+    <>
+    <TitleTuner />
     <section ref={root} aria-hidden className="jn jn-title">
       <div data-stage className="stage">
         <div className="stack">
@@ -89,5 +107,6 @@ export function JourneyTitle() {
         </div>
       </div>
     </section>
+    </>
   );
 }
