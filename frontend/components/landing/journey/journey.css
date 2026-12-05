@@ -56,10 +56,10 @@
 .jn .jn-hdr h2 { font-weight: 500; color: var(--jn-ink); }
 .jn .jn-hdr h2 span:not(:last-child)::after { content: " "; }
 
-/* the giant title section: a tall track with a sticky stage; JourneyTitle.tsx moves the two lines by scroll. 80% ink over the stone is 8.6:1,
+/* the giant title section: one screen tall, not pinned; JourneyTitle.tsx slides the two lines as the page rises. 80% ink over the stone is 8.6:1,
    a tone and not full black (owner, Dec 4). Capitals, stacked so the lines just touch. Only on the desktop route (see the end of the file). */
-.jn.jn-title { display: none; height: 313svh; }
-.jn-title .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.jn.jn-title { display: none; height: 100svh; }
+.jn-title .stage { position: relative; height: 100svh; overflow: hidden; }
 .jn-title .stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; --fs: min(19vw, 36svh); }
 .jn-title .ln { display: block; font-size: var(--fs); line-height: 0.8; font-weight: 500; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; text-align: left; color: color-mix(in srgb, var(--jn-ink) 80%, var(--jn-bg)); will-change: transform; visibility: hidden; }
 .jn-title[data-ready] .ln { visibility: visible; }

@@ -1,25 +1,26 @@
 "use client";
 
 // The giant title between the problem scene and the route (owner, Dec 5). Both lines hold the whole phrase, "HOW IT WORKS", set huge and
-// stacked tight, so each line runs past the screen edge and only part of it shows. It starts like the owner's picture: line 1 starts at
-// 26% of the screen width, so "HOW IT" is whole and the start of "WORKS" peeks in at the right edge; line 2 starts so "WORKS" begins at 12.5%,
-// whole, with only a sliver of "HOW IT" at the left edge. As the page scrolls the lines slide to the centre: line 1 until "HOW IT" is centred,
-// line 2 until "WORKS" is centred.
+// stacked tight, so each line runs past the screen edge and only part of it shows. The words start centred; as the page rises the lines slide
+// apart (line 1's "HOW IT" to the left, line 2's "WORKS" to the right) and end 24.5% of the screen width either side of centre, so the
+// phrases run off the edges.
 //
-// Motion: one steady slide from the moment the page pins to the moment it lets go. A straight line of scroll, no easing and no hold, so the
-// speed is the same everywhere and nothing sits still or springs. It is a pure function of the scroll position, drawn in the same frame
-// that Lenis moves the page (the GSAP ticker, after Lenis), with no second ease on top. The page before it hands over with a plain cut.
+// No pin, no stick (owner, Dec 5: "it should scroll normally, and if someone scrolls fast it should scroll fast"). The page is one screen
+// tall and rises with the scroll like any other page. The slide is a straight line of the page's own rise: 0 when its top edge reaches the
+// bottom of the screen, 1 when it fills the screen. It adds no scroll distance, so a fast scroll is a fast slide and a slow scroll a slow one.
+// It is a pure function of the scroll position, drawn in the same frame that Lenis moves the page (the GSAP ticker, after Lenis): no easing
+// of its own and no second smoothing, so it can neither lag nor spring. The page before it hands over with a plain cut.
 // Desktop route only (JOURNEY_DESKTOP); phones and reduced motion get the plain heading from the list in Journey.tsx.
 import { useRef } from "react";
-import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { clamp, lerp } from "./anim";
-import { TITLE_BASE_PIN, TITLE_TUNE, TITLE_TUNE_EVENT } from "./titleTune";
-import { TitleTuner } from "./TitleTuner"; // TEMPORARY dev-only panel
 import { JOURNEY } from "./content";
 import { JOURNEY_DESKTOP } from "./JourneyHeader";
 import "./journey.css";
 
 const TRACKING = 0.055;   // the title's letter spacing, em (it trails the last letter, so the ink is this much wider than the box)
+const START = 0;          // where the visible words start: % of the screen width off centre (the owner's pick, Dec 5)
+const END = -24.5;        // and where they end; the same for both lines, in opposite directions (negative: HOW IT left, WORKS right)
 
 export function JourneyTitle() {
   const root = useRef<HTMLElement>(null);
@@ -29,7 +30,6 @@ export function JourneyTitle() {
       const mm = gsap.matchMedia();
       mm.add(JOURNEY_DESKTOP, () => {
         const el = root.current!;
-        const stage = el.querySelector<HTMLElement>("[data-stage]")!;
         const [a, b] = Array.from(el.querySelectorAll<HTMLElement>(".ln"));
         const first = a.querySelector<HTMLElement>(".w1")!;      // "HOW IT" on line 1
         const second = b.querySelector<HTMLElement>(".w2")!;     // "WORKS" on line 2
@@ -43,28 +43,16 @@ export function JourneyTitle() {
           off2 = second.getBoundingClientRect().left - b.getBoundingClientRect().left;
         };
 
-        // where the visible word's centre sits: `start` and `end` are % of the screen width off centre, the same for both lines
-        // (line 1's HOW IT to the right of centre, line 2's WORKS to the left); the slide between them is a straight line of scroll
+        // where the visible word's centre sits, as a share of the screen width off centre
         const render = (p: number) => {
-          const vw = window.innerWidth, off = lerp(TITLE_TUNE.start, TITLE_TUNE.end, p) / 100;
+          const vw = window.innerWidth, off = lerp(START, END, p) / 100;
           a.style.transform = `translate3d(${(vw * (0.5 + off) - ink1 / 2).toFixed(2)}px,0,0)`;
           b.style.transform = `translate3d(${(vw * (0.5 - off) - ink2 / 2 - off2).toFixed(2)}px,0,0)`;
         };
 
-        // the pinned length sets the speed: more speed, less scrolling for the same slide
-        const setLength = () => { el.style.height = `${100 + TITLE_BASE_PIN / TITLE_TUNE.speed}svh`; };
-        setLength();
-        let refreshTimer = 0;
-        const onTune = () => {
-          setLength(); last = -1; tick();
-          window.clearTimeout(refreshTimer);
-          refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);   // the page got longer or shorter: tell everything that measures it
-        };
-        window.addEventListener(TITLE_TUNE_EVENT, onTune);
-
         const tick = () => {
-          const r = el.getBoundingClientRect();
-          const p = clamp(-r.top / Math.max(1, r.height - window.innerHeight));   // 0 when the page pins, 1 when it lets go
+          const vh = window.innerHeight;
+          const p = clamp(1 - el.getBoundingClientRect().top / vh);   // 0 as the page's top edge reaches the bottom of the screen, 1 when it fills it
           if (p === last) return;
           last = p;
           render(p);
@@ -72,7 +60,7 @@ export function JourneyTitle() {
 
         const refresh = () => { measure(); last = -1; tick(); };
         const ro = new ResizeObserver(refresh);
-        ro.observe(stage);
+        ro.observe(el);
         document.fonts?.ready.then(refresh);
         measure();
         el.dataset.ready = "";
@@ -81,11 +69,8 @@ export function JourneyTitle() {
 
         return () => {
           gsap.ticker.remove(tick);
-          window.removeEventListener(TITLE_TUNE_EVENT, onTune);
-          window.clearTimeout(refreshTimer);
           ro.disconnect();
           delete el.dataset.ready;
-          el.style.height = "";
           a.style.transform = b.style.transform = "";
         };
       });
@@ -96,10 +81,8 @@ export function JourneyTitle() {
 
   const [one, two] = JOURNEY.title;
   return (
-    <>
-    <TitleTuner />
     <section ref={root} aria-hidden className="jn jn-title">
-      <div data-stage className="stage">
+      <div className="stage">
         <div className="stack">
           {[0, 1].map((i) => (
             <div key={i} className="ln"><span className="w1">{one}</span> <span className="w2">{two}</span></div>
@@ -107,6 +90,5 @@ export function JourneyTitle() {
         </div>
       </div>
     </section>
-    </>
   );
 }
