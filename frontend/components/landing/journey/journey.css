@@ -60,10 +60,9 @@
    a tone and not full black (owner, Dec 4). Capitals, stacked so the lines just touch. Only on the desktop route (see the end of the file). */
 .jn.jn-title { display: none; height: 420svh; }
 .jn-title .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.jn-title .stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; --fs: min(19.5vw, 37svh); }
-.jn-title .ln { display: block; font-size: var(--fs); line-height: 0.8; font-weight: 500; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; text-align: center; color: color-mix(in srgb, var(--jn-ink) 80%, var(--jn-bg)); will-change: transform; visibility: hidden; }
+.jn-title .stack { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; --fs: min(19vw, 36svh); }
+.jn-title .ln { display: block; font-size: var(--fs); line-height: 0.8; font-weight: 500; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; text-align: left; color: color-mix(in srgb, var(--jn-ink) 80%, var(--jn-bg)); will-change: transform; visibility: hidden; }
 .jn-title[data-ready] .ln { visibility: visible; }
-.jn-title .ln .m { display: inline-block; padding: 0.06em 0.04em 0.03em; margin: -0.06em -0.04em -0.03em; vertical-align: top; }
 
 /* all four corners of a card are the one that hugs the line's bend: line corner radius 100, card 40 px away, so 60 (reach 1.6 x 60 = 96) */
 .jn .jn-world .jn-card { border-radius: 96px; }
