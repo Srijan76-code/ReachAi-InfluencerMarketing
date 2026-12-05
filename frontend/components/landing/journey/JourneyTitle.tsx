@@ -1,27 +1,25 @@
 "use client";
 
-// The giant title between the problem scene and the route (owner, Dec 5). Both lines hold the whole phrase, "HOW IT WORKS", set huge and
-// stacked tight, so each line runs past the screen edge and only part of it shows. The words start centred; as the page rises the lines slide
-// apart (line 1's "HOW IT" to the left, line 2's "WORKS" to the right) and end 24.5% of the screen width either side of centre, so the
-// phrases run off the edges.
+// The giant title between the problem scene and the route (owner, Dec 5): a marquee. Both lines are an endless loop of the phrase
+// "HOW IT WORKS", set huge and stacked tight. Line 1 runs left and line 2 runs right, and they only move while the page scrolls: scroll fast
+// and they run fast, stop and they stop.
 //
-// No pin, no stick (owner, Dec 5: "it should scroll normally, and if someone scrolls fast it should scroll fast"). The page is one screen
-// tall and rises with the scroll like any other page. The slide is a straight line of the page's own pass across the screen: 0 when its top
-// edge reaches the bottom of the screen, 1 when its bottom edge has left the top (owner, Dec 5: "continue until it is out of view"), so it is
-// half way when the page fills the screen. It adds no scroll distance, so a fast scroll is a fast slide and a slow scroll a slow one.
-// It is a pure function of the scroll position, drawn in the same frame that Lenis moves the page (the GSAP ticker, after Lenis): no easing
-// of its own and no second smoothing, so it can neither lag nor spring. The page before it hands over with a plain cut.
+// It starts as the title used to: when the page's top edge reaches the bottom of the screen, line 1's "HOW IT" and line 2's "WORKS" are both
+// centred. From there each line moves SPEED px for every px the page scrolls, wrapping round after one phrase so the loop never shows a join.
+//
+// No pin, no stick: the page is one screen tall and scrolls like any other. The position is a pure function of the scroll position, drawn in
+// the same frame that Lenis moves the page (the GSAP ticker, after Lenis): no easing of its own and no second smoothing, so it can neither
+// lag nor spring. The page before it hands over with a plain cut.
 // Desktop route only (JOURNEY_DESKTOP); phones and reduced motion get the plain heading from the list in Journey.tsx.
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { clamp, lerp } from "./anim";
 import { JOURNEY } from "./content";
 import { JOURNEY_DESKTOP } from "./JourneyHeader";
 import "./journey.css";
 
 const TRACKING = 0.055;   // the title's letter spacing, em (it trails the last letter, so the ink is this much wider than the box)
-const START = 0;          // where the visible words start: % of the screen width off centre (the owner's pick, Dec 5)
-const END = -24.5;        // and where they end; the same for both lines, in opposite directions (negative: HOW IT left, WORKS right)
+const SPEED = 0.35;       // px each line moves for every px of scroll
+const COPIES = 5;         // phrases per line: enough to fill the screen at any point of the loop
 
 export function JourneyTitle() {
   const root = useRef<HTMLElement>(null);
@@ -32,34 +30,34 @@ export function JourneyTitle() {
       mm.add(JOURNEY_DESKTOP, () => {
         const el = root.current!;
         const [a, b] = Array.from(el.querySelectorAll<HTMLElement>(".ln"));
-        const first = a.querySelector<HTMLElement>(".w1")!;      // "HOW IT" on line 1
-        const second = b.querySelector<HTMLElement>(".w2")!;     // "WORKS" on line 2
-        let ink1 = 0, ink2 = 0, off2 = 0;                          // ink width of the visible word, and where "WORKS" starts inside line 2
-        let last = -1;
+        let ink1 = 0, ink2 = 0, off2 = 0, period = 0;   // ink width of "HOW IT" and "WORKS", where "WORKS" starts in a phrase, and the length of one loop
+        let last = NaN;
 
         const measure = () => {
           const fs = parseFloat(getComputedStyle(a).fontSize);
-          ink1 = first.offsetWidth + TRACKING * fs;
-          ink2 = second.offsetWidth + TRACKING * fs;
-          off2 = second.getBoundingClientRect().left - b.getBoundingClientRect().left;
+          const p1 = a.querySelectorAll<HTMLElement>(".ph"), p2 = b.querySelectorAll<HTMLElement>(".ph");
+          ink1 = p1[0].querySelector<HTMLElement>(".w1")!.offsetWidth + TRACKING * fs;
+          ink2 = p2[0].querySelector<HTMLElement>(".w2")!.offsetWidth + TRACKING * fs;
+          off2 = p2[0].querySelector<HTMLElement>(".w2")!.getBoundingClientRect().left - p2[0].getBoundingClientRect().left;
+          period = p1[1].getBoundingClientRect().left - p1[0].getBoundingClientRect().left;
         };
 
-        // where the visible word's centre sits, as a share of the screen width off centre
-        const render = (p: number) => {
-          const vw = window.innerWidth, off = lerp(START, END, p) / 100;
-          a.style.transform = `translate3d(${(vw * (0.5 + off) - ink1 / 2).toFixed(2)}px,0,0)`;
-          b.style.transform = `translate3d(${(vw * (0.5 - off) - ink2 / 2 - off2).toFixed(2)}px,0,0)`;
+        // s: px scrolled since the page entered. Line 1 starts with its second phrase's "HOW IT" centred and runs left; line 2 starts with its
+        // third phrase's "WORKS" centred and runs right. Each wraps after one phrase, and with five phrases a line always covers the screen.
+        const render = (s: number) => {
+          const vw = window.innerWidth, m = (((s * SPEED) % period) + period) % period;
+          a.style.transform = `translate3d(${(vw / 2 - ink1 / 2 - period - m).toFixed(2)}px,0,0)`;
+          b.style.transform = `translate3d(${(vw / 2 - ink2 / 2 - off2 - 2 * period + m).toFixed(2)}px,0,0)`;
         };
 
         const tick = () => {
-          const vh = window.innerHeight;
-          const p = clamp((vh - el.getBoundingClientRect().top) / (vh + el.offsetHeight));   // 0 as the page's top edge reaches the bottom of the screen, 1 as its bottom edge leaves the top
-          if (p === last) return;
-          last = p;
-          render(p);
+          const s = Math.max(0, window.innerHeight - el.getBoundingClientRect().top);   // 0 as the page's top edge reaches the bottom of the screen
+          if (s === last) return;
+          last = s;
+          render(s);
         };
 
-        const refresh = () => { measure(); last = -1; tick(); };
+        const refresh = () => { measure(); last = NaN; tick(); };
         const ro = new ResizeObserver(refresh);
         ro.observe(el);
         document.fonts?.ready.then(refresh);
@@ -86,7 +84,13 @@ export function JourneyTitle() {
       <div className="stage">
         <div className="stack">
           {[0, 1].map((i) => (
-            <div key={i} className="ln"><span className="w1">{one}</span> <span className="w2">{two}</span></div>
+            <div key={i} className="ln">
+              {Array.from({ length: COPIES }, (_, k) => (
+                <Fragment key={k}>
+                  <span className="ph"><span className="w1">{one}</span> <span className="w2">{two}</span></span>{" "}
+                </Fragment>
+              ))}
+            </div>
           ))}
         </div>
       </div>

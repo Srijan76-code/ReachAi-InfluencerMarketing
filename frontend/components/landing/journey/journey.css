@@ -56,7 +56,7 @@
 .jn .jn-hdr h2 { font-weight: 500; color: var(--jn-ink); }
 .jn .jn-hdr h2 span:not(:last-child)::after { content: " "; }
 
-/* the giant title section: one screen tall, not pinned; JourneyTitle.tsx slides the two lines as the page rises. 80% ink over the stone is 8.6:1,
+/* the giant title section: one screen tall, not pinned; JourneyTitle.tsx runs the two lines as a scroll-driven marquee. 80% ink over the stone is 8.6:1,
    a tone and not full black (owner, Dec 4). Capitals, stacked so the lines just touch. Only on the desktop route (see the end of the file). */
 .jn.jn-title { display: none; height: 100svh; }
 .jn-title .stage { position: relative; height: 100svh; overflow: hidden; }
