@@ -29,7 +29,6 @@
 
 /* reset for the journey's own markup only (the closing buttons keep the site's styles) */
 .jn :where(.jn-world, .jn-stack, .jn-hdr, .jn-mini) :where(*:not(.lp-container)) { margin: 0; padding: 0; }
-.jn .jn-closing h2 { margin: 0; padding: 0; }
 
 .jn .jn-hand {
   font-family: var(--font-hand), "Kalam", cursive;
@@ -137,32 +136,17 @@
 .jn .jn-avs { display: inline-flex; padding-left: 2px; }
 .jn .jn-avs .jn-av + .jn-av { margin-left: -6px; }
 
-/* closing */
-.jn .jn-closing { position: absolute; left: 0; width: 1280px; text-align: center; z-index: 3; will-change: transform, opacity; }
-.jn .jn-closing h2 { font-weight: 500; font-size: 40px; line-height: 1.1; letter-spacing: -0.04em; }
-.jn .jn-closing .btns { display: flex; gap: 16px; justify-content: center; margin-top: 32px; }
-/* on the animated route the road's wire drops through the middle of the closing line (owner, Dec 5): the two sentences hug it, and the two buttons are
-   the same width so the wire falls exactly in the gap between them */
-.jn .jn-world .jn-closing h2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
-.jn .jn-world .jn-closing h2 .l { text-align: right; }
-.jn .jn-world .jn-closing h2 .r { text-align: left; }
-.jn .jn-world .jn-closing .jn-cta { min-width: 196px; justify-content: center; }
-.jn .jn-cta { gap: 8px; height: 48px; padding: 0 32px; border-radius: 999px; display: flex; align-items: center; font-weight: 500; font-size: 15px; border: 1px solid var(--jn-ink); color: var(--jn-ink); background: transparent; }
-.jn .jn-cta.p { background: var(--jn-ink); color: var(--jn-bg); }
-
 /* mini route: the same path, small, with the four labelled bends */
 
 /* stacked list: phones / tablets and reduced motion (no sticky stage, no cursors) */
 .jn .jn-stack { padding: 96px 0; }
-.jn .jn-stack .jn-hdr, .jn .jn-stack .jn-stack-beats, .jn .jn-stack .jn-closing { max-width: 560px; margin-inline: auto; }
-.jn .jn-stack .jn-closing { padding-top: 48px; }
+.jn .jn-stack .jn-hdr, .jn .jn-stack .jn-stack-beats { max-width: 560px; margin-inline: auto; }
 .jn .jn-stack .jn-beat { position: relative; display: flex; flex-direction: column; gap: 24px; padding: 48px 0; }
 .jn .jn-stack .jn-copy, .jn .jn-stack .jn-cardwrap { position: static; translate: none; width: auto; }
 .jn .jn-stack .jn-cardwrap { width: var(--w, 500px); transform-origin: 0 0; transform: scale(var(--s, 1)); }
 .jn .jn-stack .jn-num { position: absolute; right: 0; top: 8px; left: auto; translate: none; font-size: 160px; color: rgba(20, 20, 19, 0.05); }
 .jn .jn-stack .jn-hdr { position: static; width: auto; text-align: left; }
 .jn .jn-stack .jn-hdr h2 { width: auto; margin-left: 0; font-size: clamp(32px, 9vw, 40px); line-height: 1.05; letter-spacing: -0.045em; white-space: normal; }
-.jn .jn-stack .jn-closing { position: static; width: auto; }
 .jn .jn-stack .jn-cursor { display: none; }
 .jn .jn-stack .jn-mini { display: none; }
 
@@ -172,10 +156,6 @@
 
 /* before the script runs (and between beats) nothing of the animated world shows except the title */
 .jn .jn-world .jn-cardwrap, .jn .jn-world .jn-copy { visibility: hidden; }
-.jn .jn-world .jn-closing h2, .jn .jn-world .jn-closing .btns { opacity: 0; }
-
-/* a clear keyboard focus ring on the closing buttons */
-.jn .jn-cta:focus-visible { outline: 2px solid var(--jn-ink); outline-offset: 3px; }
 
 /* which tree shows: the animated route needs room (wide and tall enough, motion allowed); otherwise the list */
 .jn .jn-live { display: none; }
@@ -184,9 +164,8 @@
   /* the title page just follows the problem scene in the normal scroll, no effect between them (owner, Dec 4); the journey follows it the same way */
   .jn.jn-title { display: block; }
   .jn .jn-stage { background: var(--jn-bg); }
-  /* the list stays for screen readers (title and beats); the live closing buttons are in the route */
+  /* the list stays for screen readers (title and beats) */
   .jn .jn-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  .jn .jn-stack-closing { display: none; }
 }
 
 /* mini route: the same path, small, four stairs, each named beside or on top (owner compares both) */

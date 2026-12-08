@@ -10,7 +10,6 @@ export const JOURNEY = {
   title: ["How it", "works"],
   end: "Likes don’t pay. Now you know what did.",
   /** the same sentence in its two halves: on the desktop route the road's wire drops between them (spine layout) */
-  endParts: ["Likes don’t pay.", "Now you know what did."],
   primary: "Start free",
   secondary: "See the demo",
 } as const;

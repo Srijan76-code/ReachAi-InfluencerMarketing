@@ -44,27 +44,34 @@ export const LAB: { label: string; title: [string, string]; sub: string }[] = [
   { label: "Approve", title: ["Approve", "over coffee."], sub: "Overnight it reads replies and drafts answers. Nothing is sent until you press Send." },
 ];
 
-/** the small product moment for each step: what you would actually see in your AI. Every claim matches docs/mcp.mdx. */
+/** the small product moment for each step: what you would actually see, each with its own small animation (Moments.tsx).
+ *  Every claim matches docs/mcp.mdx: a sign-in code, any MCP app, a search that states its credit cost and waits for a yes (YouTube is the
+ *  live platform), drafts only, nothing sent until the founder presses Send. */
 export const MOMENT = {
-  connect: { you: "Set up ReachAI for me.", ai: "Open the link and sign in with code BCDF‑GHJK.", done: "ReachAI is connected" },
-  any: { head: "Works in", names: ["Claude", "ChatGPT", "Codex", "Cursor", "VS Code", "Any MCP app"] },
+  connect: { a: "Your AI", b: "ReachAI", codeLabel: "Sign-in code", code: "BCDF-GHJK", done: "Connected" },
+  any: {
+    apps: ["Claude", "ChatGPT", "Codex", "Cursor", "VS Code"],
+    open: "Open in",
+    rows: [{ k: "Pingboard launch", v: "10 creators" }, { k: "Email drafts", v: "3 waiting" }],
+  },
   ask: {
-    you: "Find 10 creators under $500 for pingboard.dev",
-    ai: "This search costs 1 credit. Start?",
-    yes: "Yes",
+    you: "Find creators under $500 for pingboard.dev",
+    start: "Start search", cost: "1 credit", busy: "Searching YouTube", done: "3 drafts saved. Nothing sent.",
     creators: [
       { name: TOMAS.name, img: "/landing/creators/tomas.png", fair: TOMAS.fair },
       { name: NIA.name, img: "/landing/creators/nia.png", fair: NIA.fair },
       { name: JONAS.name, img: "/landing/creators/jonas.png", fair: JONAS.fair },
     ],
-    foot: "3 email drafts saved. Nothing sent.",
   },
   approve: {
     head: "While you slept",
+    /** the clock: before the first reply, at each reply, then the morning */
+    times: ["23:40", "02:14", "03:40", "06:02", "07:30"],
     rows: [
       { name: TOMAS.first, img: "/landing/creators/tomas.png", what: "Reply drafted" },
       { name: NIA.first, img: "/landing/creators/nia.png", what: "Reply drafted" },
       { name: JONAS.first, img: "/landing/creators/jonas.png", what: "Follow-up drafted" },
     ],
+    status: "drafts need your OK",
   },
 } as const;

@@ -18,20 +18,17 @@
 // Phones, tablets under 1180px and reduced motion: no pin, the same four beats as a plain list with every card in
 // its finished state. On desktop that list is what screen readers read; the animated route is aria-hidden.
 import { useEffect, useRef } from "react";
-import Link from "next/link";
-import { Show, SignUpButton } from "@clerk/nextjs";
-import { ArrowRight } from "lucide-react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
 import { clamp, eq, lerp, put, refs, seg, vis, wipe } from "./anim";
 import { PARTS as parts } from "./beats";
 import { BEATS } from "./content";
-import { BeatBlock, Closing, Header } from "./JourneyWorld";
+import { BeatBlock, Header } from "./JourneyWorld";
 import { JOURNEY_DESKTOP } from "./JourneyHeader";
 import { cornerCCW, cornerCW, cornerGeom, cornerMid } from "../squircle";
 import { BEAT_U, clockOfP } from "./timeline";
 import "./journey.css";
 
-const SCREENS = 11.2; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
+const SCREENS = 9.6; // scroll length of the whole route, in screen heights: about 2.4 per step, the same for every step
 // the animated route needs room: below this (tablets, short windows, reduced motion) the same story is a plain list
 const DESKTOP = JOURNEY_DESKTOP;
 const W = 1280; // the design space: the whole scene is laid out in 1280 x 720 px and scaled to fit the screen
@@ -68,11 +65,8 @@ function stairD(k = 1, ox = 0, oy = 0) {
   return `${d} L${f(nodeX(5), nodeY(5))}`;
 }
 const ROAD = stairD();
-const END: [number, number] = [nodeX(5), nodeY(5)];
-// the wire that leaves the road's end node straight down, past the closing line (which hugs it) and off the bottom of the stage; the black section
-// after it (agents/AgentsStory.tsx) draws the rest and plugs it into one letter of its title. Same x on both sides: the centre of the screen.
-const DROP_LEN = 1600;
-const DROP = `M${END[0]} ${END[1] + 6}V${END[1] + 6 + DROP_LEN}`;
+// No closing screen (owner, Dec 8): the route ends on Track, its line running on to the right along the last tread; the black section after
+// it (agents/AgentsStory.tsx) picks the wire up from the left edge, as every stair here starts from the left, and plugs it into its title.
 
 // the small route in the top right corner: four stairs only (the risers under steps 1 to 4), each named. It is the same
 // path as the big one, drawn from the foot of the title's riser to the bottom of the fourth riser (dash window below).
@@ -90,22 +84,6 @@ const shiftAt = (cs: number) => {
   return lerp(j === 0 ? 0 : SPINE - AX, j === 4 ? 0 : SPINE - AX, cs - j);
 };
 
-function StartButton({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <Show when="signed-out"><SignUpButton><button className="jn-cta p">{children}</button></SignUpButton></Show>
-      <Show when="signed-in"><Link href="/campaign" className="jn-cta p">{children}</Link></Show>
-    </>
-  );
-}
-
-const Ctas = () => (
-  <>
-    <StartButton>Start free <ArrowRight size={14} aria-hidden /></StartButton>
-    <Link href="/demo" className="jn-cta">See the demo</Link>
-  </>
-);
-
 export function Journey() {
   const root = useRef<HTMLElement>(null);
   /* ----- desktop: the animated route ----- */
@@ -120,10 +98,6 @@ export function Journey() {
         const world = stage.querySelector<HTMLElement>(".jn-world")!;
         const ink = world.querySelector<SVGPathElement>(".jn-ink")!;
         const dots = Array.from(world.querySelectorAll<SVGCircleElement>(".jn-nodedot"));
-        const drop = world.querySelector<SVGPathElement>(".jn-drop")!;
-        const closing = world.querySelector<HTMLElement>("[data-r=closing]")!;
-        const cl1 = closing.querySelector<HTMLElement>("[data-r=cl1]")!;
-        const cl2 = closing.querySelector<HTMLElement>("[data-r=cl2]")!;
         const mini = stage.querySelector<HTMLElement>(".jn-mini")!;
         const mi = stage.querySelector<SVGPathElement>(".jn-mi")!;
         const mdots = Array.from(stage.querySelectorAll<SVGCircleElement>(".jn-md"));
@@ -145,8 +119,6 @@ export function Journey() {
           place();
           return { ...o, place };
         });
-        closing.style.left = `${nodeX(5) - AX}px`;
-        closing.style.top = `${nodeY(5) - AY + 290}px`;
 
         // lengths along the line: total, and at each beat's node (found on the line itself, so the nodes are exact)
         const TOT = ink.getTotalLength();
@@ -190,7 +162,7 @@ export function Journey() {
         };
 
         const render = (p: number, t: number) => {
-          const { u, cs, m: plays, cl } = clockOfP(p);
+          const { u, cs, m: plays } = clockOfP(p);
           const len = lenAtU(u);
           // the road is only drawn from the first step on (owner, Dec 4); the part before dot 1 stays hidden
           ink.style.strokeDasharray = `0 ${NL[1]} ${Math.max(0, len - NL[1]).toFixed(2)} ${TOT * 2}`;
@@ -232,11 +204,6 @@ export function Journey() {
             b.ap.forEach((a, k) => { a.style.strokeDashoffset = (1 - eq(seg(m, 0.24 + 0.07 * k, 0.33 + 0.07 * k))).toFixed(3); });
             parts[b.i].scene(b.sec, m, t);
           });
-          // the wire drops first and the two halves of the sentence come in on either side of it
-          drop.style.strokeDasharray = `${(DROP_LEN * eq(seg(cl, 0, 0.75))).toFixed(1)} ${DROP_LEN * 2}`;
-          put(cl1, eq(seg(cl, 0.15, 0.7)), 0, 16 * (1 - eq(seg(cl, 0.15, 0.7))));
-          put(cl2, eq(seg(cl, 0.3, 1)), 0, 16 * (1 - eq(seg(cl, 0.3, 1))));
-          vis(cl2, cl > 0.3); // hidden buttons can not take keyboard focus before they appear
         };
 
         // ---- scroll sets the progress, and the route is drawn from it in the same frame. No second smoothing here: Lenis already
@@ -314,17 +281,16 @@ export function Journey() {
 
   return (
     <section ref={root} aria-labelledby="journey-title" className="jn relative">
-      {/* Phones, tablets and reduced motion: the same story as a plain list. On desktop it is what screen readers read (title and beats); the live closing buttons are in the route. */}
+      {/* Phones, tablets and reduced motion: the same story as a plain list. On desktop it is what screen readers read (title and beats);  */}
       <div className="jn-stack">
         <div className="lp-container">
           <Header id="journey-title" />
           <div className="jn-stack-beats">
             {BEATS.map((_, i) => <BeatBlock key={i} i={i} bv={parts[i]} />)}
           </div>
-          <div className="jn-stack-closing"><Closing cta={<Ctas />} /></div>
         </div>
       </div>
-      {/* Desktop route. The decorative parts are hidden from screen readers (the list above is what they read); the closing buttons stay reachable. Hidden for reduced motion. */}
+      {/* Desktop route. The decorative parts are hidden from screen readers (the list above is what they read). Hidden for reduced motion. */}
       <div data-track className="jn-live relative" style={{ height: `${SCREENS * 100}svh` }}>
         <div data-stage className="jn-stage">
           <div className="jn-frame">
@@ -343,13 +309,10 @@ export function Journey() {
                     </g>
                   );
                 })}
-                <path className="jn-ink jn-drop" d={DROP} style={{ strokeDasharray: `0 ${DROP_LEN * 2}` }} />
-                <circle className="jn-node" cx={END[0]} cy={END[1]} r={6} />
               </svg>
               <div aria-hidden>
                 {BEATS.map((_, i) => <BeatBlock key={i} i={i} bv={parts[i]} />)}
               </div>
-              <Closing cta={<Ctas />} />
             </div>
           </div>
           {/* the small route in the corner: the same staircase with the four steps named on its stairs; on the stage, not the scaled frame */}

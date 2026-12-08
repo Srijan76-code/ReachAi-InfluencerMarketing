@@ -38,7 +38,7 @@ ran in parallel. This page keeps what they found and what we built from it. Code
 **Type and spacing we use**: headline 60 (two short lines), sentence 19 / 28, label and card 15, card details 13. Gaps grow down the stack:
 16 (label to headline), 20 (headline to sentence), 32 (sentence to card).
 
-## The four animations (the owner picks one)
+## The four animations (the owner chose 2, Focus, on Dec 8)
 All share the same intro (the wire from the road plugs into the middle of the centred title, the light spreads out) and the same layout.
 Order inside a step: the photo first, then the label and the two headline lines (each rising out of its own mask), then the sentence,
 then the card, which types its moment and holds.
@@ -58,3 +58,11 @@ SVG blinds and grids (busy), heavy parallax.
 One easing for the photos (Osmo's `cubic-bezier(.625, .05, 0, 1)`), an ease-out for the words. A photo move takes 0.46 screens; each step
 then holds for about a screen; the card plays over 0.85 screens and then holds still. Only transform, opacity, clip-path and a small blur
 move. Phones, narrow screens and reduced motion get the plain stack: photo on top fading into black, then the same words and card.
+
+## Dec 8, after the owner's pick
+- Kept **Focus** only; the other three modes and the switcher were removed.
+- The product cards were all "a typed text box". Each step now has its own small designed animation (Moments.tsx): key caps and a
+  connection line (Connect), a sliding app switcher over a panel that never changes (Any AI), a pressed search button with creators fanning
+  out and prices counting up (Ask), notifications arriving under a rolling night clock (Approve). Only Ask types, because asking is typing.
+- The journey's closing screen ("Likes don't pay. Now you know what did." with two buttons) was removed; the route ends on Track and the
+  wire enters this section from the left, like every stair of the road. The intro now takes about twice as much scroll and holds.

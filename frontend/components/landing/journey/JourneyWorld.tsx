@@ -2,8 +2,7 @@
 // Pure markup, no motion. Journey.tsx moves it (animated tree) or lays it out as a list (phones, reduced motion);
 // each beat's scene (find.tsx, reach.tsx, agree.tsx, track.tsx) drives its card from a local progress `m`.
 // Contract: every animated piece has data-r="<name>" (unique inside its beat, or a list), found with root.querySelector.
-import type { ReactNode } from "react";
-import { BEATS, JOURNEY } from "./content";
+import { BEATS } from "./content";
 import { Cursor, type BeatVariant } from "./parts";
 
 /** the copy of one beat: headline, one sentence, and a handwritten line with a double underline; the step number stands left of it */
@@ -40,12 +39,5 @@ export function BeatBlock({ i, bv }: { i: number; bv: BeatVariant }) {
     </div>
   );
 }
-
-export const Closing = ({ cta }: { cta: ReactNode }) => (
-  <div className="jn-closing" data-r="closing">
-    <h2 data-r="cl1"><span className="l">{JOURNEY.endParts[0]}</span>{" "}<span className="r">{JOURNEY.endParts[1]}</span></h2>
-    <div className="btns" data-r="cl2">{cta}</div>
-  </div>
-);
 
 export { Header } from "./JourneyHeader";
