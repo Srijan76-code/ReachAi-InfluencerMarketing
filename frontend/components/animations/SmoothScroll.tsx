@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { setLenis } from "@/lib/lenis-ref";
 
 // Smooth scrolling for marketing pages only (landing, pricing). Don't wrap app pages: tables,
 // dialogs and side panels scroll on their own. If something inside must scroll natively, give it
@@ -19,10 +20,14 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!enabled) return;
-    const update = (time: number) => lenisRef.current?.lenis?.raf(time * 1000);
+    const update = (time: number) => {
+      const l = lenisRef.current?.lenis;
+      setLenis(l ?? null);
+      l?.raf(time * 1000);
+    };
     gsap.ticker.add(update, false, true);     // first in the frame: Lenis moves the page, then every scene reads that scroll in the same tick
     gsap.ticker.lagSmoothing(0);
-    return () => gsap.ticker.remove(update);
+    return () => { gsap.ticker.remove(update); setLenis(null); };
   }, [enabled]);
 
   if (!enabled) return <>{children}</>;

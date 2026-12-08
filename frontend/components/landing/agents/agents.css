@@ -1,6 +1,6 @@
 /* "Use ReachAI from the AI you already use". Markup and motion: AgentsStory.tsx, the product moments: Moments.tsx. Research: docs/plans/use-it-from-your-ai-design-research.md.
    One layout for every step: photo full bleed with the founder in the right third; the words in the left third on one edge (107px of the
-   1280 canvas = 1/12); a soft gradient only behind the words. Type sizes: the headline (60), the sentence (19), the label and the card (15),
+   1280 canvas = 1/12); a soft gradient only behind the words. Type sizes (smaller, owner Dec 8): the headline (40), the sentence and the label and the card (15),
    with 13 for the card's quiet details. Colours: white at 95% for headlines, 72% for sentences, nothing in colour. */
 
 .ax {
@@ -42,21 +42,47 @@
 
 /* one scene per step: the photo, and the words on the canvas */
 .ax .lab-scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
-.ax .lab-ph { position: absolute; inset: 0; background: #000 72% 40% / cover no-repeat; will-change: transform, opacity, filter; }
-/* the desk photo: anchored left so the laptop stays clear of the card */
-.ax .lab-ph.p0 { background-position: 0 40%; }
+.ax .lab-ph { position: absolute; inset: 0; overflow: hidden; background: #000; will-change: transform, opacity, filter; }
+/* the photo's own box (sized in JS to cover the stage); its light, rain and steam are placed in fractions of it */
+.ax .lab-plate { position: absolute; will-change: transform; }
+.ax .lab-img { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+/* a pool of light: overlay keeps black black, so only her lit face and hands brighten */
+.ax .lab-glow { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; mix-blend-mode: overlay; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(235, 240, 250, 0.9), rgba(235, 240, 250, 0.35) 45%, rgba(235, 240, 250, 0) 100%); }
+.ax .lab-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* the gradient lives only behind the words (left), plus a little shade at the bottom; never a flat overlay */
 .ax .lab-ph::after { content: ""; position: absolute; inset: 0;
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.6) 24%, rgba(0, 0, 0, 0.24) 44%, rgba(0, 0, 0, 0) 60%),
     linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 30%); }
 
-.ax .lab-words { position: absolute; left: 107px; top: 112px; width: 460px; }
+.ax .lab-words { position: absolute; left: 107px; top: 150px; width: 400px; }
 .ax .lab-label { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ax-ink); }
 .ax .lab-label b { font-weight: 500; color: var(--ax-quiet); margin-right: 12px; font-variant-numeric: tabular-nums; }
-.ax .lab-title { margin-top: 16px; font-size: 60px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; color: var(--ax-ink); }
-.ax .lab-sub { margin-top: 20px; max-width: 400px; font-size: 19px; line-height: 28px; color: var(--ax-sub); text-wrap: pretty; }
-.ax .lab-card { position: relative; width: 340px; margin-top: 32px; }
+.ax .lab-title { margin-top: 14px; font-size: 40px; line-height: 1.08; font-weight: 500; letter-spacing: -0.035em; color: var(--ax-ink); }
+.ax .lab-sub { margin-top: 14px; max-width: 360px; font-size: 15px; line-height: 23px; color: var(--ax-sub); text-wrap: pretty; }
+.ax .lab-card { position: relative; width: 340px; margin-top: 28px; }
+
+/* the autoplay control: bottom centre, on the page's middle axis, clear of the words and of her; pause, and one bar per step that fills as the step plays */
+.ax .lab-ui { z-index: 20; pointer-events: none; }
+.ax .lab-ctrl { position: absolute; left: 50%; translate: -50% 0; bottom: 36px; display: flex; align-items: center; gap: 8px; opacity: 0; }
+.ax .lab-ctrl button { border: 0; padding: 0; background: none; color: var(--ax-ink); cursor: pointer; }
+.ax .lab-ctrl .pp { display: grid; place-items: center; width: 28px; height: 28px; margin-right: 4px; border-radius: 50%;
+  background: rgba(241, 238, 230, 0.1); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.16); backdrop-filter: blur(12px); }
+.ax .lab-ctrl .bar { position: relative; width: 28px; height: 28px; }
+.ax .lab-ctrl .bar::before, .ax .lab-ctrl .bar i { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; border-radius: 2px; }
+.ax .lab-ctrl .bar::before { background: rgba(241, 238, 230, 0.2); }
+.ax .lab-ctrl .bar i { background: var(--ax-ink); transform: scaleX(0); transform-origin: 0 50%; }
+.ax .lab-ctrl button:focus-visible { outline: 2px solid var(--ax-ink); outline-offset: 2px; border-radius: 6px; }
+
+/* the version picker (development, or ?versions): compare the life of each photo and the change between photos */
+.ax .lab-picker { position: absolute; z-index: 30; left: 16px; top: 12px; display: grid; gap: 2px; padding: 6px 8px; border-radius: 14px; font-size: 12px; line-height: 1;
+  background: rgba(14, 14, 13, 0.78); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.14); backdrop-filter: blur(14px); color: var(--ax-sub); }
+.ax .lab-picker button { border: 0; padding: 5px 7px; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.ax .lab-picker button[aria-pressed="true"] { background: rgba(241, 238, 230, 0.92); color: #0a0a0a; }
+.ax .lab-picker .hd { justify-self: start; color: var(--ax-ink); font-weight: 500; }
+.ax .lab-picker .row { display: flex; align-items: center; gap: 2px; }
+.ax .lab-picker .nm { width: 64px; color: var(--ax-quiet); }
 .ax .lab-go { margin-top: 24px; }
 
 /* ================= the product moments (Moments.tsx): each its own small design, on dark glass ================= */
@@ -151,8 +177,8 @@
   -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
 .ax .ax-band .tx { position: relative; max-width: 640px; margin: -56px auto 0; padding: 0 24px; }
 .ax .ax-band .no { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ax-sub); font-variant-numeric: tabular-nums; }
-.ax .ax-band h3 { margin-top: 12px; font-size: clamp(32px, 8vw, 44px); font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; color: var(--ax-ink); }
-.ax .ax-band .ds { margin-top: 12px; font-size: 17px; line-height: 26px; color: var(--ax-sub); }
+.ax .ax-band h3 { margin-top: 10px; font-size: 30px; font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; color: var(--ax-ink); }
+.ax .ax-band .ds { margin-top: 10px; font-size: 15px; line-height: 23px; color: var(--ax-sub); }
 .ax .ax-band .lab-card { margin-top: 28px; }
 .ax .ax-band .go { margin-top: 24px; }
 .ax .ax-stack .tk path { stroke-dashoffset: 0 !important; }
