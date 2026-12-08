@@ -1,7 +1,7 @@
 "use client";
 
 // "Use ReachAI from the AI you already use". Designed from the research in docs/plans/use-it-from-your-ai-design-research.md; the owner
-// chose the "Focus" animation of four (Dec 8).
+// chose the "Focus" animation of four for the words (Dec 8).
 //
 // The intro follows the journey straight after its last step (owner, Dec 8: no closing screen in between). Like every stair of the
 // road above, the wire runs in from the LEFT: as the black stage rises it is drawn across from the left edge and plugs into the first
@@ -11,7 +11,8 @@
 // left third on one shared edge (1/12 of the width): a small label, a two-line headline, one sentence and the step's product moment
 // under it (Moments.tsx, each its own small animation), then empty dark space between the words and her.
 //
-// The photos live (ambient.ts): light on her face answers the moment beside it, rain, steam, dust, a slow breath and push-in.
+// The photos live (ambient.ts): each breathes and pushes in slowly; the last has rain on the window and steam from the coffee.
+// Between photos the new one is uncovered left to right by a soft edge ("light sweep"), the owner's pick of three (Dec 8).
 //
 // It plays by itself (owner, Dec 8): once the stage is pinned, the page moves on slowly on its own, faster while a step changes and
 // slower while a finished moment can be read; scrolling adds to it, so a fast scroller goes fast. Scrolling up, or the pause button,
@@ -24,7 +25,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { getLenis } from "@/lib/lenis-ref";
 import { clamp, seg, vis } from "../journey/anim";
 import { JOURNEY_DESKTOP } from "../journey/JourneyHeader";
-import { DEFAULTS, GLOWS, TRANSITIONS, VARIANTS, createLife, type Life, type Picks } from "./ambient";
+import { createLife } from "./ambient";
 import { INTRO, LAB, N, PHOTOS, pad } from "./content";
 import { osmo, out, sm } from "./ease";
 import { Moment, animateMoment } from "./Moments";
@@ -51,9 +52,6 @@ const PAUSE_ON_INPUT = 2.5;                       // seconds the autoplay waits 
 const DIM = [70, 69, 65], INK = [241, 238, 230];
 const mixc = (t: number) => `rgb(${DIM.map((d, i) => Math.round(d + (INK[i] - d) * t)).join(",")})`;
 const blur = (px: number) => (px > 0.05 ? `blur(${px.toFixed(2)}px)` : "none");
-const STORE = "ax-picks";
-/** the version picker shows in development, or with ?versions in the address */
-const showPicker = () => process.env.NODE_ENV === "development" || (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("versions"));
 
 /** autoplay speed at s */
 function speedAt(s: number) {
@@ -68,32 +66,17 @@ function speedAt(s: number) {
 
 export function AgentsStory() {
   const root = useRef<HTMLElement>(null);
-  const [picks, setPicks] = useState<Picks>(DEFAULTS);
   const [playing, setPlaying] = useState(true);
-  const [lab, setLab] = useState(false);
-  const picksRef = useRef<Picks>(DEFAULTS);
   const playRef = useRef(true);
-  const dirty = useRef(false);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      setLab(showPicker());
       // ?autoplay=0 starts it paused (for checking frames by hand)
       if (new URLSearchParams(window.location.search).get("autoplay") === "0") setPlaying(false);
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORE) || "null") as Picks | null;
-        if (saved?.scenes?.length === N && saved.transition) setPicks(saved);
-      } catch { /* a broken saved choice just means the defaults */ }
     });
     return () => cancelAnimationFrame(id);
   }, []);
-  useEffect(() => { picksRef.current = picks; dirty.current = true; }, [picks]);
   useEffect(() => { playRef.current = playing; }, [playing]);
-
-  const choose = (next: Picks) => {
-    setPicks(next);
-    try { localStorage.setItem(STORE, JSON.stringify(next)); } catch { /* private mode */ }
-  };
 
   useGSAP(
     () => {
@@ -116,7 +99,7 @@ export function AgentsStory() {
             el: sc,
             ph: sc.querySelector<HTMLElement>("[data-ph]")!,
             plate,
-            life: createLife(k, plate, sc.querySelector<HTMLCanvasElement>("[data-fx]")!, Array.from(sc.querySelectorAll<HTMLElement>("[data-glow]"))) as Life,
+            life: createLife(k, plate, sc.querySelector<HTMLCanvasElement>("[data-fx]")),
             lines: Array.from(sc.querySelectorAll<HTMLElement>("[data-mline]")),
             sub: sc.querySelector<HTMLElement>("[data-sub]")!,
             card: sc.querySelector<HTMLElement>("[data-card]")!,
@@ -160,7 +143,6 @@ export function AgentsStory() {
         const localOf = (j: number, s: number) => seg(s, T[j] - TW / 2, j < N - 1 ? T[j + 1] + TW / 2 : S_END);
 
         const render = (s: number) => {
-          const tr = picksRef.current.transition;
           // ---------- intro: the wire comes in from the left, plugs into the "U", and the light runs through the title ----------
           const d = osmo(seg(s, WIRE[0], WIRE[1]));
           const gone = out(seg(s, GONE[0], GONE[1]));
@@ -190,25 +172,13 @@ export function AgentsStory() {
             sc.on = a > 0.001 && an < 0.999;
             vis(sc.el, sc.on);
             if (!sc.on) return;
-            // the change of photo, in the chosen version
-            const dimOld = an > 0.001 ? `brightness(${(1 - 0.45 * an).toFixed(3)})` : "none";
-            if (tr === "sweep") {
-              // the new photo is uncovered by a soft edge of light moving left to right, like the wire
-              const p = a * 130 - 15;
-              sc.ph.style.opacity = a > 0 ? "1" : "0";
-              sc.ph.style.maskImage = a < 0.999 ? `linear-gradient(90deg, #000 ${p.toFixed(1)}%, transparent ${(p + 15).toFixed(1)}%)` : "none";
-              sc.ph.style.transform = `scale(${(1.02 - 0.02 * a).toFixed(4)})`;
-            } else if (tr === "dolly") {
-              // the camera moves: the old photo pushes on past us, the new one settles in from further back
-              sc.ph.style.maskImage = "none";
-              sc.ph.style.opacity = (a * (1 - 0.5 * an)).toFixed(3);
-              sc.ph.style.transform = `scale(${(1.14 - 0.14 * a + 0.12 * an).toFixed(4)})`;
-            } else {
-              sc.ph.style.maskImage = "none";
-              sc.ph.style.opacity = a.toFixed(3);
-              sc.ph.style.transform = `scale(${(1.04 - 0.04 * a).toFixed(4)})`;
-            }
-            sc.ph.style.filter = dimOld;
+            // the change of photo (owner's pick, Dec 8): the new one is uncovered by a soft edge moving left to right, like the wire
+            // (a narrow soft edge, and the old photo goes dark as the edge passes, so her two faces never show at once)
+            const p = a * 120 - 10;
+            sc.ph.style.opacity = "1";
+            sc.ph.style.maskImage = a < 0.999 ? `linear-gradient(90deg, #000 ${p.toFixed(1)}%, transparent ${(p + 10).toFixed(1)}%)` : "none";
+            sc.ph.style.transform = `scale(${(1.02 - 0.02 * a).toFixed(4)})`;
+            sc.ph.style.filter = an > 0.001 ? `brightness(${(1 - 0.9 * an).toFixed(3)})` : "none";
 
             // the words pull into focus one after another, and all leave together before the next photo
             const inAt = (k: number) => out(seg(s, Tj + 0.02 + k * 0.06, Tj + 0.36 + k * 0.06));
@@ -276,9 +246,9 @@ export function AgentsStory() {
           prevT = t;
           const s = clamp(-track.getBoundingClientRect().top / vhNow(), -1.1, S_END + 1.3);
           if (!Number.isFinite(s)) return;
-          if (s !== last || dirty.current) { last = s; dirty.current = false; render(s); }
+          if (s !== last) { last = s; render(s); }
           // the photos keep living between scrolls
-          scenes.forEach((sc, j) => { if (sc.on) sc.life.draw(t, dt, fOf(j, s), localOf(j, s), picksRef.current.scenes[j]); });
+          scenes.forEach((sc, j) => { if (sc.on) sc.life.draw(t, dt, localOf(j, s)); });
           advance(s, dt);
         };
         const refresh = () => { measure(); last = NaN; tick(); };
@@ -332,10 +302,7 @@ export function AgentsStory() {
                 <div className="lab-ph" data-ph>
                   <div className="lab-plate" data-plate>
                     <div className="lab-img" style={{ backgroundImage: `url(${PHOTOS[i]})` }} />
-                    {GLOWS[i].map((g, k) => (
-                      <i key={k} className="lab-glow" data-glow style={{ left: `${g.at[0] * 100}%`, top: `${g.at[1] * 100}%`, width: `${g.r * 200}%` }} />
-                    ))}
-                    <canvas className="lab-fx" data-fx />
+                    {i === N - 1 && <canvas className="lab-fx" data-fx />}
                   </div>
                 </div>
                 <div className="lab-canvas">
@@ -364,7 +331,6 @@ export function AgentsStory() {
               </div>
             </div>
 
-            {lab && <Picker picks={picks} onChange={choose} />}
           </div>
         </div>
       </div>
@@ -372,31 +338,3 @@ export function AgentsStory() {
   );
 }
 
-/** compare versions of each step's photo life and of the change between photos (development only, or ?versions) */
-function Picker({ picks, onChange }: { picks: Picks; onChange: (p: Picks) => void }) {
-  const [open, setOpen] = useState(true);
-  return (
-    <div className="lab-picker">
-      <button type="button" className="hd" onClick={() => setOpen((o) => !o)}>Versions {open ? "−" : "+"}</button>
-      {open && (
-        <>
-          {VARIANTS.map((vs, j) => (
-            <div key={j} className="row">
-              <span className="nm">{LAB[j].label}</span>
-              {vs.map((v) => (
-                <button key={v.id} type="button" aria-pressed={picks.scenes[j] === v.id}
-                  onClick={() => onChange({ ...picks, scenes: picks.scenes.map((x, i) => (i === j ? v.id : x)) })}>{v.name}</button>
-              ))}
-            </div>
-          ))}
-          <div className="row">
-            <span className="nm">Change</span>
-            {TRANSITIONS.map((v) => (
-              <button key={v.id} type="button" aria-pressed={picks.transition === v.id} onClick={() => onChange({ ...picks, transition: v.id })}>{v.name}</button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
