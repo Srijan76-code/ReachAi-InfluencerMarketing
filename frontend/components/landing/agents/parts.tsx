@@ -6,8 +6,8 @@ import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { clamp, seg, typeInto, vis } from "../journey/anim";
-import { ASK, AX, CONNECT, HUB, MORNING, N, STEPS, pad, type Row } from "./content";
-import { Tick } from "./icons";
+import { AX, INTRO, LAB, N, PHOTOS, pad } from "./content";
+import { Moment } from "./Moments";
 
 export const sm = (t: number) => t * t * (3 - 2 * t);
 
@@ -57,64 +57,24 @@ export function StartButton({ className = "lp-btn" }: { className?: string }) {
   );
 }
 
-function RowEl({ r }: { r: Row }) {
-  const who = r.who === "ai" ? "Your AI" : r.who === "you" ? "You" : "";
-  return (
-    <div className={`ax-row ${r.who ?? "name"}`}>
-      <span className="w">{who}</span>
-      <span className="t"><span>{r.text}</span>{r.tick && <Tick />}</span>
-    </div>
-  );
-}
-
-/** Phones, tablets, reduced motion: the finished story as a plain stack. On desktop it is what screen readers read. */
+/** Phones, tablets, reduced motion: the finished story as a plain stack (photo on top, words and the card under it).
+ *  On desktop it is what screen readers read. */
 export function AgentsStack() {
   return (
     <div className="ax-stack">
-      <div className="lp-container">
-        <div className="ax-hdr">
-          <h2 id="ax-title" className="ax-h">{AX.title.join(" ")}</h2>
-          <p className="ax-ssub">{AX.sub}</p>
-        </div>
+      <div className="ax-hdr">
+        <h2 id="ax-title" className="ax-h">{INTRO.title.join(" ")}</h2>
+        <p className="ax-ssub">{INTRO.sub}</p>
       </div>
-      {STEPS.map((st, i) => (
-        <div key={st.key} className={`ax-band b${i}`}>
-          <div className="lp-container">
-            <p className="no">{pad(i + 1)} / {pad(N)}</p>
-            <h3>{st.name}</h3>
-            <p className="ds">{st.text}</p>
-            {i === 0 && (
-              <>
-                <p className="ax-big">{CONNECT.prompt}</p>
-                <div className="ax-rows">{CONNECT.rows.map((r) => <RowEl key={r.text} r={r} />)}</div>
-                <p className="ax-note">{CONNECT.note}</p>
-              </>
-            )}
-            {i === 1 && (
-              <>
-                <ul className="names">{[...HUB.left, ...HUB.right].map((a) => <li key={a.name}>{a.name}</li>)}</ul>
-                <p className="ax-note">{HUB.line}</p>
-              </>
-            )}
-            {i === 2 && (
-              <>
-                <p className="ax-big">{ASK.prompt}</p>
-                <div className="ax-rows">{ASK.rows.map((r) => <RowEl key={r.text} r={r} />)}</div>
-                <p className="ax-end">{ASK.end}</p>
-              </>
-            )}
-            {i === 3 && (
-              <>
-                <p className="ax-who" style={{ marginTop: 24 }}>{MORNING.head}</p>
-                {MORNING.events.map((e) => (
-                  <div key={e.time} className="ev"><span className="tm">{e.time}</span><span>{e.text}</span></div>
-                ))}
-                <p className="cnt"><b>3</b>{MORNING.counter}</p>
-                <p className="ax-note" style={{ marginTop: 8 }}>{MORNING.honest}</p>
-                <p className="cl">{MORNING.close}</p>
-                <div className="go"><StartButton /></div>
-              </>
-            )}
+      {LAB.map((st, i) => (
+        <div key={st.label} className="ax-band">
+          <div className="ph" style={{ backgroundImage: `url(${PHOTOS[i]})` }} aria-hidden />
+          <div className="tx">
+            <p className="no">{pad(i + 1)} {st.label}</p>
+            <h3>{st.title.join(" ")}</h3>
+            <p className="ds">{st.sub}</p>
+            <div className="lab-card"><div className="cbg" /><div className="cin"><Moment k={i} /></div></div>
+            {i === N - 1 && <div className="go"><StartButton /></div>}
           </div>
         </div>
       ))}
