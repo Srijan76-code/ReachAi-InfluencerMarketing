@@ -23,3 +23,6 @@ What this section is for: a founder who has never heard of "MCP" should understa
 
 ## Where it lives
 `frontend/components/landing/agents/` (`AgentsStory.tsx`, `content.ts`, `icons.tsx`, `agents.css`). The wire from the journey's road goes through `journey/Journey.tsx` (the `jn-drop` path) and lands on the lit "I" of "ReachAI" in the black title.
+
+## Dec 8 redesign: the layered slider
+The owner replaced the dial-and-list stage with the **Osmo layered image slider** (osmo.supply/demo/layered-image-slider), in dark, minimal form. What was kept from the slider: one progress value drives every layer; the same easing (`cubic-bezier(.625, .05, 0, 1)`); images as full-bleed backgrounds that crossfade; big words that slide by a fixed step with the neighbours at 40%; text in front sliding a shorter way (different speeds). What changed: the progress comes from scroll (runs backwards, no timer, no arrows), there is no image card in front, and the first word is where the road's wire plugs in. The wire lands on the last letter of **Connect**; the power then runs back through the word. Images: `docs/plans/use-it-from-your-ai-images.md`.

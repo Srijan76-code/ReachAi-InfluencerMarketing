@@ -1,64 +1,81 @@
 "use client";
 
-// "Use ReachAI from the AI you already use" (owner, Dec 5, 2026). The black section after the journey. It is built like the problem and fix
-// scene (docs/DESIGN_SYSTEM.md §5): a tall track, a position:sticky stage (no ScrollTrigger pin), ONE scroll clock, and every part a pure function
-// of it, drawn in the GSAP ticker right after Lenis, so it runs backwards and nothing can disagree. Research and the owner's picks:
-// docs/plans/use-it-from-your-ai-research.md.
+// "Use ReachAI from the AI you already use". The black section after the journey, built on the layered image slider from Osmo
+// (osmo.supply/demo/layered-image-slider), rebuilt for a dark, minimal page and driven by scroll instead of a click or a timer.
 //
-// 1 The runway (in normal flow, black): the title as a giant poster in dim greys. The road's wire comes down from the light page above (the
-//   journey draws its first part, this draws the rest) and plugs into one letter, the last I of "ReachAI", which is the only letter that lights.
-// 2 The stage (pinned): top left the label and the promise, top right "01 / 04", left a dial (a ring of ticks that fills over the whole story, an
-//   icon that swaps per step) with the list of four steps that scrolls beside it (the active one bright with its sentence, the rest dim); right,
-//   the scene of the step drawn straight on the black, no card: 1 Connect (your line typed, the AI's answers), 2 Any AI (plain names, hairlines,
-//   one lit at a time), 3 Ask (your sentence, then a transcript with ticks), 4 Approve (the night's drafts, "Drafts need your OK" counting 1 2 3,
-//   Start free last). The WHOLE background changes per step: four lights in greys (a cone from the top, two side lights, a floor light, the moon),
-//   crossfaded in painter's order so there is never a dip to black.
-// The stage is a 1280 x 720 design space scaled by --k; the lights fill the whole screen. Phones, tablets under 1180px and reduced motion get
-// the plain stack of the finished story (.ax-stack); on desktop that stack is what screen readers read.
+// What it copies from the slider: ONE progress value (c, 0 to 3) drives every layer, through the same easing (cubic-bezier .625 .05 0 1).
+// The background images crossfade; the big words slide by offset x step (half the width) with the neighbours dimmed to 40%; the light text in
+// front slides a shorter way, so the layers move at different speeds. What it changes: the progress comes from scroll (so it runs backwards and
+// never jumps), there is no image card in front, and each step's own words are typed and drawn on the clock before the next step slides in.
+//
+// The stage is a sticky panel inside a tall track (no ScrollTrigger pin) and ONE scroll clock s (screens since the stage pinned) feeds a
+// pure render(s), drawn in the GSAP ticker right after Lenis. While the stage is still scrolling in (s from -1 to 0) the wire from the road
+// above is drawn into it and lands on the last letter of "Connect", the only letter that lights; then the power runs back through the word.
+// The stage is a 1280 x 720 design space scaled by --k; the images fill the whole screen. Phones, tablets under 1180px and reduced motion get
+// the plain stack of the finished story (.ax-stack); on desktop that stack is what screen readers read. Research and the owner's picks:
+// docs/plans/use-it-from-your-ai-research.md. The image prompts: docs/plans/use-it-from-your-ai-images.md.
 import { Fragment, useRef } from "react";
 import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { clamp, eq, seg, typeInto, vis } from "../journey/anim";
+import { clamp, seg, typeInto, vis } from "../journey/anim";
 import { JOURNEY_DESKTOP } from "../journey/JourneyHeader";
 import { ASK, AX, CONNECT, HUB, MORNING, N, STEPS, pad, type Row } from "./content";
-import { StepIcon, Tick } from "./icons";
+import { Tick } from "./icons";
 import "./agents.css";
 
 const W = 1280, H = 720;
-const CY = 390;                                   // the centre line of the left list, the dial and the scene
-
-/** round to 2 decimals so the server and the browser print the same SVG numbers (no hydration warning) */
-const rd = (n: number) => Math.round(n * 100) / 100;
+const FS = 168;                                   // the big word's size on the design canvas
+const STEP = 760;                                 // how far a neighbouring word sits (Osmo: half the width; wider here so words never read as one phrase)
+const NEIGHBOUR = 0.4;                            // and how bright (Osmo: 0.4)
+const FRONT = 80;                                 // the light text in front slides a shorter way than the words
 
 /** where each step starts, in screens of scroll since the stage pinned; the story ends at S_END and the stage lets go at once */
-const B = [0, 2.0, 4.1, 6.7];
-const S_END = 9.3;
-const CL = [1.4, 1.5, 2.0, 2.1];                  // how long each step's own content plays, in screens
-const OFF = 0.2;                                  // it starts this long after the step starts, once the new light has come in
-const FADE = 0.3;                                 // half the width of a light's crossfade, and of the list's move
+const B = [0, 1.9, 3.8, 5.9];
+const CL = [1.1, 1.2, 1.5, 1.6];                  // how long each step's own words play, in screens
+const OFF = [0.1, 0.2, 0.2, 0.2];                 // they start this long after the step starts, once the slide has settled
+const S_END = 8.1;
+const HALF = 0.3;                                 // half the width of a slide, in screens
 
 // every typed or faded piece of a scene has a window [a, b] of the step's own progress f (0 to 1)
-const CW = { prompt: [0, 0.36], rows: [[0.4, 0.54], [0.57, 0.76], [0.79, 0.9]], note: [0.94, 1] } as const;
-const AW = { prompt: [0, 0.18], end: [0.95, 1] } as const;
+const CW = { prompt: [0, 0.4], rows: [[0.46, 0.6], [0.64, 0.8], [0.84, 0.94]], note: [0.94, 1] } as const;
+const AW = { prompt: [0, 0.2], end: [0.96, 1] } as const;
 const askRow = (i: number) => [0.2 + i * 0.095, 0.2 + i * 0.095 + 0.08] as const;
 const MW = { head: [0, 0.05], events: [[0.06, 0.22], [0.26, 0.42], [0.46, 0.62]], cnt: [0.2, 0.22], hon: [0.66, 0.76], close: [0.8, 0.9], go: [0.92, 1] } as const;
 const HUB_FROM = 0.04, HUB_SLOT = 0.14;           // six agents, 0.14 of the step each
 
 const sm = (t: number) => t * t * (3 - 2 * t);
-const TICKS = 72;
 
-// the hub (scene coordinates, 712 wide): the ReachAI chip in the middle, three names each side, a hairline from each name into the chip
-const HX = 348, HY = CY, CHIP = 120;
-const AGENT_Y = [HY - 140, HY, HY + 140];
-const PORT_Y = [HY - 24, HY, HY + 24];
-const LEFT_EDGE = 172, RIGHT_EDGE = 524;
-const lineL = (i: number) => `M${LEFT_EDGE} ${AGENT_Y[i]}H${HX - 60 - 88}C${HX - 60 - 44} ${AGENT_Y[i]} ${HX - 60 - 44} ${PORT_Y[i]} ${HX - 60} ${PORT_Y[i]}`;
-const lineR = (i: number) => `M${RIGHT_EDGE} ${AGENT_Y[i]}H${HX + 60 + 88}C${HX + 60 + 44} ${AGENT_Y[i]} ${HX + 60 + 44} ${PORT_Y[i]} ${HX + 60} ${PORT_Y[i]}`;
+/** Osmo's easing, CustomEase "M0,0 C0.625,0.05 0,1 1,1" = cubic-bezier(.625, .05, 0, 1) */
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const X = (t: number) => 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+  const Y = (t: number) => 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 24; i++) { if (X(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return Y(t);
+  };
+}
+const osmo = bezier(0.625, 0.05, 0, 1);
+
+// the hub (design canvas coordinates): the ReachAI chip in the middle, three names each side, a hairline from each name into the chip
+const HX = W / 2, HY = 516, CHIP = 96;
+const AGENT_Y = [HY - 68, HY, HY + 68];
+const PORT_Y = [HY - 18, HY, HY + 18];
+const lineL = (i: number) => `M494 ${AGENT_Y[i]}H512C552 ${AGENT_Y[i]} 552 ${PORT_Y[i]} ${HX - CHIP / 2} ${PORT_Y[i]}`;
+const lineR = (i: number) => `M786 ${AGENT_Y[i]}H768C728 ${AGENT_Y[i]} 728 ${PORT_Y[i]} ${HX + CHIP / 2} ${PORT_Y[i]}`;
 
 /** which agent is lit in slot k: they alternate sides, so the pulse bounces left, right, left... */
 const slotAgent = (k: number) => ({ side: k % 2 === 0 ? ("l" as const) : ("r" as const), i: Math.floor(k / 2) });
+
+// the first word: the wire lands on the top of its last letter. T_H is that letter's height above the baseline, T_STEM where its stem sits.
+const T_H = 0.62, T_STEM = -0.02;
+const PLUG_AT = 0.62;                              // the letter is this far down the screen at the moment of contact
+const DIM = [107, 105, 99], INK = [241, 238, 230];
+const mixc = (t: number) => `rgb(${DIM.map((d, i) => Math.round(d + (INK[i] - d) * t)).join(",")})`;
 
 function StartButton() {
   return (
@@ -70,11 +87,11 @@ function StartButton() {
 }
 
 /** a row of the transcript. Live: the text is typed by the clock (data-ty), the tick draws itself after it. Stack: all of it, finished. */
-function RowEl({ r, win, live }: { r: Row; win?: readonly [number, number]; live: boolean }) {
-  const who = r.who === "ai" ? "Your AI" : r.who === "you" ? "You" : "";
+function RowEl({ r, win, live, plain }: { r: Row; win?: readonly [number, number]; live: boolean; plain?: boolean }) {
+  const who = plain ? "" : r.who === "ai" ? "Your AI" : r.who === "you" ? "You" : "";
   return (
-    <div className={`ax-row ${r.who ?? "name"}`} {...(live && win ? { "data-a": win[0], "data-b": win[1] } : {})}>
-      <span className="w">{who}</span>
+    <div className={`ax-row ${plain ? "name" : (r.who ?? "name")}`} {...(live && win ? { "data-a": win[0], "data-b": win[1] } : {})}>
+      {!plain && <span className="w">{who}</span>}
       <span className="t"><span {...(live ? { "data-ty": "", "data-text": r.text } : {})}>{live ? "" : r.text}</span>{r.tick && <Tick />}</span>
     </div>
   );
@@ -88,20 +105,18 @@ export function AgentsStory() {
       const mm = gsap.matchMedia();
       mm.add(JOURNEY_DESKTOP, () => {
         const el = root.current!;
-        const runway = el.querySelector<HTMLElement>("[data-runway]")!;
-        const poster = runway.querySelector<HTMLElement>("[data-poster]")!;
-        const lit = runway.querySelector<HTMLElement>("[data-lit]")!;
-        const probe = runway.querySelector<HTMLElement>("[data-probe]")!;
-        const wire = runway.querySelector<SVGPathElement>("[data-wire]")!;
         const track = el.querySelector<HTMLElement>("[data-track]")!;
         const stage = el.querySelector<HTMLElement>("[data-stage]")!;
+        const wire = stage.querySelector<SVGPathElement>("[data-wire]")!;
         const bgs = Array.from(stage.querySelectorAll<HTMLElement>(".ax-bg"));
+        const titles = Array.from(stage.querySelectorAll<HTMLElement>("[data-title]"));
+        const letters = Array.from(titles[0].querySelectorAll<HTMLElement>("[data-l]"));
+        const lit = titles[0].querySelector<HTMLElement>("[data-lit]")!;
+        const probe = titles[0].querySelector<HTMLElement>("[data-probe]")!;
+        const chrome = Array.from(stage.querySelectorAll<HTMLElement>("[data-chrome]"));
+        const fill = stage.querySelector<HTMLElement>("[data-fill]")!;
         const scenes = Array.from(stage.querySelectorAll<HTMLElement>("[data-sc]"));
-        const items = Array.from(stage.querySelectorAll<HTMLElement>("[data-item]"));
-        const dss = Array.from(stage.querySelectorAll<HTMLElement>("[data-ds]"));
         const cns = Array.from(stage.querySelectorAll<HTMLElement>("[data-cn]"));
-        const tks = Array.from(stage.querySelectorAll<SVGLineElement>("[data-t]"));
-        const ics = Array.from(stage.querySelectorAll<HTMLElement>("[data-ic]"));
 
         // typed and faded pieces of every scene
         type Block = { el: HTMLElement; a: number; b: number; ty: HTMLElement | null; text: string; tk: SVGPathElement | null };
@@ -126,58 +141,49 @@ export function AgentsStory() {
         // the morning's counter
         const digits = Array.from(scenes[3].querySelectorAll<HTMLElement>("[data-dg]"));
 
-        let SC = 1, vw = 0, vh = 0;
+        let SC = 1, vh = 0;
         const vhNow = () => Math.max(1, window.innerHeight);
         const setTrack = () => { track.style.height = `${vhNow() * (1 + S_END)}px`; };
 
-        // ---------- the wire's second half, on the runway ----------
-        let wireTop = 0, wireX = 0, slope = 0, rC = 0, litAt = 0;
-        const CAP = 0.7;                                      // Satoshi's cap height, in em: where the lit letter's stem begins
-        const PLUG_AT = 0.66;                                 // the letter is this far down the screen at the moment of contact
-        const measureRunway = () => {
-          vw = runway.clientWidth; vh = vhNow();
-          SC = Math.min(vw / W, vh / H);
-          poster.style.setProperty("--dx", "0px");
-          const rr = runway.getBoundingClientRect(), lr = lit.getBoundingClientRect(), pr = probe.getBoundingClientRect();
-          const cx = lr.left + lr.width / 2 - rr.left;
-          const dx = Math.round(vw / 2 - cx);                // move the title so the lit letter stands exactly on the wire (the page's centre line)
-          poster.style.setProperty("--dx", `${dx}px`);
-          const fs = parseFloat(getComputedStyle(poster).fontSize);
-          wireX = vw / 2;
-          wireTop = pr.bottom - rr.top - CAP * fs;           // the baseline minus the cap height
-          const rh = runway.clientHeight;
-          wire.parentElement!.setAttribute("viewBox", `0 0 ${vw} ${rh}`);
-          wire.setAttribute("d", `M${wireX} 0V${wireTop.toFixed(2)}`);
-          wire.style.strokeWidth = `${(2.5 * SC).toFixed(2)}px`;
-          rC = (1 - PLUG_AT) * vh + wireTop;                // runway scroll at which the head reaches the letter
-          slope = wireTop / rC;
-          litAt = rC;
-          poster.dataset.ready = "";
-        };
-
-        const drawRunway = () => {
-          const r = vh - runway.getBoundingClientRect().top;  // px the runway has scrolled in
-          const drawn = clamp(r * slope, 0, wireTop);
-          wire.style.strokeDasharray = `${drawn.toFixed(2)} ${(wireTop + 20).toFixed(2)}`;
-          const t = sm(seg(r, litAt, litAt + 0.22 * vh));
-          const c = (a: number, b: number) => Math.round(a + (b - a) * t);
-          lit.style.color = `rgb(${c(0x6b, 0xf1)},${c(0x69, 0xee)},${c(0x63, 0xe6)})`;
-        };
-
-        // ---------- the stage ----------
+        // ---------- measuring: where the wire must land ----------
+        let wireTop = 0, slope = 1, sC = -0.3;
         const fit = () => {
           SC = Math.min(stage.clientWidth / W, stage.clientHeight / H);
           stage.style.setProperty("--k", SC.toFixed(4));
         };
-        const lastQ = { v: -1 };
+        const measure = () => {
+          vh = vhNow();
+          // the words share one left edge, chosen so the last letter of the first word stands on the page's centre line (where the road's wire falls)
+          const cx = lit.offsetLeft + lit.offsetWidth / 2 + T_STEM * FS;
+          stage.style.setProperty("--x0", `${(W / 2 - cx).toFixed(1)}px`);
+          const sr = stage.getBoundingClientRect(), pr = probe.getBoundingClientRect();
+          const sw = stage.clientWidth;
+          wireTop = pr.bottom - sr.top - T_H * FS * SC;       // the baseline minus the letter's height
+          wire.parentElement!.setAttribute("viewBox", `0 0 ${sw} ${stage.clientHeight}`);
+          wire.setAttribute("d", `M${sw / 2} 0V${wireTop.toFixed(2)}`);
+          wire.style.strokeWidth = `${(2.5 * SC).toFixed(2)}px`;
+          const rC = (1 - PLUG_AT) * vh + wireTop;            // px the stage has scrolled in when the head reaches the letter
+          slope = wireTop / rC;
+          sC = rC / vh - 1;                                   // the same moment, as a value of s
+        };
+
         const roll = (e: HTMLElement, v: number) => {         // v: 0 in place, 1 waiting below, -1 gone above
           e.style.transform = `translateY(${(v * 100).toFixed(1)}%)`;
           e.style.opacity = String(1 - Math.min(1, Math.abs(v)));
         };
 
         const render = (s: number) => {
-          // the lights: each later one fades in over the one before it, which stays solid under it until it is fully covered
-          const al = bgs.map((_, i) => (i === 0 ? 1 : sm(seg(s, B[i] - FADE, B[i] + FADE))));
+          // ONE progress value, as in the slider: it moves 0 to 3, one whole step at a time, each through the same easing
+          let c = 0;
+          for (let j = 1; j < N; j++) c += osmo(seg(s, B[j] - HALF, B[j] + HALF));
+
+          // the wire: drawn into the stage while it scrolls in, then taken back up when the first word slides away
+          const r = vh * (1 + Math.min(s, 0));
+          const drawn = clamp(r * slope, 0, wireTop) * (1 - sm(seg(c, 0, 0.45)));
+          wire.style.strokeDasharray = `${drawn.toFixed(2)} ${(wireTop + 20).toFixed(2)}`;
+
+          // the images: each later one fades in over the one before it, which stays solid under it until it is fully covered
+          const al = bgs.map((_, i) => (i === 0 ? sm(seg(s, -0.3, 0.2)) : osmo(seg(s, B[i] - HALF, B[i] + HALF))));
           bgs.forEach((bg, i) => {
             const covered = al.slice(i + 1).some((x) => x >= 0.999);
             const on = al[i] > 0.001 && !covered;
@@ -185,35 +191,37 @@ export function AgentsStory() {
             vis(bg, on);
           });
 
-          // the list: one number c moves 0 to 3, steadily across each boundary; everything on the left is a function of it
-          let c = 0;
-          for (let j = 1; j < N; j++) c += sm(seg(s, B[j] - FADE, B[j] + FADE));
-          items.forEach((it, i) => {
-            const d = i - c, ad = Math.abs(d);
-            it.style.transform = `translate3d(0,${(d * 136).toFixed(1)}px,0)`;
-            it.style.opacity = (ad >= 2 ? 0 : 0.5 + 0.5 * (1 - Math.min(1, ad)) - 0.5 * Math.max(0, ad - 1)).toFixed(3);
-            dss[i].style.opacity = String(clamp(1 - ad * 2.2));
-          });
+          // the chrome and the neighbouring words only appear once the stage has landed
+          const gate = sm(seg(s, -0.1, 0.25));
+          chrome.forEach((e) => { e.style.opacity = gate.toFixed(3); });
+          fill.style.transform = `scaleX(${clamp(s / (B[3] + OFF[3] + CL[3])).toFixed(4)})`;
           cns.forEach((n, i) => roll(n, i - c));
-          ics.forEach((ic, i) => { ic.style.opacity = String(clamp(1 - Math.abs(i - c) * 2.5)); });
 
-          // the dial: a ring of ticks that fills over the whole story
-          const g = clamp(s / S_END), n = g * TICKS;
-          const q = Math.floor(n * 8);
-          if (q !== lastQ.v) {
-            lastQ.v = q;
-            tks.forEach((t, i) => { t.style.opacity = (i + 1 <= n ? 0.92 : i < n ? 0.18 + 0.74 * (n - i) : 0.18).toFixed(3); });
-          }
+          // the big words: x = offset x step, the active one 1, the others 0.4, two away nothing (the slider's rule, without its wrap-around)
+          titles.forEach((t, i) => {
+            const d = i - c, ad = Math.abs(d);
+            const o = (ad <= 1 ? 1 - (1 - NEIGHBOUR) * ad : NEIGHBOUR * clamp(2 - ad)) * (i === 0 ? 1 : gate);
+            t.style.transform = `translate3d(${(d * STEP).toFixed(1)}px,0,0)`;
+            t.style.opacity = o.toFixed(3);
+            vis(t, o > 0.005);
+          });
+          // the first word: the wire lights its last letter, and the power runs back through the rest
+          const tl = sm(seg(s, sC, sC + 0.12)), q = seg(s, sC + 0.06, sC + 0.7);
+          letters.forEach((l, k) => {
+            const last = k === letters.length - 1;
+            const d0 = ((letters.length - 2 - k) / (letters.length - 2)) * 0.6;
+            l.style.color = mixc(last ? tl : sm(seg(q, d0, d0 + 0.4)));
+          });
 
-          // the scenes
+          // the light text in front: one scene per step, sliding a shorter way than the words
           scenes.forEach((sc, j) => {
-            const fin = j === 0 ? 1 : sm(seg(s, B[j] + 0.05, B[j] + 0.3));
-            const fout = j === N - 1 ? 1 : 1 - sm(seg(s, B[j + 1] - FADE, B[j + 1] - 0.05));
-            const a = fin * fout;
+            const d = j - c;
+            const a = clamp(1 - Math.abs(d) * 2.4) * (j === 0 ? gate : 1);
             sc.style.opacity = a.toFixed(3);
+            sc.style.transform = `translate3d(${(d * FRONT).toFixed(1)}px,0,0)`;
             vis(sc, a > 0.002);
             if (a <= 0.002) return;
-            const f = clamp((s - B[j] - OFF) / CL[j]);
+            const f = clamp((s - B[j] - OFF[j]) / CL[j]);
             for (const b of blocks[j]) {
               const o = sm(seg(f, b.a - 0.004, b.a + 0.02));
               b.el.style.opacity = o.toFixed(3);
@@ -223,13 +231,17 @@ export function AgentsStory() {
                 typeInto(b.ty, b.text, t);
                 b.ty.classList.toggle("typing", t > 0 && t < 1);
               }
-              if (b.tk) b.tk.style.strokeDashoffset = (1 - eq(seg(f, b.b, b.b + 0.035))).toFixed(3);
+              if (b.tk) b.tk.style.strokeDashoffset = (1 - sm(seg(f, b.b, b.b + 0.035))).toFixed(3);
             }
             if (j === 1) renderHub(f);
             if (j === 3) renderMorning(f);
           });
         };
 
+        const slotIndexOf = (key: string) => {
+          const side = key[0], i = +key.slice(1);
+          return i * 2 + (side === "l" ? 0 : 1);
+        };
         const renderHub = (f: number) => {
           const slots = 6;
           const k = clamp(Math.floor((f - HUB_FROM) / HUB_SLOT), 0, slots - 1);
@@ -247,7 +259,7 @@ export function AgentsStory() {
           hubHead.forEach((hd, key) => {
             const L = hubLen.get(key)!, isAct = started && key === `${act.side}${act.i}`;
             const t = isAct ? clamp(u / 0.7) : 0;
-            const seglen = 0.3 * L, start = -seglen + (L + seglen) * eq(t);
+            const seglen = 0.3 * L, start = -seglen + (L + seglen) * sm(t);
             hd.style.strokeDasharray = `${seglen.toFixed(1)} ${(L * 2).toFixed(1)}`;
             hd.style.strokeDashoffset = (-start).toFixed(1);
             hd.style.opacity = isAct ? String(1 - seg(u, 0.68, 0.8)) : "0";
@@ -264,37 +276,28 @@ export function AgentsStory() {
             else { capName.textContent = ""; capText.textContent = ""; }
           }
         };
-        const slotIndexOf = (key: string) => {
-          const side = key[0], i = +key.slice(1);
-          return i * 2 + (side === "l" ? 0 : 1);
-        };
 
         const renderMorning = (f: number) => {
           const ends = MW.events.map((e) => e[1]);
           digits.forEach((d, k) => {
-            const tin = eq(seg(f, ends[k] - 0.03, ends[k])), tout = k < 2 ? seg(f, ends[k + 1] - 0.03, ends[k + 1]) : 0;
+            const tin = sm(seg(f, ends[k] - 0.03, ends[k])), tout = k < 2 ? seg(f, ends[k + 1] - 0.03, ends[k + 1]) : 0;
             d.style.opacity = (tin * (1 - tout)).toFixed(3);
             d.style.transform = `translate3d(0,${((1 - tin) * 20 - tout * 20).toFixed(2)}px,0)`;
           });
         };
 
         // ---------- the clock ----------
-        let last = NaN, lastR = NaN;
+        let last = NaN;
         const tick = () => {
-          const rr = runway.getBoundingClientRect().top;
-          if (rr !== lastR && rr < vhNow() * 1.2 && rr > -runway.clientHeight - 100) { lastR = rr; drawRunway(); }
-          const vhh = vhNow();
-          const s = -track.getBoundingClientRect().top / vhh;
+          const s = clamp(-track.getBoundingClientRect().top / vhNow(), -1.1, S_END + 1.3);
           if (!Number.isFinite(s) || s === last) return;
-          if (s < -1.3 || s > S_END + 1.3) { if (Number.isNaN(last) || last >= -1.3 && last <= S_END + 1.3) { last = s; render(clamp(s, -1.3, S_END + 1.3)); } return; }
           last = s;
           render(s);
         };
 
-        const refresh = () => { setTrack(); fit(); measureRunway(); last = NaN; lastR = NaN; tick(); };
+        const refresh = () => { setTrack(); fit(); measure(); last = NaN; tick(); };
         const ro = new ResizeObserver(refresh);
         ro.observe(stage);
-        ro.observe(runway);
         let dead = false;
         void document.fonts?.ready.then(() => { if (!dead) refresh(); });
         refresh();
@@ -305,7 +308,6 @@ export function AgentsStory() {
           gsap.ticker.remove(tick);
           ro.disconnect();
           track.style.height = "";
-          delete poster.dataset.ready;
         };
       });
       return () => mm.revert();
@@ -367,120 +369,109 @@ export function AgentsStory() {
         ))}
       </div>
 
-      {/* Desktop: the runway with the wire and the poster, then the pinned scene */}
+      {/* Desktop: the stage scrolls in with the wire on it, then pins */}
       <div className="ax-live">
-        <div className="ax-runway" data-runway>
-          <svg className="ax-wire" aria-hidden preserveAspectRatio="none"><path data-wire d="M0 0V0" style={{ strokeDasharray: "0 9999" }} /></svg>
-          <h2 className="ax-poster" data-poster aria-hidden>
-            <span className="ln">Use Reach<span className="warm">A</span><span data-lit style={{ color: "var(--ax-dim)" }}>I</span><span className="probe" data-probe /> from</span>
-            <span className="ln">{AX.title[1]}</span>
-          </h2>
-        </div>
-
         <div className="ax-track" data-track>
           <div className="ax-stage" data-stage>
-            <div className="ax-bg b0" /><div className="ax-bg b1" /><div className="ax-bg b2" /><div className="ax-bg b3"><div className="moon" /></div>
+            <div className="ax-bg b0" /><div className="ax-bg b1" /><div className="ax-bg b2" />
+            <div className="ax-bg b3"><div className="moonbox"><div className="moon" /><div className="floor" /></div></div>
             <div className="ax-grain" aria-hidden />
+            <svg className="ax-wire" aria-hidden preserveAspectRatio="none"><path data-wire d="M0 0V0" style={{ strokeDasharray: "0 9999" }} /></svg>
             <div className="ax-canvas">
-              <div className="ax-head" aria-hidden>
-                <p className="ax-label">{AX.label}</p>
-                <p className="ax-sub">{AX.sub}</p>
+              <div className="ax-titles" aria-hidden>
+                {STEPS.map((st, i) => (
+                  <div key={st.key} className={`ax-t t${i}`} data-title>
+                    {i === 0
+                      ? <>{st.name.split("").map((ch, k, a) => <span key={k} data-l {...(k === a.length - 1 ? { "data-lit": "" } : {})}>{ch}</span>)}<span className="probe" data-probe /></>
+                      : st.name}
+                  </div>
+                ))}
               </div>
-              <div className="ax-count" aria-hidden>
+              <div className="ax-head" aria-hidden data-chrome>
+                <p className="ax-label">{AX.label}</p>
+                <p className="ax-sub">{AX.title.join(" ")}</p>
+              </div>
+              <div className="ax-count" aria-hidden data-chrome>
                 <span className="bar" />
                 <div className="n">
                   <span className="cur">{STEPS.map((_, i) => <span key={i} data-cn>{pad(i + 1)}</span>)}</span>
                   <span className="all">&nbsp;/ {pad(N)}</span>
                 </div>
               </div>
+              <div className="ax-prog" aria-hidden data-chrome><i data-fill /></div>
 
-              <div className="ax-dial" aria-hidden>
-                <svg viewBox="0 0 144 144">
-                  {Array.from({ length: TICKS }, (_, i) => {
-                    const a = (i / TICKS) * Math.PI * 2, major = i % (TICKS / 4) === 0, r1 = 70, r0 = major ? 58 : 64;
-                    return <line key={i} data-t className="tk" style={{ opacity: 0.18 }} x1={rd(72 + r0 * Math.sin(a))} y1={rd(72 - r0 * Math.cos(a))} x2={rd(72 + r1 * Math.sin(a))} y2={rd(72 - r1 * Math.cos(a))} />;
-                  })}
-                </svg>
-                {STEPS.map((st) => <div key={st.key} className="ic" data-ic><StepIcon k={st.key} /></div>)}
-              </div>
-              <div className="ax-list" aria-hidden>
-                {STEPS.map((st) => (
-                  <div key={st.key} className="ax-item" data-item>
-                    <span className="nm">{st.name}</span>
-                    <p className="ds" data-ds>{st.text}</p>
+              {/* 1 · Connect: your line, then your AI answers */}
+              <div className="ax-sc" data-sc>
+                <div className="ax-colL" aria-hidden>
+                  <div data-a={CW.prompt[0]} data-b={CW.prompt[1]}>
+                    <span className="ax-who">You</span>
+                    <p className="ax-big" style={{ minHeight: "3.54em" }} data-ty data-text={CONNECT.prompt} />
                   </div>
-                ))}
-              </div>
-
-              <div className="ax-scenes">
-                {/* 1 · Connect */}
-                <div className="ax-sc" data-sc>
-                  <div className="ax-col" aria-hidden>
-                    <div data-a={CW.prompt[0]} data-b={CW.prompt[1]}>
-                      <span className="ax-who">You</span>
-                      <p className="ax-big" style={{ minHeight: "3.54em" }} data-ty data-text={CONNECT.prompt} />
-                    </div>
-                    <div className="ax-rows">{CONNECT.rows.map((r, i) => <RowEl key={r.text} r={r} win={CW.rows[i]} live />)}</div>
-                    <p className="ax-note" data-a={CW.note[0]} data-b={CW.note[1]}>{CONNECT.note}</p>
-                  </div>
+                  <p className="ax-note" data-a={CW.note[0]} data-b={CW.note[1]}>{CONNECT.note}</p>
                 </div>
+                <div className="ax-colR" aria-hidden>
+                  <div className="ax-rows">{CONNECT.rows.map((r, i) => <RowEl key={r.text} r={r} win={CW.rows[i]} live />)}</div>
+                </div>
+              </div>
 
-                {/* 2 · Any AI */}
-                <div className="ax-sc" data-sc>
-                  <div className="ax-hub" aria-hidden>
-                    <svg viewBox="0 0 712 720" width={712} height={720}>
-                      <rect className="chip" x={HX - CHIP / 2} y={HY - CHIP / 2} width={CHIP} height={CHIP} rx={28} />
-                      <rect className="chip-pulse" data-pulse x={HX - CHIP / 2} y={HY - CHIP / 2} width={CHIP} height={CHIP} rx={28} style={{ transformOrigin: `${HX}px ${HY}px` }} />
-                      {[0, 1, 2].map((i) => (
-                        <Fragment key={i}>
-                          <path className="base" d={lineL(i)} /><path className="head" data-lh={`l${i}`} d={lineL(i)} style={{ opacity: 0 }} />
-                          <path className="base" d={lineR(i)} /><path className="head" data-lh={`r${i}`} d={lineR(i)} style={{ opacity: 0 }} />
-                        </Fragment>
-                      ))}
-                    </svg>
-                    <div className="chipname" style={{ left: HX - CHIP / 2, top: HY - CHIP / 2, width: CHIP, height: CHIP }}>{HUB.chip}</div>
+              {/* 2 · Any AI */}
+              <div className="ax-sc" data-sc>
+                <div className="ax-hub" aria-hidden>
+                  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
+                    <rect className="chip" x={HX - CHIP / 2} y={HY - CHIP / 2} width={CHIP} height={CHIP} rx={24} />
+                    <rect className="chip-pulse" data-pulse x={HX - CHIP / 2} y={HY - CHIP / 2} width={CHIP} height={CHIP} rx={24} style={{ transformOrigin: `${HX}px ${HY}px` }} />
                     {[0, 1, 2].map((i) => (
                       <Fragment key={i}>
-                        <span className="ag l" data-ag={`l${i}`} style={{ top: AGENT_Y[i] - 16 }}>{HUB.left[i].name}</span>
-                        <span className="ag r" data-ag={`r${i}`} style={{ top: AGENT_Y[i] - 16 }}>{HUB.right[i].name}</span>
+                        <path className="base" d={lineL(i)} /><path className="head" data-lh={`l${i}`} d={lineL(i)} style={{ opacity: 0 }} />
+                        <path className="base" d={lineR(i)} /><path className="head" data-lh={`r${i}`} d={lineR(i)} style={{ opacity: 0 }} />
                       </Fragment>
                     ))}
-                    <p className="cap"><b data-cap-b /><span data-cap-t /></p>
-                  </div>
+                  </svg>
+                  <div className="chipname" style={{ left: HX - CHIP / 2, top: HY - CHIP / 2, width: CHIP, height: CHIP }}>{HUB.chip}</div>
+                  {[0, 1, 2].map((i) => (
+                    <Fragment key={i}>
+                      <span className="ag l" data-ag={`l${i}`} style={{ top: AGENT_Y[i] - 16 }}>{HUB.left[i].name}</span>
+                      <span className="ag r" data-ag={`r${i}`} style={{ top: AGENT_Y[i] - 16 }}>{HUB.right[i].name}</span>
+                    </Fragment>
+                  ))}
+                  <p className="cap"><b data-cap-b /><span data-cap-t /></p>
                 </div>
+              </div>
 
-                {/* 3 · Ask */}
-                <div className="ax-sc" data-sc>
-                  <div className="ax-col" aria-hidden>
-                    <div data-a={AW.prompt[0]} data-b={AW.prompt[1]}>
-                      <span className="ax-who">You</span>
-                      <p className="ax-big" data-ty data-text={ASK.prompt} />
-                    </div>
-                    <div className="ax-rows">{ASK.rows.map((r, i) => <RowEl key={r.text} r={r} win={askRow(i)} live />)}</div>
-                    <p className="ax-end" data-a={AW.end[0]} data-b={AW.end[1]}>{ASK.end}</p>
+              {/* 3 · Ask: the talk on the left, what it found on the right */}
+              <div className="ax-sc" data-sc>
+                <div className="ax-colL" aria-hidden>
+                  <div data-a={AW.prompt[0]} data-b={AW.prompt[1]}>
+                    <span className="ax-who">You</span>
+                    <p className="ax-big" data-ty data-text={ASK.prompt} />
                   </div>
+                  <div className="ax-rows">{ASK.rows.slice(0, 4).map((r, i) => <RowEl key={r.text} r={r} win={askRow(i)} live />)}</div>
                 </div>
+                <div className="ax-colR" aria-hidden>
+                  <div className="ax-rows">{ASK.rows.slice(4).map((r, i) => <RowEl key={r.text} r={r} win={askRow(i + 4)} live plain />)}</div>
+                  <p className="ax-end" data-a={AW.end[0]} data-b={AW.end[1]}>{ASK.end}</p>
+                </div>
+              </div>
 
-                {/* 4 · Approve */}
-                <div className="ax-sc" data-sc>
-                  <div className="ax-col ax-morn">
-                    <p className="ax-who" aria-hidden data-a={MW.head[0]} data-b={MW.head[1]} style={{ marginBottom: 16 }}>{MORNING.head}</p>
-                    <div aria-hidden>
-                      {MORNING.events.map((e, i) => (
-                        <div key={e.time} className="ev" data-a={MW.events[i][0]} data-b={MW.events[i][1]}>
-                          <span className="tm">{e.time}</span>
-                          <span className="t" data-ty data-text={e.text} />
-                        </div>
-                      ))}
+              {/* 4 · Approve: what the night did on the left, the count and the way in on the right */}
+              <div className="ax-sc ax-morn" data-sc>
+                <div className="ax-colL" aria-hidden>
+                  <p className="ax-who" data-a={MW.head[0]} data-b={MW.head[1]} style={{ marginBottom: 16 }}>{MORNING.head}</p>
+                  {MORNING.events.map((e, i) => (
+                    <div key={e.time} className="ev" data-a={MW.events[i][0]} data-b={MW.events[i][1]}>
+                      <span className="tm">{e.time}</span>
+                      <span className="t" data-ty data-text={e.text} />
                     </div>
-                    <div className="cnt" aria-hidden data-a={MW.cnt[0]} data-b={MW.cnt[1]}>
-                      <span className="dg">{[1, 2, 3].map((n) => <span key={n} data-dg>{n}</span>)}</span>
-                      <span className="tx">{MORNING.counter}</span>
-                    </div>
-                    <p className="hon" aria-hidden data-a={MW.hon[0]} data-b={MW.hon[1]}>{MORNING.honest}</p>
-                    <p className="cl" aria-hidden data-a={MW.close[0]} data-b={MW.close[1]}>{MORNING.close}</p>
-                    <div className="go" data-a={MW.go[0]} data-b={MW.go[1]}><StartButton /></div>
+                  ))}
+                </div>
+                <div className="ax-colR ax-morn-r">
+                  <div className="cnt" aria-hidden data-a={MW.cnt[0]} data-b={MW.cnt[1]}>
+                    <span className="dg">{[1, 2, 3].map((n) => <span key={n} data-dg>{n}</span>)}</span>
+                    <span className="tx">{MORNING.counter}</span>
                   </div>
+                  <p className="hon" aria-hidden data-a={MW.hon[0]} data-b={MW.hon[1]}>{MORNING.honest}</p>
+                  <p className="cl" aria-hidden data-a={MW.close[0]} data-b={MW.close[1]}>{MORNING.close}</p>
+                  <div className="go" data-a={MW.go[0]} data-b={MW.go[1]}><StartButton /></div>
                 </div>
               </div>
             </div>
