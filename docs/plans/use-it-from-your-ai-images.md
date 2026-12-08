@@ -1,5 +1,7 @@
 # Use it from your AI: the four photos (v3, Dec 8)
 
+**Status (Dec 8):** the v3 set is in. All four are 2000 × 1126 WebP (q84), with a true-black left half. Desk is step 1, sofa and phone step 2, armchair step 3, window step 4. If you replace them, keep the same file names.
+
 The first real set (Dec 8) worked for the composition but not for the mood: the blacks are lifted to grey, there is more than one light in
 some frames (the lamp on the sofa), the files are only 1672 × 941 (soft on a 1440 screen, blurry on a retina one), and the skin and fabric
 have the smooth "AI" look. This brief fixes all four things. Same woman, same four moments, much darker and much sharper.

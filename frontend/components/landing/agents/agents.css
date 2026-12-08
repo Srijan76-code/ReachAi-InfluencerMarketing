@@ -43,9 +43,8 @@
 /* one scene per step: the photo, and the words on the canvas */
 .ax .lab-scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
 .ax .lab-ph { position: absolute; inset: 0; background: #000 72% 40% / cover no-repeat; will-change: transform, opacity, filter; }
-/* the desk photo: anchored left so the laptop stays clear of the card; the sofa photo: anchored left so its lamp falls out of the frame */
+/* the desk photo: anchored left so the laptop stays clear of the card */
 .ax .lab-ph.p0 { background-position: 0 40%; }
-.ax .lab-ph.p1 { background-position: 20% 40%; }
 /* the gradient lives only behind the words (left), plus a little shade at the bottom; never a flat overlay */
 .ax .lab-ph::after { content: ""; position: absolute; inset: 0;
   background:
