@@ -28,11 +28,14 @@
 
 /* the photos, full bleed. The real ones go over public/landing/mcp/founder-{1..4}.webp (docs/plans/use-it-from-your-ai-images.md) */
 .ax .ax-bg { position: absolute; inset: 0; background: #000 center / cover no-repeat; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+/* the sofa photo: anchored left so its lamp falls outside the frame, away from the counter */
+.ax .ax-stage > .ax-bg:nth-child(2) { background-position: 0 50%; }
 /* light from above the word, shade at the very top (counter) and the bottom (the two lines) */
 .ax .ax-scrim { position: absolute; inset: 0; z-index: 5; pointer-events: none;
   background:
+    radial-gradient(ellipse 20% 14% at 90% 7%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0) 100%),
     radial-gradient(ellipse 46% 30% at 50% 30%, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.78) 100%); }
+    linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 12%, rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.78) 100%); }
 
 /* the wire: the second half of the road's line, from the seam down onto "Connect" */
 .ax .ax-wire { position: absolute; z-index: 6; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }

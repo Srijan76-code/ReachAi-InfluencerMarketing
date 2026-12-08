@@ -14,7 +14,7 @@ Both versions use the same four files, so generate each once:
 | 3 Ask | `founder-3.webp` | same |
 | 4 Approve | `founder-4.webp` | same |
 
-Until the real ones arrive these four files are copies of the old studio images, only so the page has something to show.
+The four real photos arrived on Dec 8 (1672 × 941, saved as WebP quality 82). To replace one, save the new file over it with the same name.
 
 ## How to generate
 - Attach `frontend/public/landing/hero-portrait-2.webp` as the reference image every time (same woman, same look).
