@@ -85,3 +85,40 @@ export const MORNING = {
   honest: "A scheduled run only writes drafts. It never sends.",
   close: "Your AI wrote them. You decide.",
 } as const;
+
+/** the four photos (docs/plans/use-it-from-your-ai-images.md): the hero's founder through one night and one morning, she sits in the right third */
+export const PHOTOS = ["/landing/mcp/founder-1.webp", "/landing/mcp/founder-2.webp", "/landing/mcp/founder-3.webp", "/landing/mcp/founder-4.webp"] as const;
+
+/** the sticky-steps version: a plain heading and one sentence per step */
+export const STEP_COPY: { title: string; text: string }[] = [
+  { title: "Connect your AI", text: "Paste one line into the AI you already use, then sign in. That is the whole setup." },
+  { title: "Keep the AI you have", text: "Claude, ChatGPT, Codex, Cursor or VS Code. Your account and drafts are the same in each." },
+  { title: "Ask in one sentence", text: "It reads your site, finds creators, checks a fair price for each and writes the first emails." },
+  { title: "Approve in the morning", text: "Overnight it reads replies and drafts answers. Nothing is sent until you press Send." },
+];
+
+/** the small product moment for each step: what you would actually see in your AI. Every claim matches docs/mcp.mdx. */
+export const MOMENT = {
+  connect: { you: "Set up ReachAI for me.", ai: "Open the link and sign in with code BCDF-GHJK.", done: "ReachAI is connected" },
+  any: { head: "Works in", names: ["Claude", "ChatGPT", "Codex", "Cursor", "VS Code", "Any app with MCP"] },
+  ask: {
+    you: "Find 10 creators under $500 for pingboard.dev",
+    ai: "This search costs 1 credit. Start?",
+    yes: "Yes",
+    creators: [
+      { name: TOMAS.name, img: "/landing/creators/tomas.png", fair: TOMAS.fair },
+      { name: NIA.name, img: "/landing/creators/nia.png", fair: NIA.fair },
+      { name: JONAS.name, img: "/landing/creators/jonas.png", fair: JONAS.fair },
+    ],
+    foot: "3 email drafts saved. Nothing sent.",
+  },
+  approve: {
+    head: "While you slept",
+    rows: [
+      { name: TOMAS.first, img: "/landing/creators/tomas.png", what: "Reply drafted" },
+      { name: NIA.first, img: "/landing/creators/nia.png", what: "Reply drafted" },
+      { name: JONAS.first, img: "/landing/creators/jonas.png", what: "Follow-up drafted" },
+    ],
+    button: "Review 3 drafts",
+  },
+} as const;

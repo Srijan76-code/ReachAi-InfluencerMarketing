@@ -1,133 +1,149 @@
-/* "Use ReachAI from the AI you already use": the black section after the journey. Markup and motion: AgentsStory.tsx.
-   Built on the layered image slider (Osmo): full-bleed images as the background, big words that slide with their neighbours dimmed, light text
-   in front, ONE progress value and ONE easing driving every layer. Here the scroll drives that value. Everything is scoped under .ax and the
-   colours are the landing tokens of a dark section (.lp-dark). Type sizes: the display word (168), 28 (sentences), 15 (rows), 12 (labels). */
+/* "Use ReachAI from the AI you already use": the black section after the journey.
+   Version A (AgentsStory.tsx): Osmo's layered image slider. Full-bleed photo, ONE centred word, ONE light card in front, a tiny counter.
+   Version B (AgentsSteps.tsx, ?ax=b): sticky steps, an oval photo in the middle, the steps scrolling past it. Styles under .axb.
+   Shared: the product moments (.axm, Moments.tsx) and the plain stack (.ax-stack, parts.tsx).
+   Type sizes in version A: the word (112), 15 (sentences and the card), 13 (counter, small card text). */
 
-.ax {
-  --ax-dim: #6b6963;      /* the word before the wire lights it: 4:1 on black, large type */
-  --ax-lit: #f1eee6;
+.ax, .axb {
   position: relative;
   background: #000;
   color: var(--lp-ink);
   font-family: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.ax, .ax * { box-sizing: border-box; }
-.ax :where(h2, h3, p, ol, ul, li) { margin: 0; padding: 0; }
+.ax, .ax *, .axb, .axb * { box-sizing: border-box; }
+.ax :where(h2, h3, p, ol, ul, li), .axb :where(h2, h3, p, ol, ul, li) { margin: 0; padding: 0; list-style: none; }
 
-/* which tree shows: the pinned scene needs room (wide, tall, motion allowed); otherwise the plain stack */
-.ax .ax-live { display: none; }
+/* which tree shows: the scroll scene needs room (wide, tall, motion allowed); otherwise the plain stack */
+.ax .ax-live, .axb .axb-live { display: none; }
 @media (min-width: 1180px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  .ax .ax-live { display: block; }
+  .ax .ax-live, .axb .axb-live { display: block; }
   /* the stack stays for screen readers */
-  .ax .ax-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .ax .ax-stack, .axb .ax-stack { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 }
 
-/* ---------- the stage: it scrolls in from the light page with the wire already on it, then pins ---------- */
+/* ================= version A: the layered slider ================= */
 .ax .ax-track { position: relative; }
 .ax .ax-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #000; --k: 1; }
 
-/* the images, one per step, full bleed. Drop the real ones over public/landing/mcp/{connect,any-ai,ask}.webp (docs/plans/use-it-from-your-ai-images.md) */
-.ax .ax-bg { position: absolute; inset: 0; background: #000 center / cover no-repeat; opacity: 0; visibility: hidden; }
-/* The pictures are sized by width (never by the screen's shape), so the cable stays at the far right and the floor light below the words:
-   connect: drawn 24% wider than the screen from the top left (cable just past the counter, plug under the words); ask: moved down 17% of the height
-   (its top is pure black, so there is no seam) so the horizon sits under the words. The 177.8svh floor keeps the picture tall enough on squarer screens. */
-.ax .ax-bg.b0 { background-image: url(/landing/mcp/connect.webp); background-size: max(124%, 177.8svh) auto; background-position: 0 0; }
-.ax .ax-bg.b1 { background-image: url(/landing/mcp/any-ai.webp); }
-.ax .ax-bg.b2 { background-image: url(/landing/mcp/ask.webp); background-size: max(100%, 177.8svh) auto; background-position: 50% 17svh; }
-.ax .ax-bg.b3 .moonbox { position: absolute; left: calc((100% - 1280px * var(--k)) / 2); top: calc((100% - 720px * var(--k)) / 2); width: 1280px; height: 720px; transform: scale(var(--k)); transform-origin: 0 0; }
-.ax .ax-bg.b3 .moon { position: absolute; left: 143px; top: -30px; width: 1300px; height: 560px; background: url(/landing/mcp/moon.webp) 0 0 / 1300px 732px no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 34% 47% at 66.7% 44%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 34% 47% at 66.7% 44%, #000 58%, transparent 100%); }
-/* the floor light under the moon is drawn here, below the words, so no text sits on it */
-.ax .ax-bg.b3 .floor { position: absolute; left: 700px; top: 648px; width: 620px; height: 96px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(236, 233, 225, 0.3) 0%, rgba(236, 233, 225, 0.1) 45%, rgba(236, 233, 225, 0) 100%); }
-.ax .ax-grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.05; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+/* the photos, full bleed. The real ones go over public/landing/mcp/founder-{1..4}.webp (docs/plans/use-it-from-your-ai-images.md) */
+.ax .ax-bg { position: absolute; inset: 0; background: #000 center / cover no-repeat; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+/* light from above the word, shade at the very top (counter) and the bottom (the two lines) */
+.ax .ax-scrim { position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 30% at 50% 30%, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.78) 100%); }
 
-/* the wire: the second half of the road's line, from the seam down into the last letter of the first word */
-.ax .ax-wire { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* the wire: the second half of the road's line, from the seam down onto "Connect" */
+.ax .ax-wire { position: absolute; z-index: 6; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ax .ax-wire path { fill: none; stroke: var(--lp-ink); stroke-linecap: butt; }
 
-.ax .ax-canvas { position: absolute; left: calc((100% - 1280px * var(--k)) / 2); top: calc((100% - 720px * var(--k)) / 2); width: 1280px; height: 720px; transform: scale(var(--k)); transform-origin: 0 0; }
+.ax .ax-canvas { position: absolute; z-index: 7; left: calc((100% - 1280px * var(--k)) / 2); top: calc((100% - 720px * var(--k)) / 2); width: 1280px; height: 720px; transform: scale(var(--k)); transform-origin: 0 0; }
 
-/* top left: label and the promise. top right: the count. bottom: one hairline that fills */
-.ax .ax-head { position: absolute; left: 72px; top: 60px; width: 400px; opacity: 0; }
-.ax .ax-label { font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lp-ink-sub); }
-.ax .ax-sub { margin-top: 16px; font-size: 28px; font-weight: 500; line-height: 1.14; letter-spacing: -0.03em; color: var(--lp-ink-sub); text-wrap: balance; }
-.ax .ax-count { position: absolute; right: 72px; top: 60px; display: flex; align-items: center; gap: 16px; font-size: 12px; font-weight: 500; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; }
-.ax .ax-count .bar { width: 32px; height: 1px; background: var(--lp-line-strong); }
-.ax .ax-count .n { position: relative; display: flex; font-variant-numeric: tabular-nums; }
-.ax .ax-count .n .cur { position: relative; width: 16px; height: 14px; overflow: hidden; color: var(--lp-ink); }
-.ax .ax-count .n .cur span { position: absolute; inset: 0; }
-.ax .ax-count .n .all { color: var(--lp-ink-sub); }
-.ax .ax-prog { position: absolute; left: 72px; right: 72px; top: 672px; height: 1px; background: var(--lp-line); opacity: 0; }
-.ax .ax-prog i { position: absolute; inset: 0; background: var(--lp-ink); transform: scaleX(0); transform-origin: 0 50%; }
+/* the top line: the promise on the left, 01 ——— 04 on the right, both on the page's outer edges */
+.ax .ax-cap { position: absolute; left: 72px; top: 48px; width: 360px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--lp-ink); opacity: 0; }
+.ax .ax-count { position: absolute; right: 72px; top: 51px; display: flex; align-items: center; gap: 16px; font-size: 13px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; opacity: 0; }
+.ax .ax-count .cur { position: relative; width: 2ch; height: 16px; overflow: hidden; color: var(--lp-ink); }
+.ax .ax-count .cur span { position: absolute; inset: 0; }
+.ax .ax-count .bar { position: relative; width: 64px; height: 1px; background: rgba(241, 238, 230, 0.25); }
+.ax .ax-count .bar i { position: absolute; inset: 0; background: var(--lp-ink); transform: scaleX(0.25); transform-origin: 0 50%; }
+.ax .ax-count .all { width: 2ch; color: var(--lp-ink-sub); }
 
-/* the big words: all four in a row, left aligned on one edge, the active one bright, the others at 40% (Osmo's rule) */
-.ax .ax-t { position: absolute; left: var(--x0, 90px); top: 178px; font-size: 168px; line-height: 1; font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; color: var(--lp-ink); will-change: transform, opacity; }
-.ax .ax-t.t0 [data-l] { color: var(--ax-dim); }
+/* the words: centred, the active one bright, the neighbours half a width away at 40% */
+.ax .ax-t { position: absolute; left: 0; top: 150px; width: 1280px; text-align: center; font-size: 112px; line-height: 1; font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; color: var(--lp-ink); opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.ax .ax-t .w0 { display: inline-block; }
+.ax .ax-t .w0 [data-l] { color: #5c5a55; }
 .ax .ax-t .probe { display: inline-block; width: 0; height: 0; }
 
-/* what happens in front, under the word: two columns on the same edges as the label and the count */
-.ax .ax-sc { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
-.ax .ax-colL, .ax .ax-colR { position: absolute; top: 392px; }
-.ax .ax-colL { left: 72px; width: 560px; }
-.ax .ax-colR { left: 704px; width: 504px; }
+/* the card: light stone, 4:5, bottom centre; each step's panel slides through it by its width */
+.ax .ax-card { position: absolute; left: 492px; top: 300px; width: 296px; height: 370px; overflow: hidden; border-radius: 8px; background: #ebe7df; color: #171614;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 80px -20px rgba(0, 0, 0, 0.7); opacity: 0; }
+.ax .ax-panel { position: absolute; inset: 0; padding: 24px; display: flex; flex-direction: column; will-change: transform; }
 
-.ax .ax-who { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lp-ink-sub); }
-.ax .ax-big { font-size: 28px; font-weight: 500; line-height: 1.18; letter-spacing: -0.03em; color: var(--lp-ink); overflow-wrap: anywhere; min-height: 2.36em; }
-.ax .ax-rows { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
-.ax .ax-colR .ax-rows { margin-top: 0; }
-.ax .ax-row { display: grid; grid-template-columns: 72px 1fr; column-gap: 16px; align-items: baseline; font-size: 15px; line-height: 22px; }
-.ax .ax-row.name { grid-template-columns: 1fr; }
-.ax .ax-row .w { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lp-ink-sub); }
-.ax .ax-row .t { color: var(--lp-ink-sub); }
-.ax .ax-row.you .t, .ax .ax-row.name .t { color: var(--lp-ink); }
-.ax .ax-stack .tk path { stroke-dashoffset: 0 !important; }
-.ax .ax-row .tk { display: inline-block; width: 14px; height: 14px; margin-left: 8px; vertical-align: -2px; color: var(--lp-ink); }
-.ax .ax-row .tk path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ax .ax-note { margin-top: 16px; max-width: 560px; font-size: 15px; line-height: 22px; color: var(--lp-ink-sub); }
-.ax .ax-end { margin-top: 16px; font-size: 15px; line-height: 22px; color: var(--lp-ink); }
-.ax [data-ty].typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.14em; background: var(--lp-ink); animation: ax-blink 1s steps(2, jump-none) infinite; }
+/* bottom left, on the card's bottom edge: one sentence per step, and Start free on the last step */
+.ax .ax-foot { position: absolute; left: 72px; top: 560px; width: 320px; opacity: 0; }
+.ax .ax-foot .lines { position: relative; height: 44px; }
+.ax .ax-foot .line { position: absolute; left: 0; top: 0; width: 320px; font-size: 15px; line-height: 22px; color: var(--lp-ink); text-wrap: pretty; opacity: 0; visibility: hidden; }
+.ax .ax-foot .go { margin-top: 26px; height: 40px; opacity: 0; }
+
+/* ================= the product moments (Moments.tsx): light in the card, dark in version B ================= */
+.axm { --m-ink: #171614; --m-sub: #66625a; --m-line: rgba(23, 22, 20, 0.1); --m-you: rgba(23, 22, 20, 0.07);
+  display: flex; flex-direction: column; gap: 12px; height: 100%; font-size: 15px; line-height: 22px; color: var(--m-ink); }
+.axb .axm { --m-ink: var(--lp-ink); --m-sub: var(--lp-ink-sub); --m-line: rgba(241, 238, 230, 0.14); --m-you: rgba(241, 238, 230, 0.1); height: auto; }
+.axm .you { align-self: flex-end; max-width: 88%; min-height: 42px; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--m-you); font-weight: 500; }
+.axm .you:empty { visibility: hidden; }
+.axm .ai { max-width: 92%; color: var(--m-ink); }
+.axm .yes { align-self: flex-end; padding: 6px 14px; border-radius: 16px 16px 4px 16px; background: var(--m-you); font-weight: 500; }
+.axm .done { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--m-line); font-weight: 500; }
+.axm .done .tk { width: 16px; height: 16px; }
+.axm .tk path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.axm .head { font-size: 13px; line-height: 16px; color: var(--m-sub); }
+.axm .names li { padding: 9px 0; border-bottom: 1px solid var(--m-line); font-weight: 500; }
+.axm .names li:last-child { border-bottom: 0; color: var(--m-sub); font-weight: 400; }
+.axm .people { display: flex; flex-direction: column; }
+.axm .people li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; column-gap: 10px; padding: 8px 0; border-top: 1px solid var(--m-line); }
+.axm .people img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; filter: grayscale(1); }
+.axm .people .nm { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.axm .people .pr, .axm .people .wh { font-size: 13px; color: var(--m-sub); font-variant-numeric: tabular-nums; }
+.axm .foot { margin-top: auto; font-size: 13px; line-height: 16px; color: var(--m-sub); }
+.axm .cta { margin-top: auto; }
+.axm .cta span { display: flex; justify-content: center; padding: 11px 16px; border-radius: 999px; background: var(--m-ink); color: #f1eee6; font-size: 13px; line-height: 16px; font-weight: 500; }
+.axb .axm .cta span { color: #000; }
+.axm [data-ty].typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.14em; background: currentColor; animation: ax-blink 1s steps(2, jump-none) infinite; }
 @keyframes ax-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
 
-/* 2 · Any AI: plain names either side of the ReachAI chip, hairlines, one lit at a time (design canvas, full width) */
-.ax .ax-hub { position: absolute; inset: 0; }
-.ax .ax-hub svg { position: absolute; inset: 0; overflow: visible; }
-.ax .ax-hub .base { fill: none; stroke: var(--lp-ink); stroke-opacity: 0.18; stroke-width: 1; }
-.ax .ax-hub .head { fill: none; stroke: var(--lp-ink); stroke-width: 1.5; stroke-linecap: round; }
-.ax .ax-hub .chip { fill: #0b0b0b; stroke: var(--lp-ink); stroke-opacity: 0.22; stroke-width: 1; }
-.ax .ax-hub .chip-pulse { fill: none; stroke: var(--lp-ink); stroke-width: 1; opacity: 0; }
-.ax .ax-hub .chipname { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--lp-ink); }
-.ax .ax-hub .ag { position: absolute; font-size: 28px; font-weight: 500; line-height: 32px; letter-spacing: -0.03em; color: var(--lp-ink); white-space: nowrap; }
-.ax .ax-hub .ag.l { right: calc(1280px - 470px); text-align: right; }
-.ax .ax-hub .ag.r { left: 810px; }
-.ax .ax-hub .cap { position: absolute; left: 0; top: 622px; width: 1280px; text-align: center; font-size: 15px; line-height: 22px; color: var(--lp-ink-sub); }
-.ax .ax-hub .cap b { font-weight: 500; color: var(--lp-ink); }
+/* ================= version B: sticky steps (AgentsSteps.tsx) ================= */
+.axb { --ov-h: min(448px, 56svh); --ov-w: calc(var(--ov-h) * 0.75); }
+.axb .axb-track { position: relative; }
+.axb .axb-frame { position: sticky; top: 0; z-index: 1; height: 100svh; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse 40% 50% at 50% 0%, rgba(241, 238, 230, 0.07), rgba(241, 238, 230, 0) 100%); }
+.axb .axb-wire { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.axb .axb-wire path { fill: none; stroke: var(--lp-ink); stroke-width: 2px; }
+/* the oval: a tall portrait crop, right in the middle; its hairline brightens when the wire touches it */
+.axb .axb-oval { --ring: 0; position: absolute; left: 50%; top: 50%; width: var(--ov-w); height: var(--ov-h); transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: #0a0a0a;
+  box-shadow: 0 0 0 1px rgba(241, 238, 230, calc(0.1 + 0.25 * var(--ring))), 0 40px 120px -30px rgba(241, 238, 230, calc(0.12 * var(--ring))); }
+.axb .axb-oval .ph { position: absolute; inset: 0; background: #000 70% 35% / cover no-repeat; opacity: 0; visibility: hidden; will-change: opacity, transform; }
 
-/* 4 · Approve: the morning, with the moon above it on the right */
-.ax .ax-morn-r { width: 380px; }
-.ax .ax-morn .ev { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; font-size: 15px; line-height: 22px; align-items: baseline; }
-.ax .ax-morn .ev + .ev { margin-top: 16px; }
-.ax .ax-morn .ev .tm { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--lp-ink-sub); font-variant-numeric: tabular-nums; }
-.ax .ax-morn .ev .t { color: var(--lp-ink); }
-.ax .ax-morn .cnt { display: flex; align-items: center; gap: 16px; }
-.ax .ax-morn .cnt .dg { position: relative; width: 20px; height: 32px; overflow: hidden; font-size: 28px; font-weight: 500; line-height: 32px; letter-spacing: -0.03em; color: var(--lp-ink); }
-.ax .ax-morn .cnt .dg span { position: absolute; inset: 0; }
-.ax .ax-morn .cnt .tx { font-size: 15px; line-height: 22px; color: var(--lp-ink); }
-.ax .ax-morn .hon { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--lp-ink-sub); }
-.ax .ax-morn .cl { margin-top: 24px; font-size: 28px; font-weight: 500; line-height: 1.14; letter-spacing: -0.03em; color: var(--lp-ink); text-wrap: balance; }
-.ax .ax-morn .go { margin-top: 24px; }
+/* the rows: one screen each, scrolling natively over the frame; the oval's column stays empty */
+.axb .axb-rows { position: relative; z-index: 2; margin-top: -100svh; }
+.axb .axb-row { --o: 1; display: grid; grid-template-columns: 1fr var(--ov-w) 1fr; column-gap: 72px; align-items: center; height: 100svh; max-width: 1440px; margin: 0 auto; padding: 0 72px; opacity: var(--o); }
+.axb .axb-row .l { grid-column: 1; max-width: 380px; }
+.axb .axb-row .r { grid-column: 3; justify-self: end; width: 100%; max-width: 340px; }
+.axb .axb-row .no { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--lp-ink-sub); font-variant-numeric: tabular-nums; }
+.axb .axb-row .ttl { margin-top: 16px; font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.035em; color: var(--lp-ink); text-wrap: balance; }
+.axb .axb-row.head .ttl { margin-top: 0; }
+.axb .axb-row .txt { margin-top: 16px; font-size: 17px; line-height: 26px; color: var(--lp-ink-sub); text-wrap: pretty; }
+.axb .axb-row.head .r .txt { margin-top: 0; }
+.axb .axb-row .go { margin-top: 32px; }
+.axb .axb-moment { padding: 20px; border: 1px solid rgba(241, 238, 230, 0.14); border-radius: 16px; background: rgba(241, 238, 230, 0.03); visibility: hidden; }
+
+/* shared transcript rows (the stack) */
+.ax .ax-big { font-size: 22px; font-weight: 500; line-height: 1.18; letter-spacing: -0.03em; color: var(--lp-ink); overflow-wrap: anywhere; }
+.ax .ax-rows { display: flex; flex-direction: column; gap: 8px; }
+.ax .ax-row { display: grid; grid-template-columns: 64px 1fr; column-gap: 16px; align-items: baseline; font-size: 15px; line-height: 22px; }
+.ax .ax-row.name { grid-template-columns: 1fr; }
+.ax .ax-row .w { font-size: 12px; font-weight: 500; color: var(--lp-ink-sub); }
+.ax .ax-row .t { color: var(--lp-ink-sub); }
+.ax .ax-row.you .t, .ax .ax-row.name .t { color: var(--lp-ink); }
+.ax .ax-row .tk { display: inline-block; width: 14px; height: 14px; margin-left: 8px; vertical-align: -2px; color: var(--lp-ink); }
+.ax .ax-row .tk path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dashoffset: 0 !important; }
+.ax .ax-note { margin-top: 16px; max-width: 560px; font-size: 15px; line-height: 22px; color: var(--lp-ink-sub); }
+.ax .ax-end { margin-top: 16px; font-size: 15px; line-height: 22px; color: var(--lp-ink); }
+.ax .ax-who { display: block; font-size: 12px; font-weight: 500; color: var(--lp-ink-sub); }
 
 /* ---------- the plain stack: phones, tablets, reduced motion, and what screen readers read on desktop ---------- */
 .ax .ax-stack { background: #000; }
 .ax .ax-stack .ax-hdr { padding: 96px 0 48px; }
-.ax .ax-stack h2.ax-h { margin-top: 16px; font-size: clamp(34px, 8.4vw, 56px); font-weight: 500; line-height: 1.05; letter-spacing: -0.04em; color: var(--lp-ink); }
+.ax .ax-stack h2.ax-h { font-size: clamp(34px, 8.4vw, 56px); font-weight: 500; line-height: 1.05; letter-spacing: -0.04em; color: var(--lp-ink); }
 .ax .ax-stack .ax-ssub { margin-top: 16px; font-size: 17px; line-height: 1.45; color: var(--lp-ink-sub); }
-.ax .ax-band { position: relative; padding: 64px 0; background-color: #000; background-repeat: no-repeat; border-top: 1px solid var(--lp-line); }
-.ax .ax-band.b0 { background-image: radial-gradient(ellipse 60% 60% at 70% 0%, rgba(236, 233, 225, 0.16), rgba(236, 233, 225, 0) 100%); }
-.ax .ax-band.b1 { background-image: radial-gradient(ellipse 60% 60% at 0% 50%, rgba(236, 233, 225, 0.11), rgba(236, 233, 225, 0) 100%), radial-gradient(ellipse 60% 60% at 100% 50%, rgba(236, 233, 225, 0.11), rgba(236, 233, 225, 0) 100%); }
-.ax .ax-band.b2 { background-image: radial-gradient(ellipse 90% 40% at 50% 100%, rgba(236, 233, 225, 0.17), rgba(236, 233, 225, 0) 100%); }
-.ax .ax-band.b3 { background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.78)), url(/landing/mcp/moon.webp); background-size: 100% 100%, cover; background-position: 0 0, 70% 40%; }
-.ax .ax-band .no { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lp-ink-sub); font-variant-numeric: tabular-nums; }
+.ax .ax-band { position: relative; padding: 64px 0; background: #000 no-repeat; border-top: 1px solid var(--lp-line); }
+/* each band carries its step's photo, darkened so the text keeps AA contrast */
+.ax .ax-band { background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.8)), var(--ph); background-size: 100% 100%, cover; background-position: 0 0, 70% 35%; }
+.ax .ax-band.b0 { --ph: url(/landing/mcp/founder-1.webp); }
+.ax .ax-band.b1 { --ph: url(/landing/mcp/founder-2.webp); }
+.ax .ax-band.b2 { --ph: url(/landing/mcp/founder-3.webp); }
+.ax .ax-band.b3 { --ph: url(/landing/mcp/founder-4.webp); }
+.ax .ax-band .no { font-size: 12px; font-weight: 500; color: var(--lp-ink-sub); font-variant-numeric: tabular-nums; }
 .ax .ax-band h3 { margin-top: 12px; font-size: 28px; font-weight: 500; line-height: 1.14; letter-spacing: -0.03em; color: var(--lp-ink); }
 .ax .ax-band .ds { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--lp-ink-sub); max-width: 480px; }
 .ax .ax-band .ax-big { margin-top: 32px; min-height: 0; font-size: 22px; }
@@ -137,7 +153,7 @@
 .ax .ax-stack .names li { list-style: none; }
 .ax .ax-band .ev { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; font-size: 15px; line-height: 22px; }
 .ax .ax-band .ev + .ev { margin-top: 12px; }
-.ax .ax-band .ev .tm { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--lp-ink-sub); }
+.ax .ax-band .ev .tm { font-size: 12px; font-weight: 500; color: var(--lp-ink-sub); font-variant-numeric: tabular-nums; }
 .ax .ax-band .cnt { margin-top: 24px; font-size: 15px; color: var(--lp-ink); }
 .ax .ax-band .cnt b { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; margin-right: 12px; }
 .ax .ax-band .cl { margin-top: 32px; font-size: 28px; text-wrap: balance; font-weight: 500; line-height: 1.14; letter-spacing: -0.03em; }

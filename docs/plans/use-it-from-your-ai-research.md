@@ -26,3 +26,12 @@ What this section is for: a founder who has never heard of "MCP" should understa
 
 ## Dec 8 redesign: the layered slider
 The owner replaced the dial-and-list stage with the **Osmo layered image slider** (osmo.supply/demo/layered-image-slider), in dark, minimal form. What was kept from the slider: one progress value drives every layer; the same easing (`cubic-bezier(.625, .05, 0, 1)`); images as full-bleed backgrounds that crossfade; big words that slide by a fixed step with the neighbours at 40%; text in front sliding a shorter way (different speeds). What changed: the progress comes from scroll (runs backwards, no timer, no arrows), there is no image card in front, and the first word is where the road's wire plugs in. The wire lands on the last letter of **Connect**; the power then runs back through the word. Images: `docs/plans/use-it-from-your-ai-images.md`.
+
+## Dec 8, second pass: why the slider looked premium and ours did not
+The owner's verdict on the first rebuild: the four screens and the studio images "look bad and don't go with the website". Compared side by side with Osmo's demo:
+- **The photo is the design there.** Osmo's images have a real subject, mid-tones and depth. Ours were near-black empty studios (a beam, a floor, two lights), so the text had to carry everything.
+- **One thing per screen there.** One centred title (about 64px) and one 4:5 card. Ours had a label, a 28px promise, a 168px word, two columns of transcript, a hub and a progress line: four type sizes and no clear centre.
+- **Depth from two layers moving at different rates** (the card's image slides inside the card). Ours had flat text.
+- **Microscopic, symmetric chrome** there. Ours had chrome in every corner.
+
+What changed: the photos continue the hero's black-and-white founder (prompts in `use-it-from-your-ai-images.md`); version A keeps exactly the slider's structure (centred word, one light card whose panels slide by its width, a counter) and puts the product moment inside the card; everything else is one sentence. Version B follows the owner's sticky-steps video: a sticky oval photo in the middle, the steps scrolling past natively. The owner picks one.
