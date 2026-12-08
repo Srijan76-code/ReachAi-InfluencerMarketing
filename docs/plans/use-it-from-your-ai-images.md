@@ -4,12 +4,12 @@ The section is built on the layered image slider from Osmo: one full-bleed image
 
 | Step | File (in `frontend/public/landing/mcp/`) | Status |
 |---|---|---|
-| 1 Connect | `connect.webp` | placeholder (code-drawn lights). Replace. |
-| 2 Any AI | `any-ai.webp` | placeholder. Replace. |
-| 3 Ask | `ask.webp` | placeholder. Replace. |
+| 1 Connect | `connect.webp` | real (a plug on a cable). Drawn 24% wider than the screen from the top left so the cable clears the counter. |
+| 2 Any AI | `any-ai.webp` | real (soft side lights, a floor at the right). |
+| 3 Ask | `ask.webp` | real (a long floor of light). Moved down 17% so the horizon sits under the words. |
 | 4 Approve | `moon.webp` | the owner's moon. Kept. |
 
-Drop a real file over a placeholder with the same name; nothing else changes. Export 2400 × 1350 (16:9) as real WebP, quality about 80, **under 250 KB each**: dark images with grain compress badly, so keep the grain light.
+To change one, drop a new file over it with the same name; nothing else changes (the cable and the horizon are placed in `agents.css`, so check them if the composition differs). Export 2400 × 1350 (16:9) as real WebP, quality about 80, **under 250 KB each**: dark images with grain compress badly, so keep the grain light.
 
 ## Shared style (paste at the end of every prompt)
 Black minimal studio, premium product-photography mood. Pure black base (#000 to #0a0a0a). One soft white light source only. Warm-neutral greys, no colour at all. Matte dark floor with a gentle soft reflection. Very fine film grain. Nothing else in the frame. No text, no logos, no people, no screens, no UI. Wide 16:9, 2400 × 1350. Same look and light quality as the moon reference image.

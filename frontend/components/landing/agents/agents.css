@@ -29,10 +29,12 @@
 
 /* the images, one per step, full bleed. Drop the real ones over public/landing/mcp/{connect,any-ai,ask}.webp (docs/plans/use-it-from-your-ai-images.md) */
 .ax .ax-bg { position: absolute; inset: 0; background: #000 center / cover no-repeat; opacity: 0; visibility: hidden; }
-.ax .ax-bg.b0 { background-image: url(/landing/mcp/connect.webp); }
+/* The pictures are sized by width (never by the screen's shape), so the cable stays at the far right and the floor light below the words:
+   connect: drawn 24% wider than the screen from the top left (cable just past the counter, plug under the words); ask: moved down 17% of the height
+   (its top is pure black, so there is no seam) so the horizon sits under the words. The 177.8svh floor keeps the picture tall enough on squarer screens. */
+.ax .ax-bg.b0 { background-image: url(/landing/mcp/connect.webp); background-size: max(124%, 177.8svh) auto; background-position: 0 0; }
 .ax .ax-bg.b1 { background-image: url(/landing/mcp/any-ai.webp); }
-.ax .ax-bg.b2 { background-image: url(/landing/mcp/ask.webp); }
-/* the moon is placed on the design canvas (top right, above the morning) and feathered at its edges so it never shows a frame */
+.ax .ax-bg.b2 { background-image: url(/landing/mcp/ask.webp); background-size: max(100%, 177.8svh) auto; background-position: 50% 17svh; }
 .ax .ax-bg.b3 .moonbox { position: absolute; left: calc((100% - 1280px * var(--k)) / 2); top: calc((100% - 720px * var(--k)) / 2); width: 1280px; height: 720px; transform: scale(var(--k)); transform-origin: 0 0; }
 .ax .ax-bg.b3 .moon { position: absolute; left: 143px; top: -30px; width: 1300px; height: 560px; background: url(/landing/mcp/moon.webp) 0 0 / 1300px 732px no-repeat;
   -webkit-mask-image: radial-gradient(ellipse 34% 47% at 66.7% 44%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 34% 47% at 66.7% 44%, #000 58%, transparent 100%); }
