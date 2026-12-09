@@ -1,4 +1,4 @@
-// Easings for the "use it from your AI" section. Kept apart so the cards (Moments.tsx) and the stage (AgentsStory.tsx) share them.
+// Easings for the "use it from your AI" section. Shared by the window (Window.tsx) and the stage (AgentsStory.tsx).
 import { clamp } from "../journey/anim";
 
 export const sm = (t: number) => t * t * (3 - 2 * t);

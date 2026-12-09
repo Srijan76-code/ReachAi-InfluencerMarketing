@@ -66,3 +66,48 @@ move. Phones, narrow screens and reduced motion get the plain stack: photo on to
   out and prices counting up (Ask), notifications arriving under a rolling night clock (Approve). Only Ask types, because asking is typing.
 - The journey's closing screen ("Likes don't pay. Now you know what did." with two buttons) was removed; the route ends on Track and the
   wire enters this section from the left, like every stair of the road. The intro now takes about twice as much scroll and holds.
+
+## Dec 9: rebuilt around one window (owner: "still not award level")
+Three research tracks ran in parallel: (1) how the best products present "use us from your AI / MCP", (2) what award juries reward in
+multi-step scroll stories, (3) the best micro-interactions for each step. They agreed on the same diagnosis and fixes.
+
+**What was wrong with the photo-led version**
+- It broke the page's own language: the hero, problem/fix and journey each put a crafted product card at the centre with one graphic
+  device; this section led with big photos and a 340px card at the side.
+- Four identical chapters (label, headline, sentence, small card, photo). "Short beats compress, longer beats get more space" (The Spark,
+  https://tympanus.net/codrops/2026/01/09/the-spark-engineering-an-immersive-story-first-web-experience/).
+- The photos dominated without carrying information; SaaS sites are moving to the real interface
+  (https://www.saasframe.io/blog/10-saas-landing-page-trends-for-2026-with-real-examples).
+- Moving the page by itself is scroll-jacking (https://www.nngroup.com/articles/scrolljacking-101/) and needs a pause control
+  (WCAG 2.2.2, https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
+
+**What the best ones do**
+- ONE object that keeps its place and changes state: Granola's single meeting window (https://www.granola.ai/), Zapier MCP's pinned
+  "same four steps in any AI agent" (https://zapier.com/mcp), Apple Intelligence's `pin-center` media with captions
+  (https://www.apple.com/apple-intelligence/), Family's "objects persist instead of being duplicated" (https://benji.org/family-values).
+- Scroll picks the step; time plays the beats inside it (Zapier about 1.2 s a beat; Sentry MCP's self-playing chapters with a segmented
+  bar, https://mcp.sentry.dev/; NRK, https://developer.chrome.com/blog/nrk-casestudy; Apple's timed galleries with Play/Pause).
+- The install is one plain-English line you paste (Context7, https://context7.com/install; Zapier's "Install by following …/install.md").
+  Our real line is the same: "Set up ReachAI for me. Fetch …/llms.txt and follow it." Nobody shows the short-code sign-in; we do.
+- A tool call is one quiet line (Raycast, https://www.raycast.com/ai; Vercel AI Elements tool states,
+  https://elements.ai-sdk.dev/components/tool); the human's yes is a visible press (Attio "You make the call", https://attio.com/).
+- Wayfinding: a small rail of steps that fills (Inkwell, https://www.awwwards.com/inkwell-a-scroll-driven-narrative-for-ais-most-stealth-player.html).
+- Motion craft (Emil Kowalski, https://emilkowal.ski/ui/7-practical-animation-tips; Apple WWDC23 springs,
+  https://developer.apple.com/videos/play/wwdc2023/10158/): one ease-out for entrances, exits faster than entrances, 2 to 4px blur on
+  swaps, stagger 40 to 80ms, rows arrive whole, a price lands just after its row, the status dot is the same element from "waiting" to
+  "connected", the credit ticks exactly on the Allow press, hold finished states about 2.5s.
+
+**What we built (Window.tsx, AgentsStory.tsx)**
+- The wire intro is unchanged. Then one large window of "your AI" carries the story. Its title bar, composer and the ReachAI chip persist;
+  one page of conversation per step: (1) the setup line is pasted and sent, the AI reads the steps, shows the code; an approval sheet rises
+  with the same code, both underline together, Approve, "Connected", the chip lands in the title bar; (2) "What's waiting for me?" and one
+  campaign card that never moves while a switcher in the title bar goes Claude, ChatGPT, Codex, Cursor, VS Code; (3) the sentence is typed
+  once, "Search YouTube for creators? Uses 1 credit" waits for Allow, the credits tick 12 to 11 on the press, the card folds into one tool
+  line, three creators arrive and their fair prices land, "3 drafts saved. Nothing sent."; (4) replies stack up overnight as the clock runs,
+  in the morning "3 drafts need your OK", Send is pressed, "3 sent".
+- Scroll picks the step (uneven: Connect 1.1, Any AI 0.8, Ask 1.2, Approve 1.3 screens; 6.4 with the intro, was 9.6); time plays it (5.4,
+  6.4, 7.6, 8.0 s); scrolling on goes faster; going back up shows a step finished. A rail under the window fills per step and jumps on click.
+- Auto-advance (the owner asked for it on Dec 8): after a step has played and held 2.2s, and you have not scrolled for 2.5s, the page
+  glides to the next step; pause button on the rail. Kept as a switch because the research advises against it.
+- Two layouts to compare: A "Her night" (her photos stay behind, the window in the dark left half) and B "Centre stage" (no photos,
+  the window centred on black, the words centred above, Apple's pin-centre).

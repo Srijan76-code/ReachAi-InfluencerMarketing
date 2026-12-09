@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import { AX, INTRO, LAB, N, PHOTOS, pad } from "./content";
-import { Moment } from "./Moments";
+import { AiWindow } from "./Window";
 
 export function StartButton({ className = "lp-btn" }: { className?: string }) {
   return (
@@ -17,7 +17,8 @@ export function StartButton({ className = "lp-btn" }: { className?: string }) {
   );
 }
 
-/** Phones, tablets, reduced motion: the finished story as a plain stack (photo on top, words and the card under it).
+/** Phones, tablets, reduced motion: the finished story as a plain stack (photo on top, the words, then the window of your AI at
+ *  the end of that step).
  *  On desktop it is what screen readers read. */
 export function AgentsStack() {
   return (
@@ -33,7 +34,7 @@ export function AgentsStack() {
             <p className="no">{pad(i + 1)} {st.label}</p>
             <h3>{st.title.join(" ")}</h3>
             <p className="ds">{st.sub}</p>
-            <div className="lab-card"><Moment k={i} /></div>
+            <div className="win"><AiWindow only={i} /></div>
             {i === N - 1 && <div className="go"><StartButton /></div>}
           </div>
         </div>

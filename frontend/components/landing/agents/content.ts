@@ -44,34 +44,49 @@ export const LAB: { label: string; title: [string, string]; sub: string }[] = [
   { label: "Approve", title: ["Approve", "over coffee."], sub: "Overnight it reads replies and drafts answers. Nothing is sent until you press Send." },
 ];
 
-/** the small product moment for each step: what you would actually see, each with its own small animation (Moments.tsx).
- *  Every claim matches docs/mcp.mdx: a sign-in code, any MCP app, a search that states its credit cost and waits for a yes (YouTube is the
- *  live platform), drafts only, nothing sent until the founder presses Send. */
-export const MOMENT = {
-  connect: { a: "Your AI", b: "ReachAI", codeLabel: "Sign-in code", code: "BCDF-GHJK", done: "Connected" },
+/** Dec 9 redesign: ONE window of "your AI" carries the whole story; the conversation moves on as the steps change (Window.tsx).
+ *  New short lines (proposed Dec 9, to confirm with the owner). Every claim matches docs/mcp.mdx: the setup line is the real one the
+ *  Agents page copies (shortened), sign-in is a code you check and approve, a search says its credit cost and waits for a yes, only
+ *  YouTube search is live, the agent writes drafts, nothing is sent until you press Send. Credits shown are illustrative. */
+export const CHAT = {
+  apps: ["Claude", "ChatGPT", "Codex", "Cursor", "VS Code"],
+  placeholder: "Ask anything",
+  connect: {
+    title: "Set up ReachAI",
+    line: "Set up ReachAI for me. Fetch …/llms.txt and follow it.",
+    tool: ["Reading the setup steps", "Read the setup steps"],
+    say: "Open the sign-in link and check that the code matches.",
+    code: ["BCDF", "GHJK"],
+    status: ["Waiting for you", "Connected"],
+    sheet: { h: "Approve this agent?", s: "ReachAI sign-in", ok: "Approve" },
+  },
   any: {
-    apps: ["Claude", "ChatGPT", "Codex", "Cursor", "VS Code"],
-    open: "Open in",
-    rows: [{ k: "Pingboard launch", v: "10 creators" }, { k: "Email drafts", v: "3 waiting" }],
+    title: "Pingboard launch",
+    you: "What's waiting for me?",
+    card: { h: "Pingboard launch", tag: "YouTube", rows: [["Creators found", "10"], ["Drafts waiting", "3"], ["Sent", "0"]] as [string, string][] },
   },
   ask: {
     you: "Find creators under $500 for pingboard.dev",
-    start: "Start search", cost: "1 credit", busy: "Searching YouTube", done: "3 drafts saved. Nothing sent.",
+    perm: { h: "Search YouTube for creators?", s: "Uses 1 credit", no: "Not now", yes: "Allow" },
+    tool: ["Searching YouTube", "Found 3 creators"],
+    credits: ["12 credits", "11 credits"],
     creators: [
-      { name: TOMAS.name, img: "/landing/creators/tomas.png", fair: TOMAS.fair },
-      { name: NIA.name, img: "/landing/creators/nia.png", fair: NIA.fair },
-      { name: JONAS.name, img: "/landing/creators/jonas.png", fair: JONAS.fair },
+      { name: TOMAS.name, img: "/landing/creators/tomas.png", meta: "182k subscribers", fair: TOMAS.fair },
+      { name: NIA.name, img: "/landing/creators/nia.png", meta: "240k subscribers", fair: NIA.fair },
+      { name: JONAS.name, img: "/landing/creators/jonas.png", meta: "96k subscribers", fair: JONAS.fair },
     ],
+    done: "3 drafts saved. Nothing sent.",
   },
   approve: {
-    head: "While you slept",
-    /** the clock: before the first reply, at each reply, then the morning */
+    night: "While you slept",
     times: ["23:40", "02:14", "03:40", "06:02", "07:30"],
-    rows: [
-      { name: TOMAS.first, img: "/landing/creators/tomas.png", what: "Reply drafted" },
-      { name: NIA.first, img: "/landing/creators/nia.png", what: "Reply drafted" },
-      { name: JONAS.first, img: "/landing/creators/jonas.png", what: "Follow-up drafted" },
+    notes: [
+      { name: TOMAS.first, img: "/landing/creators/tomas.png", what: "replied · reply drafted" },
+      { name: NIA.first, img: "/landing/creators/nia.png", what: "replied · reply drafted" },
+      { name: JONAS.first, img: "/landing/creators/jonas.png", what: "no reply · follow-up drafted" },
     ],
-    status: "drafts need your OK",
+    need: "drafts need your OK",
+    send: "Send 3 drafts",
+    sent: "3 sent",
   },
 } as const;
