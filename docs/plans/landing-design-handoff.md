@@ -1,6 +1,6 @@
 # Landing page design: handoff
 
-How to continue the ReachAI landing page in a new session. The rules live in `docs/DESIGN_PRINCIPLES.md`; what exists, piece by piece, in `docs/LANDING_PAGE.md`; motion recipes in `docs/ANIMATION_GUIDE.md`. This file holds the owner's decisions, what was tried and rejected, how the owner likes to work, and how to test. Updated Dec 2, 2026.
+How to continue the ReachAI landing page in a new session. The rules live in `docs/DESIGN_PRINCIPLES.md`; what exists, piece by piece, in `docs/LANDING_PAGE.md`; motion recipes in `docs/ANIMATION_GUIDE.md`. This file holds the owner's decisions, what was tried and rejected, how the owner likes to work, and how to test. Updated Dec 9, 2026.
 
 ## Read first
 1. `CLAUDE.md`, especially **Frontend design audit** (required for every frontend change).
@@ -48,7 +48,7 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 
 **Section 3: the founder's journey** (owner picked "A · Route" of four prototypes, then the "Snake" road with four beats, Dec 2026; title "Paste your site. / Trace every signup." (two lines, no handwritten note, owner Dec 4; the "example campaign, names made up" line was removed), eyebrow "The whole campaign"; made-up example data kept; the problem scene hands over to it with the ring opening into the stone page, see LANDING_PAGE.md). One S-shaped road draws itself down the page and docks at four beats (Find, Reach out, Agree, Track and rebook), each with a card that plays while it holds; light section. Details in `docs/LANDING_PAGE.md` (Section 3). **Not picked, don't propose again unless asked:** the eight-stop pen route, B "One creator", C "Notebook", D "Rewind".
 
-**Tried and rejected (don't propose again):** "Coming soon" hero; orange accent; pen-story ledger; stacked cards; eclipse; light/dark theme switch on the landing; two small overlapping circles with any word animation (fade, sweep, grow, mask rise, blur, flip, iris) or an orbit/progress ring/breath; lens reveal; 3D coin; three rings (too busy); glass-cards and vortex variants of chaos → order; a vertical dividing line in the dark scene.
+**Tried and rejected (don't propose again):** "Coming soon" hero; orange accent; pen-story ledger; stacked cards; eclipse; light/dark theme switch on the landing; two small overlapping circles with any word animation (fade, sweep, grow, mask rise, blur, flip, iris) or an orbit/progress ring/breath; lens reveal; 3D coin; three rings (too busy); glass-cards and vortex variants of chaos → order; a vertical dividing line in the dark scene; in "Use it from your AI" (Dec 9): the "Centre stage" layout (window centred on black, no photos), the page gliding to the next step by itself (auto-advance) and its pause button, and the photo-only versions before the one-window rebuild.
 
 ## How the owner likes to work
 - **Research first, then show.** For anything visual: research real references (Awwwards, Codrops, GSAP/Motion docs, the owner's own references), say what you found with sources, then build 2–4 options. Show them as **videos and screenshots recorded on the real page** (owner wants to see motion, not read about it), plus a **temporary switcher** on localhost (a floating toggle + a `?param=` in the URL). Delete the losers and the switcher once the owner picks.

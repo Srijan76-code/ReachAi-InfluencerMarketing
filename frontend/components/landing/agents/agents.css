@@ -1,7 +1,7 @@
 /* "Use ReachAI from the AI you already use". Markup and motion: AgentsStory.tsx; the window of "your AI": Window.tsx.
-   Research: docs/plans/use-it-from-your-ai-design-research.md (Dec 9). ONE window carries the story; the words sit above it on the same
-   edge (A, left, over her photo) or centred (B, on black). Type: the step headline (34 in A, 40 in B), the sentence (15), the window's
-   text (14) with 12 to 13 for its quiet details. White at 95% for headlines, 72% for sentences, nothing in colour. */
+   Research: docs/plans/use-it-from-your-ai-design-research.md (Dec 9). ONE window carries the story, in the dark left half over her
+   photo; the words sit above it on the same edge. Type: the step headline (34), the sentence (15), the window's text (14) with 12 to 13
+   for its quiet details. White at 95% for headlines, 72% for sentences, nothing in colour. */
 
 .ax {
   --ax-ink: rgba(241, 238, 230, 0.95);
@@ -40,7 +40,7 @@
 .ax .lab-ititle { position: absolute; left: 0; top: 250px; width: 1280px; text-align: center; font-size: 64px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; color: #464541; }
 .ax .lab-isub { position: absolute; left: 380px; top: 412px; width: 520px; text-align: center; font-size: 19px; line-height: 28px; color: var(--ax-sub); text-wrap: balance; }
 
-/* ---------- the photos (layout A): one per step, behind everything ---------- */
+/* ---------- the photos: one per step, behind everything ---------- */
 .ax .lab-ph { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #000; visibility: hidden; will-change: opacity, filter; }
 /* the photo's own box (sized in JS to cover the stage); its rain and steam are placed in fractions of it */
 .ax .lab-plate { position: absolute; will-change: transform; }
@@ -51,9 +51,6 @@
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0) 62%),
     linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 24%); }
-.ax .lay-b .lab-ph { display: none; }
-/* B: black with the page's soft top glow, centred on the window */
-.ax .lay-b { background: radial-gradient(ellipse 46% 36% at 50% 0%, rgba(241, 238, 230, 0.07), rgba(241, 238, 230, 0) 100%), #000; }
 
 /* ---------- the words and the window ---------- */
 .ax .lab-main { z-index: 5; }
@@ -64,39 +61,21 @@
 .ax .hd .tt { margin-top: 8px; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; color: var(--ax-ink); }
 .ax .hd .sb { margin-top: 8px; max-width: 520px; font-size: 15px; line-height: 23px; color: var(--ax-sub); text-wrap: pretty; }
 .ax .win { position: absolute; visibility: hidden; will-change: opacity, transform, filter; }
+/* on the stage only (the phone stack places its own windows): the words and the window share the dark left half's edge */
+.ax .lab-main .hds { left: 107px; top: 56px; width: 600px; }
+.ax .lab-main .win { left: 107px; top: 200px; width: 600px; height: 412px; }
 
-.ax .lay-a .hds { left: 107px; top: 56px; width: 600px; }
-.ax .lay-a .win { left: 107px; top: 200px; width: 600px; height: 412px; }
-.ax .lay-b .hds { left: 0; top: 52px; width: 1280px; text-align: center; }
-.ax .lay-b .hd .tt { font-size: 40px; }
-.ax .lay-b .hd .sb { max-width: 600px; margin-left: auto; margin-right: auto; text-wrap: balance; }
-.ax .lay-b .win { left: 300px; top: 204px; width: 680px; height: 412px; }
-
-/* ---------- the rail: one bar per step that fills as the step plays (click to jump); pause for the auto-advance; then Start free ---------- */
+/* ---------- the rail: one bar per step that fills as the step plays (click to go there); then Start free ---------- */
 .ax .lab-ui { z-index: 20; pointer-events: none; }
-.ax .rail { position: absolute; top: 644px; height: 32px; display: flex; align-items: flex-end; gap: 12px; opacity: 0; }
-.ax .lay-a .rail { left: 107px; width: 600px; }
-.ax .lay-b .rail { left: 300px; width: 680px; }
+.ax .rail { position: absolute; left: 107px; top: 644px; width: 600px; height: 32px; display: flex; align-items: flex-end; gap: 12px; opacity: 0; }
 .ax .rail button { border: 0; padding: 0; background: none; color: var(--ax-ink); cursor: pointer; font: inherit; }
-.ax .rail .pp { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; margin-bottom: -6px;
-  background: rgba(241, 238, 230, 0.08); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.14); }
 .ax .rail .seg { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
 .ax .rail .seg .lb { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ax-quiet); transition: color 0.3s ease; }
 .ax .rail .seg.on .lb { color: var(--ax-ink); }
 .ax .rail .seg i { position: relative; display: block; width: 100%; height: 2px; border-radius: 2px; background: rgba(241, 238, 230, 0.14); overflow: hidden; }
 .ax .rail .seg i b { position: absolute; inset: 0; background: var(--ax-ink); transform: scaleX(0); transform-origin: 0 50%; }
 .ax .rail button:focus-visible { outline: 2px solid var(--ax-ink); outline-offset: 4px; border-radius: 6px; }
-.ax .cta { position: absolute; top: 638px; opacity: 0; }
-.ax .lay-a .cta { left: 107px; }
-.ax .lay-b .cta { left: 640px; translate: -50% 0; }
-
-/* the version picker (development, or ?versions): compare the two layouts and the auto-advance */
-.ax .lab-picker { position: absolute; z-index: 30; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 6px 8px; border-radius: 14px;
-  font-size: 12px; line-height: 1; background: rgba(14, 14, 13, 0.82); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.14); backdrop-filter: blur(14px); color: var(--ax-sub); }
-.ax .lab-picker button { border: 0; padding: 6px 8px; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
-.ax .lab-picker button[aria-pressed="true"] { background: rgba(241, 238, 230, 0.92); color: #0a0a0a; }
-.ax .lab-picker .nm { margin: 0 6px 0 10px; color: var(--ax-quiet); }
-.ax .lab-picker .nm:first-child { margin-left: 2px; }
+.ax .cta { position: absolute; left: 107px; top: 638px; opacity: 0; }
 
 /* ================= the window of "your AI" (Window.tsx) ================= */
 .aw { --aw-bg: rgba(24, 23, 21, 0.84); position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden;

@@ -5,18 +5,14 @@
 //   - ONE object that keeps its place and changes state: the window of "your AI" (Window.tsx), large, the conversation as the content
 //     (Granola, Zapier MCP, Apple's pinned product). It replaces four separate photos with four small cards.
 //   - Scroll picks the step; TIME plays the step's beats once it is on (Zapier, Sentry, Apple's timed galleries, NRK). So the story plays
-//     by itself, a fast scroller goes fast, and the page is never pushed. Going back up shows a step finished.
+//     by itself, a fast scroller goes fast, and the page is never moved for you. Going back up shows a step finished.
 //   - Uneven beats (Ask, the longest), shorter pins (about 6.4 screens with the intro, was 9.6), and wayfinding: a rail with the four
-//     steps that fills as each plays, and jumps when clicked.
-//   - Auto-advance (owner, Dec 8): when a step has played and held, the page glides to the next one, unless you are scrolling. It has a
-//     pause button (WCAG 2.2.2). The research advises against moving the page, so it is a switch to compare (on by default, as asked).
-// Two layouts to compare (temporary switcher, development or ?versions; ?ax=a or ?ax=b):
-//   A "Her night": the photos stay behind, one per step (breath, rain and steam, the light sweep between them); the window sits in the
-//     dark left half, the founder in the right third.
-//   B "Centre stage": no photos; the window centred on black under a soft top glow, the words centred above it (Apple's pin-centre).
+//     steps that fills as each plays, and scrolls to a step when clicked.
+//   - Her night (owner's pick, Dec 9): the photos stay behind, one per step (breath, rain and steam on the last, a light sweep between
+//     them); the window sits in the dark left half, the founder in the right third. Rejected: "Centre stage" (no photos) and
+//     auto-advance (the page gliding to the next step by itself).
 // The intro (the wire from the road lighting the title) is unchanged and still scrubbed by scroll.
-import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { getLenis } from "@/lib/lenis-ref";
 import { clamp, eq, seg, vis } from "../journey/anim";
@@ -36,48 +32,19 @@ const ANCHOR = [[0, 0.4], [0.72, 0.4], [0.72, 0.4], [0.72, 0.4]] as const;
 const WIRE = [-0.45, 0.2] as const;               // the wire is drawn across from the left edge into the first letter
 const LIGHT = [0.2, 1.0] as const;                // the light runs through the title, left to right
 const GONE = [1.25, 1.7] as const;                // it holds, then goes out of focus
-const ENTER = [1.45, 2.0] as const;               // the window, the first words (and in A the first photo) come up
+const ENTER = [1.45, 2.0] as const;               // the window, the first words and the first photo come up
 /** where each step starts, and how much scroll it owns (uneven: Ask is the longest) */
 const B = [2.0, 3.1, 3.9, 5.1];
 const LEN = [1.1, 0.8, 1.2, 1.3];
 const S_END = B[N - 1] + LEN[N - 1];
-// ---- the time clock: how long each step's beats take once it is on, and how long the finished step holds before auto-advance ----
+// ---- the time clock: how long each step's beats take once it is on ----
 const DUR = [5.4, 6.4, 7.6, 8.0];
-const HOLD = 2.2;
-const IDLE = 2.5;                                 // auto-advance waits this long after the reader last scrolled
 const DIM = [70, 69, 65], INK = [241, 238, 230];
 const mixc = (t: number) => `rgb(${DIM.map((d, i) => Math.round(d + (INK[i] - d) * t)).join(",")})`;
 const blur = (px: number) => (px > 0.05 ? `blur(${px.toFixed(2)}px)` : "none");
-const STORE = "ax-lab";
-type Lab = { layout: "a" | "b"; auto: boolean };
-const LAB_DEFAULT: Lab = { layout: "a", auto: true };
 
 export function AgentsStory() {
   const root = useRef<HTMLElement>(null);
-  const [lab, setLab] = useState<Lab>(LAB_DEFAULT);
-  const [showLab, setShowLab] = useState(false);
-  const [playing, setPlaying] = useState(true);
-  const labRef = useRef<Lab>(LAB_DEFAULT);
-  const playRef = useRef(true);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      const q = new URLSearchParams(window.location.search);
-      setShowLab(process.env.NODE_ENV === "development" || q.has("versions"));
-      let next = LAB_DEFAULT;
-      try { next = { ...next, ...(JSON.parse(localStorage.getItem(STORE) || "{}") as Partial<Lab>) }; } catch { /* defaults */ }
-      if (q.get("ax") === "a" || q.get("ax") === "b") next = { ...next, layout: q.get("ax") as Lab["layout"] };
-      if (q.get("autoplay") === "0") next = { ...next, auto: false };
-      setLab(next);
-    });
-    return () => cancelAnimationFrame(id);
-  }, []);
-  useEffect(() => { labRef.current = lab; }, [lab]);
-  useEffect(() => { playRef.current = playing; }, [playing]);
-  const choose = (next: Lab) => {
-    setLab(next);
-    try { localStorage.setItem(STORE, JSON.stringify(next)); } catch { /* private mode */ }
-  };
 
   useGSAP(
     () => {
@@ -204,51 +171,33 @@ export function AgentsStory() {
           fills.forEach((b, j) => { b.style.transform = `scaleX(${(j < J ? 1 : j > J ? 0 : st.m[j]).toFixed(4)})`; });
           focus(cta, end, (1 - end) * 10, (1 - end) * 6);
           cta.style.pointerEvents = end > 0.5 ? "auto" : "none";
-          // the photos (layout A): the new one is uncovered left to right, the old one goes dark as the edge passes
-          if (labRef.current.layout === "a") {
-            const pJ = hJ, pP = st.prev < 0 ? -1 : st.prev, sweep = eq(clamp(since / 1.0));
-            photos.forEach((p, i) => {
-              const isOn = i === pJ, isOld = i === pP && i !== pJ && sweep < 1;
-              p.on = (isOn && (J >= 0 || enter > 0.001)) || isOld;
-              vis(p.ph, p.on);
-              if (!p.on) return;
-              p.ph.style.zIndex = isOn ? "3" : "2";
-              if (isOn) {
-                p.ph.style.opacity = (J < 0 ? enter : 1).toFixed(3);
-                const edge = sweep * 120 - 10;
-                p.ph.style.maskImage = J >= 0 && pP >= 0 && sweep < 1 ? `linear-gradient(90deg, #000 ${edge.toFixed(1)}%, transparent ${(edge + 10).toFixed(1)}%)` : "none";
-                p.ph.style.filter = "none";
-              } else {
-                p.ph.style.maskImage = "none";
-                p.ph.style.filter = `brightness(${(1 - 0.9 * sweep).toFixed(3)})`;
-              }
-            });
-          } else photos.forEach((p) => { p.on = false; vis(p.ph, false); });
+          // the photos: the new one is uncovered left to right, the old one goes dark as the edge passes
+          const pP = st.prev < 0 ? -1 : st.prev, sweep = eq(clamp(since / 1.0));
+          photos.forEach((p, i) => {
+            const isOn = i === hJ, isOld = i === pP && i !== hJ && sweep < 1;
+            p.on = (isOn && (J >= 0 || enter > 0.001)) || isOld;
+            vis(p.ph, p.on);
+            if (!p.on) return;
+            p.ph.style.zIndex = isOn ? "3" : "2";
+            if (isOn) {
+              p.ph.style.opacity = (J < 0 ? enter : 1).toFixed(3);
+              const edge = sweep * 120 - 10;
+              p.ph.style.maskImage = J >= 0 && pP >= 0 && sweep < 1 ? `linear-gradient(90deg, #000 ${edge.toFixed(1)}%, transparent ${(edge + 10).toFixed(1)}%)` : "none";
+              p.ph.style.filter = "none";
+            } else {
+              p.ph.style.maskImage = "none";
+              p.ph.style.filter = `brightness(${(1 - 0.9 * sweep).toFixed(3)})`;
+            }
+          });
         };
 
-        // ---------- auto-advance: when a step has played and held, glide to the next one (not while you scroll) ----------
-        let lastInput = -10, glideUntil = 0;
-        const mark = () => { lastInput = now(); };
-        const onKey = (e: KeyboardEvent) => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) mark(); };
-        window.addEventListener("wheel", mark, { passive: true });
-        window.addEventListener("touchstart", mark, { passive: true });
-        window.addEventListener("keydown", onKey);
-        const yOf = (s: number) => window.scrollY + track.getBoundingClientRect().top + s * vhNow();
-        const glide = (s: number, dur: number) => {
-          const y = yOf(s), l = getLenis();
-          glideUntil = now() + dur + 0.2;
-          if (l) l.scrollTo(y, { duration: dur, easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), force: true });
+        // ---------- the rail: a click scrolls to that step (the page never moves by itself) ----------
+        const jump = (j: number) => {
+          const y = window.scrollY + track.getBoundingClientRect().top + (B[j] + 0.02) * vhNow(), l = getLenis();
+          if (l) l.scrollTo(y, { duration: 1.1, easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), force: true });
           else window.scrollTo({ top: y, behavior: "smooth" });
         };
-        const jump = (j: number) => { mark(); glide(B[j] + 0.02, 1.1); };
         const onSeg = segs.map((b, j) => { const fn = () => jump(j); b.addEventListener("click", fn); return fn; });
-        const autoAdvance = (s: number) => {
-          const t = now();
-          if (!labRef.current.auto || !playRef.current || document.hidden || t < glideUntil || t - lastInput < IDLE) return;
-          if (s < 0 || s >= S_END) return;
-          if (st.J < 0) { glide(B[0] + 0.02, 3.2); return; }                  // the intro plays as the page glides
-          if (st.J < N - 1 && st.m[st.J] >= 1 && t - doneAt[st.J] > HOLD) glide(B[st.J + 1] + 0.02, 1.2);
-        };
 
         let last = NaN, prevT = now();
         const tick = () => {
@@ -260,7 +209,6 @@ export function AgentsStory() {
           advanceClock(s, s >= 0 && s <= S_END + 0.5 ? dt : 0);
           renderSteps(s);
           photos.forEach((p) => { if (p.on) p.life.draw(t, dt, st.m[Math.max(st.J, 0)]); });
-          autoAdvance(s);
         };
         const refresh = () => { measure(); last = NaN; tick(); };
         const ro = new ResizeObserver(refresh);
@@ -273,9 +221,6 @@ export function AgentsStory() {
           dead = true;
           gsap.ticker.remove(tick);
           ro.disconnect();
-          window.removeEventListener("wheel", mark);
-          window.removeEventListener("touchstart", mark);
-          window.removeEventListener("keydown", onKey);
           segs.forEach((b, j) => b.removeEventListener("click", onSeg[j]));
           track.style.height = "";
         };
@@ -291,8 +236,8 @@ export function AgentsStory() {
 
       <div className="ax-live">
         <div className="ax-track" data-track>
-          <div className={`ax-stage lay-${lab.layout}`} data-stage>
-            {/* the photos (layout A): one per step, behind everything */}
+          <div className="ax-stage" data-stage>
+            {/* the photos: one per step, behind everything */}
             {PHOTOS.map((src, i) => (
               <div key={src} className="lab-ph" data-photo aria-hidden>
                 <div className="lab-plate" data-plate>
@@ -333,11 +278,6 @@ export function AgentsStory() {
 
             <div className="lab-canvas lab-ui">
               <div className="rail" data-rail>
-                {lab.auto && (
-                  <button type="button" className="pp" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
-                    {playing ? <Pause size={11} fill="currentColor" strokeWidth={0} aria-hidden /> : <Play size={11} fill="currentColor" strokeWidth={0} aria-hidden />}
-                  </button>
-                )}
                 {LAB.map((h, i) => (
                   <button key={h.label} type="button" className="seg" data-seg aria-label={`Step ${i + 1}, ${h.label}`}>
                     <span className="lb">{h.label}</span><i><b /></i>
@@ -347,16 +287,6 @@ export function AgentsStory() {
               <div className="cta" data-cta><StartButton /></div>
             </div>
 
-            {showLab && (
-              <div className="lab-picker">
-                <span className="nm">Layout</span>
-                <button type="button" aria-pressed={lab.layout === "a"} onClick={() => choose({ ...lab, layout: "a" })}>A · Her night</button>
-                <button type="button" aria-pressed={lab.layout === "b"} onClick={() => choose({ ...lab, layout: "b" })}>B · Centre stage</button>
-                <span className="nm">Auto-advance</span>
-                <button type="button" aria-pressed={lab.auto} onClick={() => choose({ ...lab, auto: true })}>On</button>
-                <button type="button" aria-pressed={!lab.auto} onClick={() => choose({ ...lab, auto: false })}>Off</button>
-              </div>
-            )}
           </div>
         </div>
       </div>

@@ -107,7 +107,12 @@ multi-step scroll stories, (3) the best micro-interactions for each step. They a
   in the morning "3 drafts need your OK", Send is pressed, "3 sent".
 - Scroll picks the step (uneven: Connect 1.1, Any AI 0.8, Ask 1.2, Approve 1.3 screens; 6.4 with the intro, was 9.6); time plays it (5.4,
   6.4, 7.6, 8.0 s); scrolling on goes faster; going back up shows a step finished. A rail under the window fills per step and jumps on click.
-- Auto-advance (the owner asked for it on Dec 8): after a step has played and held 2.2s, and you have not scrolled for 2.5s, the page
-  glides to the next step; pause button on the rail. Kept as a switch because the research advises against it.
-- Two layouts to compare: A "Her night" (her photos stay behind, the window in the dark left half) and B "Centre stage" (no photos,
-  the window centred on black, the words centred above, Apple's pin-centre).
+- Built to compare, then decided: auto-advance (after a step had played and held 2.2s, and you had not scrolled for 2.5s, the page
+  glided to the next step, with a pause button), and two layouts: A "Her night" (her photos stay behind, the window in the dark left
+  half) and B "Centre stage" (no photos, the window centred on black, the words centred above, Apple's pin-centre).
+
+**Owner's picks (Dec 9)**
+- Layout A "Her night". B "Centre stage" was removed.
+- Auto-advance off, as the research advised: the steps still play by themselves, but the page never moves on its own. The pause button
+  went with it (nothing moves the page, and each step's beats end and hold). The rail still scrolls to a step when clicked.
+- The new chat lines (`CHAT` in `content.ts`) are approved as written.
