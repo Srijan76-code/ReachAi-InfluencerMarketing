@@ -112,8 +112,12 @@ multi-step scroll stories, (3) the best micro-interactions for each step. They a
   half) and B "Centre stage" (no photos, the window centred on black, the words centred above, Apple's pin-centre).
 
 **Owner's picks (Dec 9)**
-- Layout B "Centre stage", on the problem and fix page's black, top glow and colours (first A "Her night" was picked, then the owner
-  switched to B the same day). The photos, their breath, rain, steam and light sweep (`ambient.ts`) were removed.
+- First A "Her night", then B "Centre stage" on the problem and fix page's black, glow and colours (the photos, `ambient.ts`, removed).
+  The owner then found the colours inconsistent (the window was tinted per app) and the window-in-a-card structure generic, and asked
+  for a better structure, fewer cards, and steps that run 1 to 4 by themselves as well as with the scroll. Two new layouts were built:
+  "Index" (numbered list left, frameless conversation right, after Linear's and Stripe's sticky index) and "Thread" (one conversation
+  growing in the middle). Picked: Index. Steps: a story position follows the scroll and is pushed on by the clock, so the page never
+  moves for you.
 - Auto-advance off, as the research advised: the steps still play by themselves, but the page never moves on its own. The pause button
   went with it (nothing moves the page, and each step's beats end and hold). The rail still scrolls to a step when clicked.
 - The new chat lines (`CHAT` in `content.ts`) are approved as written.

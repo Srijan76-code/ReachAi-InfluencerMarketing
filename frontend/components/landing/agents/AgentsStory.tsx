@@ -8,16 +8,20 @@
 //     by itself, a fast scroller goes fast, and the page is never moved for you. Going back up shows a step finished.
 //   - Uneven beats (Ask, the longest), shorter pins (about 6.4 screens with the intro, was 9.6), and wayfinding: a rail with the four
 //     steps that fills as each plays, and scrolls to a step when clicked.
-//   - Centre stage (owner's pick, Dec 9): no photos; the window centred on black, the words centred above it, and the same pure black
-//     and slim top-edge glow as the problem and fix page (HEAD_GLOW in problem/StatementWheel.tsx), in its colours (.lp-dark).
-//     Rejected: "Her night" (the window over her photos) and auto-advance (the page gliding to the next step by itself).
+//   - The same pure black, slim top-edge glow and colours as the problem and fix page (HEAD_GLOW in problem/StatementWheel.tsx, .lp-dark).
+//     No photos, no window frame: the conversation sits on the page itself, in one surface colour.
+//   - Automatic AND scroll-driven (owner, Dec 9): the steps go 1, 2, 3, 4 by themselves once you reach the section, and scrolling moves
+//     them too (down skips ahead, up goes back). The page itself is never moved for you: the step follows a "story position" that is
+//     the scroll position, pushed ahead by the clock when a step has played and held.
+// Index (owner's pick, Dec 9; "Thread", one growing chat in the middle, was not picked): the four steps as a numbered list on the left
+// (the step that is on opens for its sentence and its line fills as it plays), the conversation open on the right (Linear, Stripe).
 // The intro (the wire from the road lighting the title) is unchanged and still scrubbed by scroll.
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { getLenis } from "@/lib/lenis-ref";
 import { clamp, eq, seg, vis } from "../journey/anim";
 import { JOURNEY_DESKTOP } from "../journey/JourneyHeader";
-import { INTRO, LAB, N, pad } from "./content";
+import { AX, INTRO, LAB, N, pad } from "./content";
 import { osmo, out, sm } from "./ease";
 import { AgentsStack, StartButton } from "./parts";
 import { AiWindow, drawWindow, type WinState } from "./Window";
@@ -35,6 +39,8 @@ const LEN = [1.1, 0.8, 1.2, 1.3];
 const S_END = B[N - 1] + LEN[N - 1];
 // ---- the time clock: how long each step's beats take once it is on ----
 const DUR = [5.4, 6.4, 7.6, 8.0];
+const HOLD = 1.8;
+const ROW = 72, OPEN = 56;                        // Index: one step of the list, and the room its sentence takes when it is on                                 // a finished step holds this long before the next one starts by itself
 const DIM = [70, 69, 65], INK = [214, 211, 202];   // the title lights up to the dark page's ink (--lp-ink)
 const mixc = (t: number) => `rgb(${DIM.map((d, i) => Math.round(d + (INK[i] - d) * t)).join(",")})`;
 const blur = (px: number) => (px > 0.05 ? `blur(${px.toFixed(2)}px)` : "none");
@@ -72,6 +78,7 @@ export function AgentsStory() {
           const SC = Math.min(sw / W, sh / 720);
           stage.style.setProperty("--k", SC.toFixed(4));
           stage.style.setProperty("--ct", `${((sh - 720 * SC) / 2).toFixed(1)}px`);
+          stage.style.setProperty("--cl", `${((sw - W * SC) / 2).toFixed(1)}px`);
           const sr = stage.getBoundingClientRect(), u = letters[0].getBoundingClientRect();
           wireEnd = u.left - sr.left - 10 * SC;
           wireY = u.top - sr.top + u.height * 0.56;
@@ -108,9 +115,11 @@ export function AgentsStory() {
           vis(intro, s < GONE[1] + 0.2);
         };
 
-        // ---------- the steps: scroll picks the step, time plays it ----------
+        // ---------- the steps: the story position picks the step, time plays it ----------
         const st: WinState = { J: -1, prev: -1, sw: 1, m: [0, 0, 0, 0] };
         let tSwitch = -10;
+        // the story position (screens, like s): it moves with the scroll and is pushed ahead by the clock; never behind the scroll
+        let v = -10, lastS = NaN, glideTo = NaN, glideUntil = 0;
         const doneAt = [0, 0, 0, 0];
         // development only: a capture script can set the clock (window.__axT, seconds) to render a smooth video frame by frame
         const now = () => {
@@ -118,6 +127,22 @@ export function AgentsStory() {
           return typeof o === "number" ? o : performance.now() / 1000;
         };
         const stepOf = (s: number) => { let j = -1; for (let i = 0; i < N; i++) if (s >= B[i]) j = i; return j; };
+        const story = (s: number) => {
+          const t = now();
+          if (!Number.isFinite(lastS)) lastS = s;
+          v += s - lastS;
+          lastS = s;
+          if (t < glideUntil) v = glideTo;                                    // a click on an earlier step: go there as the page glides
+          else if (s < ENTER[0] + 0.3) v = s;                                 // above the steps: only the scroll counts
+          else {
+            v = Math.max(v, s);
+            if (s >= ENTER[1] - 0.15 && v < B[0] + 0.02) v = B[0] + 0.02;     // the first step starts once the window is up
+            const J = st.J;                                                    // a finished step holds, then the next one starts
+            if (J >= 0 && J < N - 1 && st.m[J] >= 1 && t - doneAt[J] > HOLD && !document.hidden && s <= S_END) v = Math.max(v, B[J + 1] + 0.02);
+          }
+          v = Math.min(v, S_END);
+          return v;
+        };
         const advanceClock = (s: number, dt: number) => {
           const J = stepOf(s);
           if (J !== st.J) {
@@ -155,18 +180,29 @@ export function AgentsStory() {
           });
           // the rail: one bar per step that fills as the step plays; the button to start appears when the story has ended
           const end = J === N - 1 ? eq(clamp((t - doneAt[N - 1] - 0.4) / 0.6)) * (st.m[N - 1] >= 1 ? 1 : 0) : 0;
-          const railOn = enter * (1 - end);
+          const railOn = enter;                                            // the list stays; the button comes under it at the end
           focus(rail, railOn, (1 - railOn) * 8, 0);
           rail.style.pointerEvents = railOn > 0.5 ? "auto" : "none";
           segs.forEach((b, j) => b.classList.toggle("on", j === J));
+          {
+            // the list opens under the step that is on, for its sentence; the steps below it move down (and close again as it moves on)
+            const e = st.prev < 0 || J < 0 ? 1 : eq(clamp(since / 0.55));
+            const open = (k: number) => (k === hJ ? e : k === st.prev && st.prev !== hJ ? 1 - e : 0);
+            let y = 0;
+            segs.forEach((b, k) => { b.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`; y += ROW + OPEN * open(k); });
+          }
           fills.forEach((b, j) => { b.style.transform = `scaleX(${(j < J ? 1 : j > J ? 0 : st.m[j]).toFixed(4)})`; });
           focus(cta, end, (1 - end) * 10, (1 - end) * 6);
           cta.style.pointerEvents = end > 0.5 ? "auto" : "none";
         };
 
-        // ---------- the rail: a click scrolls to that step (the page never moves by itself) ----------
+        // ---------- the steps list: a click shows that step (a later one at once; an earlier one scrolls the page back to it) ----------
         const jump = (j: number) => {
-          const y = window.scrollY + track.getBoundingClientRect().top + (B[j] + 0.02) * vhNow(), l = getLenis();
+          const target = B[j] + 0.02, s = lastS;
+          if (target >= s) { v = target; return; }
+          glideTo = target;
+          glideUntil = now() + 1.2;
+          const y = window.scrollY + track.getBoundingClientRect().top + target * vhNow(), l = getLenis();
           if (l) l.scrollTo(y, { duration: 1.1, easing: (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), force: true });
           else window.scrollTo({ top: y, behavior: "smooth" });
         };
@@ -179,7 +215,7 @@ export function AgentsStory() {
           const s = clamp(-track.getBoundingClientRect().top / vhNow(), -1.1, S_END + 1.3);
           if (!Number.isFinite(s)) return;
           if (s !== last) { last = s; renderIntro(s); }
-          advanceClock(s, s >= 0 && s <= S_END + 0.5 ? dt : 0);
+          advanceClock(story(s), s >= 0 && s <= S_END + 0.5 ? dt : 0);
           renderSteps(s);
         };
         const refresh = () => { measure(); last = NaN; tick(); };
@@ -193,7 +229,7 @@ export function AgentsStory() {
           dead = true;
           gsap.ticker.remove(tick);
           ro.disconnect();
-          segs.forEach((b, j) => b.removeEventListener("click", onSeg[j]));
+          segs.forEach((b, j) => { b.removeEventListener("click", onSeg[j]); b.style.transform = ""; });
           track.style.height = "";
         };
       });
@@ -208,7 +244,7 @@ export function AgentsStory() {
 
       <div className="ax-live">
         <div className="ax-track" data-track>
-          <div className="ax-stage" data-stage>
+          <div className="ax-stage lay-index" data-stage>
             {/* the dark page's slim glow on the top edge, centred on the words (as on the problem and fix page) */}
             <span className="ax-glow" data-glow aria-hidden />
 
@@ -229,15 +265,7 @@ export function AgentsStory() {
             </div>
 
             <div className="lab-canvas lab-main" aria-hidden>
-              <div className="hds">
-                {LAB.map((h, i) => (
-                  <div key={h.label} className="hd" data-hd>
-                    <p className="lb"><b>{pad(i + 1)}</b>{h.label}</p>
-                    <p className="tt">{h.title.join(" ")}</p>
-                    <p className="sb">{h.sub}</p>
-                  </div>
-                ))}
-              </div>
+              <p className="ihd">{AX.label}</p>
               <div className="win" data-win><AiWindow /></div>
             </div>
 
@@ -245,7 +273,9 @@ export function AgentsStory() {
               <div className="rail" data-rail>
                 {LAB.map((h, i) => (
                   <button key={h.label} type="button" className="seg" data-seg aria-label={`Step ${i + 1}, ${h.label}`}>
-                    <span className="lb">{h.label}</span><i><b /></i>
+                    <i><b /></i>
+                    <span className="row"><span className="n">{pad(i + 1)}</span><span className="t">{h.title.join(" ")}</span></span>
+                    <span className="sd" data-hd>{h.sub}</span>
                   </button>
                 ))}
               </div>

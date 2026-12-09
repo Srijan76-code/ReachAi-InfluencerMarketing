@@ -155,7 +155,6 @@ const swap = (a: El, b: El, t: number) => {
 };
 const press = (e: El, t: number) => { e.style.transform = `scale(${(1 - 0.04 * Math.sin(Math.PI * t)).toFixed(4)})`; };
 const tick = (root: El, t: number) => { const p = root.querySelector<SVGPathElement>("[data-tk]"); if (p) p.style.strokeDashoffset = clamp(1 - t).toFixed(3); };
-const TINT = [[24, 23, 21], [20, 20, 20], [12, 12, 12], [20, 21, 24], [17, 19, 23]];
 
 type Refs = { [k: string]: El[] };
 const cache = new WeakMap<El, Refs>();
@@ -198,24 +197,22 @@ export function drawWindow(root: El, st: WinState) {
   const r = refs(root);
   const { J, m } = st;
   const f = (i: number) => (i < J ? 1 : i > J ? 0 : m[i]);
+  const drawn = (i: number) => (i === 0 ? J <= 0 || st.prev === 0 : J === i || st.prev === i);
 
-  // ---------- pages: the one that is on; the one before it leaves up and out, faster than the new one arrives ----------
-  r.pg.forEach((pg, i) => {
-    const on = i === J || (J < 0 && i === 0);
-    const leaving = i === st.prev && i !== J && st.sw < 1;
-    pg.style.visibility = on || leaving ? "visible" : "hidden";
-    if (leaving) put(pg, 1 - eq(clamp(st.sw * 1.8)), `translate3d(0,${(-16 * eq(st.sw)).toFixed(2)}px,0)`, 4 * st.sw);
-    else if (on) put(pg, J < 0 ? 1 : eq(clamp(st.prev < 0 ? 1 : st.sw * 1.4 - 0.25)));
-  });
+  {
+    // ---------- pages: the one that is on; the one before it leaves up and out, faster than the new one arrives ----------
+    r.pg.forEach((pg, i) => {
+      const on = i === J || (J < 0 && i === 0);
+      const leaving = i === st.prev && i !== J && st.sw < 1;
+      pg.style.visibility = on || leaving ? "visible" : "hidden";
+      if (leaving) put(pg, 1 - eq(clamp(st.sw * 1.8)), `translate3d(0,${(-16 * eq(st.sw)).toFixed(2)}px,0)`, 4 * st.sw);
+      else if (on) put(pg, J < 0 ? 1 : eq(clamp(st.prev < 0 ? 1 : st.sw * 1.4 - 0.25)));
+    });
+  }
 
   // ---------- title bar ----------
   const pos = appPos(J, f(1));
   one(r, "app")!.style.transform = `translateY(${(-pos * ROLL).toFixed(2)}px)`;
-  const tint = TINT[0].map((_, k) => {
-    const lo = Math.floor(pos), hi = Math.min(4, lo + 1), t = pos - lo;
-    return Math.round(TINT[lo][k] + (TINT[hi][k] - TINT[lo][k]) * t);
-  });
-  root.style.setProperty("--aw-bg", `rgba(${tint.join(",")},0.84)`);
   root.classList.toggle("mono", pos > 1.5 && pos < 2.5);
   const swOn = J === 1 ? eq(seg(f(1), 0.16, 0.24)) : 0;
   const tIdx = J < 0 || (J === 0 && f(0) < 0.15) ? 0 : J === 0 ? 1 : 2;
@@ -272,7 +269,7 @@ export function drawWindow(root: El, st: WinState) {
   }
 
   // ---------- page 0: connect ----------
-  if (J <= 0 || st.prev === 0) {
+  if (drawn(0)) {
     const x = f(0);
     arrive(one(r, "0you"), eq(seg(x, 0.15, 0.24)), 10, 4);
     arrive(one(r, "0tool"), eq(seg(x, 0.26, 0.32)));
@@ -290,14 +287,14 @@ export function drawWindow(root: El, st: WinState) {
   }
 
   // ---------- page 1: any AI (the card never moves; only the window around it changes) ----------
-  if (J === 1 || st.prev === 1) {
+  if (drawn(1)) {
     const x = f(1);
     arrive(one(r, "1you"), eq(seg(x, 0.02, 0.1)), 10, 4);
     arrive(one(r, "1card"), eq(seg(x, 0.1, 0.2)), 10, 4);
   }
 
   // ---------- page 2: ask ----------
-  if (J === 2 || st.prev === 2) {
+  if (drawn(2)) {
     const x = f(2);
     arrive(one(r, "2you"), eq(seg(x, 0.245, 0.31)), 10, 4);
     // the permission card waits for a yes, then folds into one tool line
@@ -321,7 +318,7 @@ export function drawWindow(root: El, st: WinState) {
   }
 
   // ---------- page 3: approve (slow at night, quick in the morning) ----------
-  if (J === 3 || st.prev === 3) {
+  if (drawn(3)) {
     const x = f(3);
     const night = one(r, "3night")!, morn = one(r, "3morn")!;
     const at = [0.06, 0.24, 0.42];
