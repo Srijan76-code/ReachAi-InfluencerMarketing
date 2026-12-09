@@ -31,8 +31,6 @@ export const pad = (n: number) => String(n).padStart(2, "0");
 
 
 
-/** the four photos (docs/plans/use-it-from-your-ai-images.md): the hero's founder through one night and one morning, she sits in the right third */
-export const PHOTOS = ["/landing/mcp/founder-1.webp", "/landing/mcp/founder-2.webp", "/landing/mcp/founder-3.webp", "/landing/mcp/founder-4.webp"] as const;
 
 /** Dec 8 redesign (docs/plans/use-it-from-your-ai-design-research.md): per step one short label, a two-line headline, one sentence and one
  *  small product card. Apple's density: 2 to 7 words of headline, one sentence of 12 to 20 words. Every claim matches docs/mcp.mdx. */

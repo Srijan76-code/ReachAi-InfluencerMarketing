@@ -8,38 +8,34 @@
 //     by itself, a fast scroller goes fast, and the page is never moved for you. Going back up shows a step finished.
 //   - Uneven beats (Ask, the longest), shorter pins (about 6.4 screens with the intro, was 9.6), and wayfinding: a rail with the four
 //     steps that fills as each plays, and scrolls to a step when clicked.
-//   - Her night (owner's pick, Dec 9): the photos stay behind, one per step (breath, rain and steam on the last, a light sweep between
-//     them); the window sits in the dark left half, the founder in the right third. Rejected: "Centre stage" (no photos) and
-//     auto-advance (the page gliding to the next step by itself).
+//   - Centre stage (owner's pick, Dec 9): no photos; the window centred on black, the words centred above it, and the same pure black
+//     and slim top-edge glow as the problem and fix page (HEAD_GLOW in problem/StatementWheel.tsx), in its colours (.lp-dark).
+//     Rejected: "Her night" (the window over her photos) and auto-advance (the page gliding to the next step by itself).
 // The intro (the wire from the road lighting the title) is unchanged and still scrubbed by scroll.
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { getLenis } from "@/lib/lenis-ref";
 import { clamp, eq, seg, vis } from "../journey/anim";
 import { JOURNEY_DESKTOP } from "../journey/JourneyHeader";
-import { createLife, type Life } from "./ambient";
-import { INTRO, LAB, N, PHOTOS, pad } from "./content";
+import { INTRO, LAB, N, pad } from "./content";
 import { osmo, out, sm } from "./ease";
 import { AgentsStack, StartButton } from "./parts";
 import { AiWindow, drawWindow, type WinState } from "./Window";
 import "./agents.css";
 
 const W = 1280;
-const PHOTO_AR = 2000 / 1126;
-/** where each photo is anchored when the screen crops it (x, y) */
-const ANCHOR = [[0, 0.4], [0.72, 0.4], [0.72, 0.4], [0.72, 0.4]] as const;
 // ---- the scroll clock, in screens since the stage pinned (s < 0 while it is still rising) ----
 const WIRE = [-0.45, 0.2] as const;               // the wire is drawn across from the left edge into the first letter
 const LIGHT = [0.2, 1.0] as const;                // the light runs through the title, left to right
 const GONE = [1.25, 1.7] as const;                // it holds, then goes out of focus
-const ENTER = [1.45, 2.0] as const;               // the window, the first words and the first photo come up
+const ENTER = [1.45, 2.0] as const;               // the window and the first words come up, under the top glow
 /** where each step starts, and how much scroll it owns (uneven: Ask is the longest) */
 const B = [2.0, 3.1, 3.9, 5.1];
 const LEN = [1.1, 0.8, 1.2, 1.3];
 const S_END = B[N - 1] + LEN[N - 1];
 // ---- the time clock: how long each step's beats take once it is on ----
 const DUR = [5.4, 6.4, 7.6, 8.0];
-const DIM = [70, 69, 65], INK = [241, 238, 230];
+const DIM = [70, 69, 65], INK = [214, 211, 202];   // the title lights up to the dark page's ink (--lp-ink)
 const mixc = (t: number) => `rgb(${DIM.map((d, i) => Math.round(d + (INK[i] - d) * t)).join(",")})`;
 const blur = (px: number) => (px > 0.05 ? `blur(${px.toFixed(2)}px)` : "none");
 
@@ -66,10 +62,7 @@ export function AgentsStory() {
         const segs = Array.from(rail.querySelectorAll<HTMLElement>("[data-seg]"));
         const fills = segs.map((b) => b.querySelector<HTMLElement>("i b")!);
         const cta = stage.querySelector<HTMLElement>("[data-cta]")!;
-        const photos = Array.from(stage.querySelectorAll<HTMLElement>("[data-photo]")).map((ph, k) => {
-          const plate = ph.querySelector<HTMLElement>("[data-plate]")!;
-          return { ph, plate, life: createLife(k, plate, ph.querySelector<HTMLCanvasElement>("[data-fx]")) as Life, on: false };
-        });
+        const glow = stage.querySelector<HTMLElement>("[data-glow]")!;
 
         let wireEnd = 0, wireY = 0;
         const vhNow = () => Math.max(1, window.innerHeight);
@@ -78,6 +71,7 @@ export function AgentsStory() {
           const sw = stage.clientWidth, sh = stage.clientHeight;
           const SC = Math.min(sw / W, sh / 720);
           stage.style.setProperty("--k", SC.toFixed(4));
+          stage.style.setProperty("--ct", `${((sh - 720 * SC) / 2).toFixed(1)}px`);
           const sr = stage.getBoundingClientRect(), u = letters[0].getBoundingClientRect();
           wireEnd = u.left - sr.left - 10 * SC;
           wireY = u.top - sr.top + u.height * 0.56;
@@ -85,12 +79,6 @@ export function AgentsStory() {
           wire.setAttribute("d", `M0 ${wireY.toFixed(2)}H${wireEnd.toFixed(2)}`);
           wire.style.strokeWidth = `${Math.max(1.5, 2.5 * SC).toFixed(2)}px`;
           spark.style.top = `${wireY.toFixed(1)}px`;
-          const pw = Math.max(sw, sh * PHOTO_AR), phh = pw / PHOTO_AR;
-          photos.forEach((p, k) => {
-            const [ax, ay] = ANCHOR[k];
-            Object.assign(p.plate.style, { width: `${pw}px`, height: `${phh}px`, left: `${((sw - pw) * ax).toFixed(1)}px`, top: `${((sh - phh) * ay).toFixed(1)}px` });
-            p.life.size(pw, phh);
-          });
         };
 
         const focus = (e: HTMLElement, o: number, y: number, b: number) => {
@@ -115,6 +103,8 @@ export function AgentsStory() {
           const subOn = sm(seg(q, 0.8, 1));
           introLines.forEach((ln, i) => { const t = seg(s, GONE[0] + i * 0.06, GONE[1] + i * 0.06); focus(ln, 1 - t, 0, t * 12); });
           focus(introSub, (0.25 + 0.75 * subOn) * (1 - gone), (1 - subOn) * 8, gone * 12);
+          // its soft left glow goes with the words, so only the top glow is left when the window comes up
+          intro.style.opacity = (1 - out(seg(s, GONE[0] + 0.1, GONE[1] + 0.2))).toFixed(3);
           vis(intro, s < GONE[1] + 0.2);
         };
 
@@ -151,7 +141,8 @@ export function AgentsStory() {
           const t = now();
           const enter = eq(seg(s, ENTER[0], ENTER[1]));
           const J = st.J, hJ = Math.max(J, 0), since = t - tSwitch;
-          // the window
+          // the top glow comes up with the words; the window
+          glow.style.opacity = enter.toFixed(3);
           focus(win, enter, (1 - enter) * 24, (1 - enter) * 8);
           win.style.visibility = enter > 0.001 ? "visible" : "hidden";
           drawWindow(aw, st);
@@ -171,24 +162,6 @@ export function AgentsStory() {
           fills.forEach((b, j) => { b.style.transform = `scaleX(${(j < J ? 1 : j > J ? 0 : st.m[j]).toFixed(4)})`; });
           focus(cta, end, (1 - end) * 10, (1 - end) * 6);
           cta.style.pointerEvents = end > 0.5 ? "auto" : "none";
-          // the photos: the new one is uncovered left to right, the old one goes dark as the edge passes
-          const pP = st.prev < 0 ? -1 : st.prev, sweep = eq(clamp(since / 1.0));
-          photos.forEach((p, i) => {
-            const isOn = i === hJ, isOld = i === pP && i !== hJ && sweep < 1;
-            p.on = (isOn && (J >= 0 || enter > 0.001)) || isOld;
-            vis(p.ph, p.on);
-            if (!p.on) return;
-            p.ph.style.zIndex = isOn ? "3" : "2";
-            if (isOn) {
-              p.ph.style.opacity = (J < 0 ? enter : 1).toFixed(3);
-              const edge = sweep * 120 - 10;
-              p.ph.style.maskImage = J >= 0 && pP >= 0 && sweep < 1 ? `linear-gradient(90deg, #000 ${edge.toFixed(1)}%, transparent ${(edge + 10).toFixed(1)}%)` : "none";
-              p.ph.style.filter = "none";
-            } else {
-              p.ph.style.maskImage = "none";
-              p.ph.style.filter = `brightness(${(1 - 0.9 * sweep).toFixed(3)})`;
-            }
-          });
         };
 
         // ---------- the rail: a click scrolls to that step (the page never moves by itself) ----------
@@ -208,7 +181,6 @@ export function AgentsStory() {
           if (s !== last) { last = s; renderIntro(s); }
           advanceClock(s, s >= 0 && s <= S_END + 0.5 ? dt : 0);
           renderSteps(s);
-          photos.forEach((p) => { if (p.on) p.life.draw(t, dt, st.m[Math.max(st.J, 0)]); });
         };
         const refresh = () => { measure(); last = NaN; tick(); };
         const ro = new ResizeObserver(refresh);
@@ -237,15 +209,8 @@ export function AgentsStory() {
       <div className="ax-live">
         <div className="ax-track" data-track>
           <div className="ax-stage" data-stage>
-            {/* the photos: one per step, behind everything */}
-            {PHOTOS.map((src, i) => (
-              <div key={src} className="lab-ph" data-photo aria-hidden>
-                <div className="lab-plate" data-plate>
-                  <div className="lab-img" style={{ backgroundImage: `url(${src})` }} />
-                  {i === N - 1 && <canvas className="lab-fx" data-fx />}
-                </div>
-              </div>
-            ))}
+            {/* the dark page's slim glow on the top edge, centred on the words (as on the problem and fix page) */}
+            <span className="ax-glow" data-glow aria-hidden />
 
             {/* the intro: black, the title in the middle, the wire runs in from the left into its first letter */}
             <div className="lab-intro" data-intro aria-hidden>

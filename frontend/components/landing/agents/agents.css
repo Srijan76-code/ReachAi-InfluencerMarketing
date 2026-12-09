@@ -1,13 +1,14 @@
 /* "Use ReachAI from the AI you already use". Markup and motion: AgentsStory.tsx; the window of "your AI": Window.tsx.
-   Research: docs/plans/use-it-from-your-ai-design-research.md (Dec 9). ONE window carries the story, in the dark left half over her
-   photo; the words sit above it on the same edge. Type: the step headline (34), the sentence (15), the window's text (14) with 12 to 13
-   for its quiet details. White at 95% for headlines, 72% for sentences, nothing in colour. */
+   Research: docs/plans/use-it-from-your-ai-design-research.md (Dec 9). Centre stage (owner's pick): ONE window carries the story, centred
+   on black, the words centred above it. Same black, glow, colours and label as the problem and fix page (.lp-dark, landing.css): ink
+   #d6d3ca for headlines, #9a978f for sentences and labels, nothing in colour. Type: the step headline (40), the sentence (15), the label
+   (12, capitals), the window's text (14) with 12 to 13 for its quiet details. */
 
 .ax {
-  --ax-ink: rgba(241, 238, 230, 0.95);
-  --ax-sub: rgba(241, 238, 230, 0.72);
-  --ax-quiet: rgba(241, 238, 230, 0.56);
-  --ax-line: rgba(241, 238, 230, 0.12);
+  --ax-ink: var(--lp-ink);
+  --ax-sub: var(--lp-ink-sub);
+  --ax-quiet: var(--lp-ink-2);
+  --ax-line: var(--lp-line-strong);
   position: relative;
   background: #000;
   color: var(--ax-ink);
@@ -32,7 +33,7 @@
 .ax .ml { display: block; will-change: transform, opacity, filter; }
 
 /* the intro: black, the title centred; the wire runs in from the left edge into its first letter (like every stair of the road above) */
-.ax .lab-intro { position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 60% 50% at 0% 42%, rgba(241, 238, 230, 0.05), rgba(241, 238, 230, 0) 100%), #000; }
+.ax .lab-intro { position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 60% 50% at 0% 42%, rgba(214, 211, 202, 0.05), rgba(214, 211, 202, 0) 100%), #000; }
 .ax .ax-wire { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ax .ax-wire path { fill: none; stroke: var(--lp-ink); stroke-linecap: butt; }
 .ax .lab-spark { position: absolute; z-index: 2; width: 28px; height: 28px; border-radius: 50%; pointer-events: none; opacity: 0;
@@ -40,48 +41,43 @@
 .ax .lab-ititle { position: absolute; left: 0; top: 250px; width: 1280px; text-align: center; font-size: 64px; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; color: #464541; }
 .ax .lab-isub { position: absolute; left: 380px; top: 412px; width: 520px; text-align: center; font-size: 19px; line-height: 28px; color: var(--ax-sub); text-wrap: balance; }
 
-/* ---------- the photos: one per step, behind everything ---------- */
-.ax .lab-ph { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #000; visibility: hidden; will-change: opacity, filter; }
-/* the photo's own box (sized in JS to cover the stage); its rain and steam are placed in fractions of it */
-.ax .lab-plate { position: absolute; will-change: transform; }
-.ax .lab-img { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
-.ax .lab-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* the photos are already black on the left; a soft shade keeps the window's edge clean, plus a little at the bottom for the rail */
-.ax .lab-ph::after { content: ""; position: absolute; inset: 0;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0) 62%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 24%); }
+/* ---------- the dark page's atmosphere, exactly as on the problem and fix page (HEAD_GLOW in problem/StatementWheel.tsx): pure black and
+   one slim glow on the top edge, centred on the words, as wide as them plus 220, reaching 170 below where they start ---------- */
+.ax .ax-glow { position: absolute; z-index: 0; top: 0; left: 50%; translate: -50% 0; width: calc(820px * var(--k)); height: calc(var(--ct, 0px) + 222px * var(--k));
+  pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.045) 42%, rgba(255, 255, 255, 0.012) 75%, rgba(255, 255, 255, 0) 100%); }
 
 /* ---------- the words and the window ---------- */
 .ax .lab-main { z-index: 5; }
-.ax .hds { position: absolute; }
+.ax .hds { position: absolute; text-align: center; }
 .ax .hd { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; will-change: opacity, transform, filter; }
-.ax .hd .lb { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ax-ink); }
-.ax .hd .lb b { font-weight: 500; color: var(--ax-quiet); margin-right: 10px; font-variant-numeric: tabular-nums; }
-.ax .hd .tt { margin-top: 8px; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; color: var(--ax-ink); }
-.ax .hd .sb { margin-top: 8px; max-width: 520px; font-size: 15px; line-height: 23px; color: var(--ax-sub); text-wrap: pretty; }
+/* the label is the problem and fix page's: 12px capitals, tracked, quiet; the step number in ink */
+.ax .hd .lb { font-size: 12px; line-height: 1.3; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ax-sub); }
+.ax .hd .lb b { font-weight: 500; color: var(--ax-ink); margin-right: 10px; font-variant-numeric: tabular-nums; }
+.ax .hd .tt { margin-top: 14px; font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -0.03em; color: var(--ax-ink); }
+.ax .hd .sb { margin: 10px auto 0; max-width: 600px; font-size: 15px; line-height: 23px; color: var(--ax-sub); text-wrap: balance; }
 .ax .win { position: absolute; visibility: hidden; will-change: opacity, transform, filter; }
-/* on the stage only (the phone stack places its own windows): the words and the window share the dark left half's edge */
-.ax .lab-main .hds { left: 107px; top: 56px; width: 600px; }
-.ax .lab-main .win { left: 107px; top: 200px; width: 600px; height: 412px; }
+/* on the stage only (the phone stack places its own windows): the words centred, the window under them on the centre line */
+.ax .lab-main .hds { left: 0; top: 52px; width: 1280px; }
+.ax .lab-main .win { left: 300px; top: 204px; width: 680px; height: 412px; }
 
 /* ---------- the rail: one bar per step that fills as the step plays (click to go there); then Start free ---------- */
 .ax .lab-ui { z-index: 20; pointer-events: none; }
-.ax .rail { position: absolute; left: 107px; top: 644px; width: 600px; height: 32px; display: flex; align-items: flex-end; gap: 12px; opacity: 0; }
+.ax .rail { position: absolute; left: 300px; top: 644px; width: 680px; height: 32px; display: flex; align-items: flex-end; gap: 12px; opacity: 0; }
 .ax .rail button { border: 0; padding: 0; background: none; color: var(--ax-ink); cursor: pointer; font: inherit; }
 .ax .rail .seg { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; }
 .ax .rail .seg .lb { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ax-quiet); transition: color 0.3s ease; }
 .ax .rail .seg.on .lb { color: var(--ax-ink); }
-.ax .rail .seg i { position: relative; display: block; width: 100%; height: 2px; border-radius: 2px; background: rgba(241, 238, 230, 0.14); overflow: hidden; }
+.ax .rail .seg i { position: relative; display: block; width: 100%; height: 2px; border-radius: 2px; background: rgba(214, 211, 202, 0.14); overflow: hidden; }
 .ax .rail .seg i b { position: absolute; inset: 0; background: var(--ax-ink); transform: scaleX(0); transform-origin: 0 50%; }
 .ax .rail button:focus-visible { outline: 2px solid var(--ax-ink); outline-offset: 4px; border-radius: 6px; }
-.ax .cta { position: absolute; left: 107px; top: 638px; opacity: 0; }
+.ax .cta { position: absolute; left: 640px; translate: -50% 0; top: 638px; opacity: 0; }
 
 /* ================= the window of "your AI" (Window.tsx) ================= */
 .aw { --aw-bg: rgba(24, 23, 21, 0.84); position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden;
   border-radius: 28px; corner-shape: var(--sq, round); background: var(--aw-bg); color: var(--ax-ink); font-size: 14px; line-height: 20px;
   -webkit-backdrop-filter: blur(28px) saturate(1.15); backdrop-filter: blur(28px) saturate(1.15);
-  box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.1), 0 1px 0 0 rgba(241, 238, 230, 0.06) inset, 0 48px 96px -32px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.5); }
+  box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.1), 0 1px 0 0 rgba(214, 211, 202, 0.06) inset, 0 48px 96px -32px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.5); }
 .aw img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; filter: grayscale(1); }
 .aw .tk { flex: none; width: 14px; height: 14px; }
 .aw .tk path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -94,27 +90,27 @@
 .aw .swap .a { opacity: 0; }
 
 /* title bar: the app (it changes in step 2), the conversation or the switcher, then the credits or the clock, and the ReachAI chip */
-.aw-bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; height: 48px; padding: 0 18px; border-bottom: 1px solid rgba(241, 238, 230, 0.06); font-size: 13px; }
+.aw-bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; height: 48px; padding: 0 18px; border-bottom: 1px solid rgba(214, 211, 202, 0.06); font-size: 13px; }
 .aw-bar .lt { display: flex; align-items: center; min-width: 0; }
 .aw-bar .dots { display: inline-flex; gap: 6px; margin-right: 14px; vertical-align: middle; }
-.aw-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(241, 238, 230, 0.13); }
+.aw-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(214, 211, 202, 0.13); }
 .aw-bar .app { font-weight: 500; }
 .aw-bar .mid { position: relative; width: 276px; height: 28px; }
 .aw-bar .ttl { position: absolute; left: 50%; top: 6px; translate: -50% 0; color: var(--ax-sub); text-align: center; }
-.aw-bar .sw { position: absolute; inset: 0; display: flex; padding: 2px; border-radius: 999px; background: rgba(241, 238, 230, 0.06); opacity: 0; }
-.aw-bar .sw .hl { position: absolute; left: 3px; top: 2px; width: 54px; height: 24px; border-radius: 999px; background: rgba(241, 238, 230, 0.94); }
-.aw-bar .sw .it { position: relative; width: 54px; display: grid; place-items: center; font-size: 11.5px; letter-spacing: -0.01em; font-weight: 500; white-space: nowrap; color: rgba(241, 238, 230, 0.62); }
+.aw-bar .sw { position: absolute; inset: 0; display: flex; padding: 2px; border-radius: 999px; background: rgba(214, 211, 202, 0.06); opacity: 0; }
+.aw-bar .sw .hl { position: absolute; left: 3px; top: 2px; width: 54px; height: 24px; border-radius: 999px; background: rgba(214, 211, 202, 0.94); }
+.aw-bar .sw .it { position: relative; width: 54px; display: grid; place-items: center; font-size: 11.5px; letter-spacing: -0.01em; font-weight: 500; white-space: nowrap; color: rgba(214, 211, 202, 0.62); }
 .aw-bar .rt { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .aw-bar .slot { position: relative; width: 60px; height: 16px; }
 .aw-bar .cred, .aw-bar .clk { position: absolute; right: 0; top: 0; font-size: 12px; color: var(--ax-quiet); font-variant-numeric: tabular-nums; text-align: right; opacity: 0; }
-.aw-bar .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(241, 238, 230, 0.1); font-size: 12px; font-weight: 500; }
+.aw-bar .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; background: rgba(214, 211, 202, 0.1); font-size: 12px; font-weight: 500; }
 .aw-bar .chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--ax-ink); }
 
 /* the conversation: one page per step, the newest near the composer */
 .aw-body { position: relative; flex: 1; }
 .aw .pg { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 22px 28px 12px; visibility: hidden; }
 .aw .pg.p3 { justify-content: flex-start; }
-.aw .you { align-self: flex-end; max-width: 82%; padding: 9px 14px; border-radius: 18px 18px 6px 18px; background: rgba(241, 238, 230, 0.1); }
+.aw .you { align-self: flex-end; max-width: 82%; padding: 9px 14px; border-radius: 18px 18px 6px 18px; background: rgba(214, 211, 202, 0.1); }
 .aw .tool { display: flex; align-items: center; gap: 8px; height: 20px; font-size: 13px; color: var(--ax-sub); }
 .aw .tool .st { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ax-ink); animation: aw-pulse 1.1s ease-in-out infinite; }
 .aw .tool .st.done { background: var(--ax-ink); animation: none; }
@@ -122,44 +118,44 @@
 .aw .say { color: var(--ax-ink); }
 
 /* 0 connect */
-.aw .code { align-self: flex-start; padding: 14px 18px 12px; border-radius: 18px; background: rgba(241, 238, 230, 0.05); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.08); }
+.aw .code { align-self: flex-start; padding: 14px 18px 12px; border-radius: 18px; background: rgba(214, 211, 202, 0.05); box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.08); }
 .aw .cd { position: relative; display: inline-block; font: 500 24px/30px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.08em; }
 .aw .cd > span { display: inline-block; }
 .aw .cd .dash { margin: 0 4px; color: var(--ax-quiet); }
 .aw .ul { position: absolute; left: 0; right: 0; bottom: -3px; height: 1.5px; background: var(--ax-ink); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; }
 .aw .stat { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--ax-sub); }
-.aw .stat .dot { --on: 1; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ax-ink); background: rgba(241, 238, 230, var(--on)); }
+.aw .stat .dot { --on: 1; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ax-ink); background: rgba(214, 211, 202, var(--on)); }
 .aw-sheet { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; padding: 18px 20px; border-radius: 22px; corner-shape: var(--sq, round); visibility: hidden;
-  background: #262523; box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.1), 0 -24px 48px -12px rgba(0, 0, 0, 0.7); }
+  background: #262523; box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.1), 0 -24px 48px -12px rgba(0, 0, 0, 0.7); }
 .aw-sheet .h { font-size: 15px; font-weight: 500; }
 .aw-sheet .s { margin-top: 2px; font-size: 13px; color: var(--ax-sub); }
 .aw-sheet .cd { margin-top: 12px; font-size: 18px; line-height: 24px; }
 .aw-sheet .ok { position: absolute; right: 20px; bottom: 18px; display: grid; place-items: center; height: 36px; padding: 0 20px; border-radius: 999px;
-  background: #f1eee6; color: #0a0a0a; font-size: 13px; font-weight: 500; }
+  background: var(--lp-btn); color: #0a0a0a; font-size: 13px; font-weight: 500; }
 .aw-sheet .ok.down { background: #d4d1c9; }
 
 /* 1 any AI: one card that never moves */
-.aw .p1 .card { align-self: flex-start; width: 320px; padding: 14px 16px 12px; border-radius: 18px; background: rgba(241, 238, 230, 0.05); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.08); }
+.aw .p1 .card { align-self: flex-start; width: 320px; padding: 14px 16px 12px; border-radius: 18px; background: rgba(214, 211, 202, 0.05); box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.08); }
 .aw .p1 .card .h { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
 .aw .p1 .card .tag { font-size: 12px; font-weight: 500; color: var(--ax-quiet); }
-.aw .p1 .card .r { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(241, 238, 230, 0.08); color: var(--ax-sub); }
+.aw .p1 .card .r { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(214, 211, 202, 0.08); color: var(--ax-sub); }
 .aw .p1 .card .r b { font-weight: 500; color: var(--ax-ink); font-variant-numeric: tabular-nums; }
 
 /* 2 ask: the permission card folds into one tool line, then the creators */
 .aw .p2 .work { position: relative; display: flex; flex-direction: column; gap: 10px; }
 .aw .p2 .ppl { display: flex; flex-direction: column; gap: 6px; }
 .aw .p2 .ppl li { display: grid; grid-template-columns: 24px auto 1fr auto; align-items: center; column-gap: 10px; height: 40px; padding: 0 14px; border-radius: 14px;
-  background: rgba(241, 238, 230, 0.05); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.06); }
+  background: rgba(214, 211, 202, 0.05); box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.06); }
 .aw .p2 .nm { font-weight: 500; }
 .aw .p2 .mt { font-size: 12px; color: var(--ax-quiet); }
 .aw .p2 .pr { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .aw .p2 .perm { position: absolute; left: 0; top: 0; width: 340px; padding: 14px 16px; border-radius: 18px; background: #262523; opacity: 0;
-  box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.1), 0 24px 48px -20px rgba(0, 0, 0, 0.7); }
+  box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.1), 0 24px 48px -20px rgba(0, 0, 0, 0.7); }
 .aw .p2 .perm .h { font-weight: 500; }
 .aw .p2 .perm .s { font-size: 13px; color: var(--ax-sub); }
 .aw .p2 .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.aw .p2 .btns .b { display: grid; place-items: center; height: 32px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 500; background: rgba(241, 238, 230, 0.08); }
-.aw .p2 .btns .yes { background: #f1eee6; color: #0a0a0a; }
+.aw .p2 .btns .b { display: grid; place-items: center; height: 32px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 500; background: rgba(214, 211, 202, 0.08); }
+.aw .p2 .btns .yes { background: var(--lp-btn); color: #0a0a0a; }
 .aw .p2 .btns .yes.down { background: #d4d1c9; }
 .aw .p2 .sum { font-weight: 500; }
 .aw .p2 .sum span { display: inline-block; white-space: pre; }
@@ -171,21 +167,21 @@
 .aw .p3 .stack { position: relative; margin-top: 84px; height: 52px; }
 .aw .p3 .note { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: grid; grid-template-columns: 24px auto 1fr auto; align-items: center; column-gap: 10px;
   padding: 0 16px; border-radius: 18px; transform-origin: 50% 0; background: #201f1d; opacity: 0;
-  box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.09), 0 16px 32px -16px rgba(0, 0, 0, 0.8); }
+  box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.09), 0 16px 32px -16px rgba(0, 0, 0, 0.8); }
 .aw .p3 .note .nm { font-weight: 500; }
 .aw .p3 .note .wh { font-size: 13px; color: var(--ax-sub); }
 .aw .p3 .note .tm { font-size: 12px; color: var(--ax-quiet); font-variant-numeric: tabular-nums; }
-.aw .p3 .morn { position: absolute; left: 0; right: 0; top: 0; padding: 14px 16px 16px; border-radius: 18px; background: rgba(241, 238, 230, 0.05); box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.08); }
+.aw .p3 .morn { position: absolute; left: 0; right: 0; top: 0; padding: 14px 16px 16px; border-radius: 18px; background: rgba(214, 211, 202, 0.05); box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.08); }
 .aw .p3 .morn .h { display: flex; align-items: center; gap: 10px; font-weight: 500; }
-.aw .p3 .morn .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #f1eee6; color: #0a0a0a; font-size: 12px; font-weight: 600; }
+.aw .p3 .morn .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--lp-btn); color: #0a0a0a; font-size: 12px; font-weight: 600; }
 .aw .p3 .morn ul { margin-top: 8px; }
-.aw .p3 .morn li { display: grid; grid-template-columns: 24px auto 1fr; align-items: center; column-gap: 10px; height: 40px; border-top: 1px solid rgba(241, 238, 230, 0.07); }
+.aw .p3 .morn li { display: grid; grid-template-columns: 24px auto 1fr; align-items: center; column-gap: 10px; height: 40px; border-top: 1px solid rgba(214, 211, 202, 0.07); }
 .aw .p3 .morn li .nm { font-weight: 500; }
 .aw .p3 .morn li .wh { font-size: 13px; color: var(--ax-sub); }
 .aw .p3 .foot { display: flex; justify-content: flex-end; margin-top: 8px; }
-.aw .p3 .send { position: relative; display: inline-grid; place-items: center; height: 36px; padding: 0 18px; border-radius: 999px; background: #f1eee6; color: #0a0a0a;
+.aw .p3 .send { position: relative; display: inline-grid; place-items: center; height: 36px; padding: 0 18px; border-radius: 999px; background: var(--lp-btn); color: #0a0a0a;
   font-size: 13px; font-weight: 500; transition: background-color 0.3s ease, color 0.3s ease; }
-.aw .p3 .send.sent { background: rgba(241, 238, 230, 0.12); color: var(--ax-ink); }
+.aw .p3 .send.sent { background: rgba(214, 211, 202, 0.12); color: var(--ax-ink); }
 .aw .p3 .send .b { display: inline-flex; align-items: center; gap: 6px; }
 .aw .p3 .send > span { grid-area: 1 / 1; white-space: nowrap; }
 .aw .p3 .send .a { opacity: 1; }
@@ -193,17 +189,17 @@
 
 /* composer */
 .aw-cmp { position: relative; flex: none; padding: 0 14px 14px; }
-.aw-cmp .fld { display: flex; align-items: center; height: 48px; padding: 0 56px 0 16px; border-radius: 18px; background: rgba(241, 238, 230, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(241, 238, 230, 0.09); position: relative; overflow: hidden; }
+.aw-cmp .fld { display: flex; align-items: center; height: 48px; padding: 0 56px 0 16px; border-radius: 18px; background: rgba(214, 211, 202, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(214, 211, 202, 0.09); position: relative; overflow: hidden; }
 .aw-cmp .hint { position: absolute; left: 16px; color: var(--ax-quiet); }
 .aw-cmp .tx { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; }
-.aw-cmp .tx.sel { background: rgba(241, 238, 230, 0.16); }
+.aw-cmp .tx.sel { background: rgba(214, 211, 202, 0.16); }
 .aw-cmp .tx.typing::after { content: ""; display: inline-block; width: 1.5px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: aw-blink 1s steps(2, jump-none) infinite; }
 @keyframes aw-blink { 50% { opacity: 0; } }
 .aw.mono .aw-cmp .tx, .aw.mono .aw-cmp .hint { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
 .aw-cmp .snd { position: absolute; right: 24px; top: 9px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: rgba(241, 238, 230, 0.08); color: var(--ax-quiet); transition: background-color 0.2s ease, color 0.2s ease; }
-.aw-cmp .snd.ready { background: #f1eee6; color: #0a0a0a; }
+  background: rgba(214, 211, 202, 0.08); color: var(--ax-quiet); transition: background-color 0.2s ease, color 0.2s ease; }
+.aw-cmp .snd.ready { background: var(--lp-btn); color: #0a0a0a; }
 
 /* a still window (the phone stack): only one page, already finished */
 .aw.still .pg { visibility: visible; }
@@ -216,13 +212,11 @@
 .ax .ax-stack .ax-hdr { max-width: 640px; margin: 0 auto; padding: 96px 24px 56px; }
 .ax .ax-stack h2.ax-h { font-size: clamp(34px, 8.4vw, 56px); font-weight: 500; line-height: 1.05; letter-spacing: -0.035em; color: var(--ax-ink); }
 .ax .ax-stack .ax-ssub { margin-top: 16px; font-size: 17px; line-height: 26px; color: var(--ax-sub); }
-.ax .ax-band { position: relative; padding-bottom: 72px; }
-/* the photo on top, cropped to her, fading into black where the words begin */
-.ax .ax-band .ph { width: 100%; aspect-ratio: 4 / 5; max-height: 72svh; background: #000 72% 35% / cover no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
-.ax .ax-band .tx { position: relative; max-width: 640px; margin: -56px auto 0; padding: 0 24px; }
-.ax .ax-band .no { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ax-sub); font-variant-numeric: tabular-nums; }
-.ax .ax-band h3 { margin-top: 10px; font-size: 30px; font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; color: var(--ax-ink); }
+.ax .ax-band { position: relative; padding-bottom: 96px; }
+.ax .ax-band .tx { position: relative; max-width: 640px; margin: 0 auto; padding: 0 24px; }
+.ax .ax-band .no { font-size: 12px; line-height: 1.3; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ax-sub); font-variant-numeric: tabular-nums; }
+.ax .ax-band .no b { font-weight: 500; color: var(--ax-ink); margin-right: 10px; }
+.ax .ax-band h3 { margin-top: 14px; font-size: 30px; font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; color: var(--ax-ink); }
 .ax .ax-band .ds { margin-top: 10px; font-size: 15px; line-height: 23px; color: var(--ax-sub); }
 .ax .ax-band .win { position: relative; visibility: visible; margin-top: 28px; width: 100%; height: 400px; }
 @media (max-width: 520px) {

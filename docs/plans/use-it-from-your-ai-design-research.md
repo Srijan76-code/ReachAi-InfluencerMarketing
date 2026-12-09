@@ -112,7 +112,8 @@ multi-step scroll stories, (3) the best micro-interactions for each step. They a
   half) and B "Centre stage" (no photos, the window centred on black, the words centred above, Apple's pin-centre).
 
 **Owner's picks (Dec 9)**
-- Layout A "Her night". B "Centre stage" was removed.
+- Layout B "Centre stage", on the problem and fix page's black, top glow and colours (first A "Her night" was picked, then the owner
+  switched to B the same day). The photos, their breath, rain, steam and light sweep (`ambient.ts`) were removed.
 - Auto-advance off, as the research advised: the steps still play by themselves, but the page never moves on its own. The pause button
   went with it (nothing moves the page, and each step's beats end and hold). The rail still scrolls to a step when clicked.
 - The new chat lines (`CHAT` in `content.ts`) are approved as written.

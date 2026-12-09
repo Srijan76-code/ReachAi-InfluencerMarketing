@@ -223,7 +223,7 @@ export function drawWindow(root: El, st: WinState) {
   put(one(r, "ttl"), 1 - swOn);
   put(one(r, "sw"), swOn, `translate3d(0,${((1 - swOn) * 4).toFixed(2)}px,0)`, (1 - swOn) * 3);
   one(r, "hl")!.style.transform = `translateX(${(pos * SW_W).toFixed(2)}px)`;
-  r.swi.forEach((e, i) => { e.style.color = Math.abs(pos - i) < 0.5 ? "#0a0a0a" : "rgba(241,238,230,0.62)"; });
+  r.swi.forEach((e, i) => { e.style.color = Math.abs(pos - i) < 0.5 ? "#0a0a0a" : "rgba(214,211,202,0.62)"; });
   // the ReachAI chip lands once you approve, and stays for the rest of the story (the one thing that persists)
   const chip = J > 0 ? 1 : J === 0 ? eq(seg(f(0), 0.9, 0.97)) : 0;
   put(one(r, "chip"), chip, `translate3d(0,${((1 - chip) * 4).toFixed(2)}px,0) scale(${(0.92 + 0.08 * chip).toFixed(4)})`, (1 - chip) * 3);

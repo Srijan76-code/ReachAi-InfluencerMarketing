@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
-import { AX, INTRO, LAB, N, PHOTOS, pad } from "./content";
+import { AX, INTRO, LAB, N, pad } from "./content";
 import { AiWindow } from "./Window";
 
 export function StartButton({ className = "lp-btn" }: { className?: string }) {
@@ -17,8 +17,8 @@ export function StartButton({ className = "lp-btn" }: { className?: string }) {
   );
 }
 
-/** Phones, tablets, reduced motion: the finished story as a plain stack (photo on top, the words, then the window of your AI at
- *  the end of that step).
+/** Phones, tablets, reduced motion: the finished story as a plain stack (the words, then the window of your AI at the end of that
+ *  step), on the same black as the stage.
  *  On desktop it is what screen readers read. */
 export function AgentsStack() {
   return (
@@ -29,9 +29,8 @@ export function AgentsStack() {
       </div>
       {LAB.map((st, i) => (
         <div key={st.label} className="ax-band">
-          <div className="ph" style={{ backgroundImage: `url(${PHOTOS[i]})` }} aria-hidden />
           <div className="tx">
-            <p className="no">{pad(i + 1)} {st.label}</p>
+            <p className="no"><b>{pad(i + 1)}</b>{st.label}</p>
             <h3>{st.title.join(" ")}</h3>
             <p className="ds">{st.sub}</p>
             <div className="win"><AiWindow only={i} /></div>

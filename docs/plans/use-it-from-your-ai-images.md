@@ -1,5 +1,7 @@
 # Use it from your AI: the four photos (v3, Dec 8)
 
+> Not used any more (Dec 9): the owner picked the "Centre stage" layout, with no photos, and the four images were removed from `frontend/public/landing/mcp/`. They stay in git history (before commit "Use Centre stage for the AI section").
+
 **Status (Dec 8):** the v3 set is in. All four are 2000 × 1126 WebP (q84), with a true-black left half. Desk is step 1, sofa and phone step 2, armchair step 3, window step 4. If you replace them, keep the same file names.
 
 The first real set (Dec 8) worked for the composition but not for the mood: the blacks are lifted to grey, there is more than one light in
