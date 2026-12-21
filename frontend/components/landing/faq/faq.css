@@ -1,48 +1,70 @@
-/* The FAQ (Faq.tsx). Dark section: .lp-dark colours and soft glows in the two top corners (docs/DESIGN_PRINCIPLES.md §4).
-   8px spacing scale; three type sizes: title, question, body (the eyebrow shares the body's small step). */
-.fq { position: relative; z-index: 0; overflow: clip; /* clip, not hidden: hidden would make the section the sticky title's scroll box */ margin-top: -48px; padding: calc(48px + clamp(96px, 14svh, 160px)) 0 clamp(96px, 14svh, 160px); } /* starts under the sheet's rounded corners */
+/* The FAQ (Faq.tsx). Dark section: .lp-dark colours, a soft glow on the top edge behind the title and the two top corners
+   (docs/DESIGN_PRINCIPLES.md §4). 8px spacing scale. Type: the title, the question, and small text (answer, labels, numbers). */
+.fq { position: relative; z-index: 0; overflow: clip; margin-top: -48px; padding: calc(48px + clamp(96px, 13svh, 144px)) 0 clamp(120px, 16svh, 176px); } /* starts under the sheet's rounded corners */
 .fq-glow {
-  position: absolute; inset: 0 0 auto 0; height: 520px; pointer-events: none;
+  position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none;
   background:
-    radial-gradient(ellipse 38% 70% at 0% 0%, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 100%),
-    radial-gradient(ellipse 38% 70% at 100% 0%, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0) 100%);
+    radial-gradient(ellipse 34% 60% at 30% 0%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 30% 70% at 0% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 30% 70% at 100% 0%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 100%);
 }
-.fq-grid { position: relative; display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
-.fq-head { position: sticky; top: 120px; }
-.fq-eyebrow { margin: 0 0 24px; font-size: 13px; line-height: 1.4; color: var(--lp-ink-2); letter-spacing: 0.02em; }
-.fq-title { margin: 0; font-family: var(--lp-font-display, "Satoshi"), sans-serif; font-weight: 500; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -0.035em; color: var(--lp-ink); }
-.fq-sub { margin: 32px 0 0; font-size: 15px; line-height: 1.5; color: var(--lp-ink-sub); }
-.fq-link { display: inline-flex; align-items: center; gap: 6px; color: var(--lp-ink); text-decoration: none; transition: gap 0.2s var(--lp-ease, ease); }
-.fq-link:hover { gap: 10px; }
 
-.fq-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lp-line); }
-.fq-item { border-bottom: 1px solid var(--lp-line); }
+/* the problem scene's header bar: small uppercase label left, counter right */
+.fq-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; line-height: 1; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--lp-ink-2); }
+.fq-count { display: inline-flex; font-variant-numeric: tabular-nums; color: var(--lp-ink); }
+.fq-of { color: var(--lp-ink-sub); }
+
+/* title row: the title on the left, the pen in the middle third, the docs line on the right, all on one baseline */
+.fq-head { position: relative; display: grid; grid-template-columns: 5fr 4fr 3fr; align-items: end; gap: 48px; margin-top: 40px; }
+.fq-title { margin: 0; font-weight: 500; font-size: clamp(44px, 5.4vw, 76px); line-height: 1; letter-spacing: -0.04em; color: var(--lp-ink); }
+.fq-pen { position: relative; align-self: start; height: 140px; padding-top: 16px; }
+.fq-sub { margin: 0; padding-bottom: 6px; justify-self: end; text-align: right; font-size: 14px; line-height: 1.6; color: var(--lp-ink-sub); }
+.fq-link { display: inline-flex; align-items: center; gap: 6px; color: var(--lp-ink); text-decoration: none; transition: gap 0.2s var(--lp-ease); }
+.fq-link:hover { gap: 10px; }
+.fq-link:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: 4px; border-radius: 4px; }
+
+/* the list: numbered rows on hairlines; the open one lifts onto a dark card */
+.fq-list { list-style: none; margin: 64px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fq-item { position: relative; border-radius: 28px; corner-shape: var(--sq); transition: background-color 0.45s var(--lp-ease), box-shadow 0.45s var(--lp-ease); }
+.fq-item:not(:last-child)::after { content: ""; position: absolute; left: 32px; right: 32px; bottom: -2px; height: 1px; background: var(--lp-line); transition: opacity 0.3s var(--lp-ease); }
+.fq-item[data-open] { background: var(--lp-paper); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 30px 60px -36px rgba(0, 0, 0, 0.9); }
+.fq-item[data-open]::after, .fq-item:has(+ [data-open])::after { opacity: 0; }   /* no hairline touching the card */
 .fq-q { margin: 0; font: inherit; }
 .fq-q button {
-  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: 24px 0; font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -0.015em; color: var(--lp-ink-sub);
-  transition: color 0.25s var(--lp-ease, ease);
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 72px 1fr auto; align-items: center;
+  padding: 24px 24px 24px 32px; color: var(--lp-ink-sub); transition: color 0.3s var(--lp-ease);
 }
+.fq-n { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; color: var(--lp-ink-3); transition: color 0.3s var(--lp-ease); }
+.fq-qt { font-size: 22px; line-height: 1.3; font-weight: 500; letter-spacing: -0.02em; }
 .fq-item[data-open] .fq-q button, .fq-q button:hover { color: var(--lp-ink); }
-.fq-q button:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: 4px; border-radius: 4px; }
-/* plus that turns into a minus: two hairlines, the upright one folds flat */
-.fq-icon { position: relative; flex: none; width: 14px; height: 14px; }
-.fq-icon::before, .fq-icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; margin-top: -0.75px; border-radius: 1px; background: currentColor; transition: transform 0.4s var(--lp-ease, ease); }
-.fq-icon::after { transform: rotate(90deg); }
-.fq-item[data-open] .fq-icon::after { transform: rotate(0deg); }
+.fq-item[data-open] .fq-n { color: var(--lp-ink); }
+.fq-q button:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: -4px; border-radius: 24px; }
+/* a round button with a plus that turns into a minus */
+.fq-icon { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--lp-line-strong); transition: background-color 0.3s var(--lp-ease), border-color 0.3s var(--lp-ease), color 0.3s var(--lp-ease); }
+.fq-icon span, .fq-icon::before { content: ""; position: absolute; width: 12px; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform 0.45s var(--lp-ease); }
+.fq-icon span { transform: rotate(90deg); }
+.fq-item[data-open] .fq-icon { background: var(--lp-btn); border-color: var(--lp-btn); color: var(--lp-btn-ink); }
+.fq-item[data-open] .fq-icon span { transform: rotate(0deg); }
+@media (hover: hover) { .fq-q button:hover .fq-icon { border-color: var(--lp-ink-2); } }
 
-.fq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s var(--lp-ease, ease), opacity 0.3s var(--lp-ease, ease); }
+.fq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.5s var(--lp-ease), opacity 0.35s var(--lp-ease); }
 .fq-a > div { overflow: hidden; }
-.fq-a p { margin: 0; padding: 0 48px 24px 0; max-width: 60ch; font-size: 15px; line-height: 1.6; color: var(--lp-ink-sub); }
+.fq-a p { margin: 0; padding: 0 96px 32px calc(32px + 72px); max-width: calc(62ch + 104px); font-size: 16px; line-height: 1.65; color: var(--lp-ink-sub); }
 .fq-item[data-open] .fq-a { grid-template-rows: 1fr; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fq-a, .fq-icon::before, .fq-icon::after { transition: none; }
+  .fq-a, .fq-icon span, .fq-icon::before, .fq-item { transition: none; }
 }
 @media (max-width: 899px) {
   .fq { margin-top: -32px; padding: calc(32px + 96px) 0 96px; }
-  .fq-grid { grid-template-columns: 1fr; gap: 48px; }
-  .fq-head { position: static; }
-  .fq-q button { font-size: 18px; padding: 20px 0; }
-  .fq-a p { padding-right: 24px; }
+  .fq-glow { background: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 100%); }
+  .fq-head { grid-template-columns: 1fr; gap: 24px; margin-top: 32px; }
+  .fq-pen { display: none; }
+  .fq-sub { justify-self: start; text-align: left; }
+  .fq-list { margin-top: 48px; }
+  .fq-item::after { left: 20px; right: 20px; }
+  .fq-q button { grid-template-columns: 40px 1fr auto; padding: 20px 16px 20px 20px; }
+  .fq-qt { font-size: 18px; }
+  .fq-icon { width: 32px; height: 32px; }
+  .fq-a p { padding: 0 20px 24px 60px; font-size: 15px; }
 }

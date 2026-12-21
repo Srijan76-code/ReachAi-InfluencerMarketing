@@ -1,11 +1,15 @@
 "use client";
 
-// The landing page's footer (owner, Dec 21: rebuilt after 108.supply's footer). Dark, after the FAQ, in the normal flow of the page.
-// One screen tall (owner: the whole footer fits on the screen; no link columns, no falling faces): the closing call to action at the
-// top, and at the foot "ReachAI" as a field of dots across the whole width, alive under the cursor (dots.ts)
-// (no small print either, owner Dec 21). Phones: the same, stacked; a tap sends a ripple through the dots. Reduced motion: still dots.
+// The landing page's footer (owner, Dec 21; reference 108.supply, then redesigned to match the rest of the page). Dark, exactly one
+// screen tall, after the FAQ. It closes the page the way the hero opens it: the title centred, the two buttons under it, and the hero's
+// pen on both sides (the same notes, writing themselves in once the footer is on screen, each with a looped arrow toward the title).
+// The block sits a little below the middle of the space above the wordmark. At the foot: "ReachAI" as a field of dots across the
+// whole width, alive under the cursor (dots.ts). A soft glow on the top edge behind the title, like every dark heading on the page.
+// Phones: no pen; a tap sends a ripple through the dots. Reduced motion: still dots, the notes simply there.
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { HandNote, LoopArrow } from "@/app/_landing/Hand";
+import { COPY } from "@/app/_landing/content";
 import { ArrowRight, Play } from "lucide-react";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { FOOTER as F } from "./content";
@@ -27,6 +31,16 @@ export function Footer() {
   const ref = useRef<HTMLElement>(null);
   const mark = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const cta = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);   // the pen writes once the title is on screen
+
+  useEffect(() => {
+    const el = cta.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = ref.current, box = mark.current, cv = canvas.current;
@@ -51,18 +65,25 @@ export function Footer() {
 
   return (
     <footer ref={ref} className="lp-dark ft">
-      <div className="lp-container ft-inner">
-        <div className="ft-cta">
-          <h2 className="ft-title">{F.headline[0]}<br />{F.headline[1]}</h2>
-          <div className="ft-side">
-            <p className="ft-sub">{F.sub}</p>
-            <div className="ft-btns">
-              <StartButton />
-              <Link href="/demo" className="lp-btn lp-btn-ghost">
-                <span className="ft-play" aria-hidden><Play size={7} fill="currentColor" /></span>
-                {F.secondary}
-              </Link>
+      <div className="ft-glow" aria-hidden />
+      <div className="ft-stage">
+        <div ref={cta} className="lp-container ft-cta">
+          {seen && (
+            <div className="ft-pen" aria-hidden>
+              <div className="ft-note ft-note-l lp-tilt"><HandNote notes={COPY.leftNotes} delay={0.35} /></div>
+              <div className="ft-note ft-note-r lp-tilt"><HandNote notes={COPY.rightNotes} delay={0.5} /></div>
+              <div className="ft-arrow ft-arrow-l"><LoopArrow x={0} y={0} scale={0.5} delay={1.35} /></div>
+              <div className="ft-arrow ft-arrow-r"><LoopArrow x={0} y={0} scale={0.5} flip delay={1.5} /></div>
             </div>
+          )}
+          <h2 className="ft-title">{F.headline[0]}<br />{F.headline[1]}</h2>
+          <p className="ft-sub">{F.sub}</p>
+          <div className="ft-btns">
+            <StartButton />
+            <Link href="/demo" className="lp-btn lp-btn-ghost">
+              <span className="ft-play" aria-hidden><Play size={7} fill="currentColor" /></span>
+              {F.secondary}
+            </Link>
           </div>
         </div>
       </div>

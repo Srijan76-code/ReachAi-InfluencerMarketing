@@ -1,35 +1,56 @@
-/* The landing page's footer (Footer.tsx; reference: 108.supply). Dark, in the page's normal flow after the FAQ, exactly one screen
-   tall: the call to action at the top, the dot wordmark at the foot. Spacing on the 8px scale; type: title and body. The dot wordmark is a canvas (dots.ts); its colours are set here. */
+/* The landing page's footer (Footer.tsx). Dark, in the page's normal flow after the FAQ, exactly one screen tall: the closing block
+   centred a little below the middle of the space above the wordmark, the dot wordmark at the foot. Spacing on the 8px scale; type:
+   the title, the sub line and the pen. The dot wordmark is a canvas (dots.ts); its colours are set here. */
 
 /* the light page above is one sheet with rounded bottom corners; the dark FAQ starts tucked under them (faq/faq.css) */
 .lp-sheet { position: relative; z-index: 1; background: var(--lp-bg); border-radius: 0 0 48px 48px; corner-shape: var(--sq); overflow: clip; /* clip, not hidden: no scroll box, so the sticky stages inside keep working */ box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.5); }
 
 .ft {
   position: relative; z-index: 0; overflow: clip; min-height: 100svh; display: flex; flex-direction: column;
-  --ft-dot: rgba(214, 211, 202, 0.16);       /* a dot at rest: the ink, faint */
+  --ft-dot: rgba(214, 211, 202, 0.2);        /* a dot at rest: the ink, faint */
   --ft-dot-lit: #d6d3ca;                      /* near the cursor: the full ink */
-  --ft-dot-accent: #f4f1ea;                   /* where a face lands: a touch brighter */
+  --ft-dot-accent: #f4f1ea;
 }
-.ft-inner { position: relative; z-index: 1; width: 100%; padding-top: clamp(64px, 14svh, 160px); }
+/* the dark atmosphere: a soft glow on the top edge, centred behind the title, and a fainter one in each top corner */
+.ft-glow {
+  position: absolute; inset: 0 0 auto 0; height: 70svh; pointer-events: none;
+  background:
+    radial-gradient(ellipse 36% 70% at 50% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.045) 42%, rgba(255, 255, 255, 0.012) 75%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 26% 60% at 0% 0%, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 26% 60% at 100% 0%, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 100%);
+}
 
-.ft-cta { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 48px; }
+/* the space above the wordmark; the block sits a little below its middle (more room on top than under it) */
+.ft-stage { position: relative; z-index: 1; flex: 1 1 auto; display: flex; align-items: center; padding: clamp(112px, 18svh, 200px) 0 clamp(32px, 6svh, 72px); }
+.ft-cta { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .ft-title {
-  font-family: var(--lp-font-display); font-weight: 500; font-size: clamp(44px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.035em;
-  color: var(--lp-ink); margin: 0;
+  margin: 0; font-family: var(--lp-font-display); font-weight: 500; font-size: clamp(48px, 6.6vw, 104px); line-height: 0.98; letter-spacing: -0.045em;
+  color: var(--lp-ink);
 }
-.ft-side { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; max-width: 360px; padding-bottom: 8px; }
-.ft-sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--lp-ink-sub); }
-.ft-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.ft-sub { margin: 24px 0 0; font-size: 16px; line-height: 1.5; color: var(--lp-ink-sub); }
+.ft-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 .ft-play { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--lp-btn); color: var(--lp-btn-ink); }
 
+/* the hero's pen, mirrored on both sides: notes on the container's edges, level with the title's first line; arrows under them,
+   curling in toward the buttons */
+.ft-pen { position: absolute; inset: 0; pointer-events: none; }
+.ft-note { position: absolute; top: 8px; }
+.ft-note-l { left: 72px; }
+.ft-note.ft-note-r { right: 72px; text-align: right; transform-origin: right top; transform: rotate(2deg); }
+.ft-arrow { position: absolute; top: 92px; width: 1px; height: 1px; }
+.ft-arrow-l { left: calc(72px + 20px); }
+.ft-arrow-r { right: calc(72px + 20px); }
+
 /* the foot: the dot wordmark across the whole width, its last row of dots on the bottom of the screen */
-.ft-foot { position: relative; margin-top: auto; padding: clamp(48px, 8svh, 96px) 8px 0; }   /* pushed to the bottom of the screen */
+.ft-foot { position: relative; padding: 0 8px; }
 .ft-mark { position: relative; width: 100%; height: 22vw; user-select: none; -webkit-user-select: none; }   /* height is set by dots.ts */
 .ft-mark canvas { position: absolute; display: block; pointer-events: none; }
 
+/* not enough room beside the title for the pen */
+@media (max-width: 1199px) { .ft-pen { display: none; } }
 @media (max-width: 899px) {
   .lp-sheet { border-radius: 0 0 32px 32px; }
-  .ft-inner { padding-top: 96px; }
-  .ft-cta { grid-template-columns: 1fr; gap: 32px; }
-  .ft-foot { padding: 80px 4px 0; }
+  .ft-stage { padding: 120px 0 64px; }
+  .ft-glow { height: 50svh; background: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.035) 45%, rgba(255, 255, 255, 0) 100%); }
+  .ft-sub { font-size: 15px; }
 }

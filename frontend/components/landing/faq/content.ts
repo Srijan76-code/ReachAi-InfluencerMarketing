@@ -3,6 +3,8 @@
 export const FAQ = {
   eyebrow: "FAQ",
   title: ["Questions,", "answered."],
+  // the pen note beside the title, in the hero's hand (DRAFT)
+  note: ["What founders", "ask us first."],
   sub: "Anything else is in the docs.",
   link: { label: "Read the docs", href: "/docs" },
   items: [
