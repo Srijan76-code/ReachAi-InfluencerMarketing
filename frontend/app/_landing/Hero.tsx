@@ -48,7 +48,12 @@ const footFade = (narrow: boolean): React.CSSProperties => {
     return `rgba(0,0,0,${(1 - (3 * p * p - 2 * p ** 3)).toFixed(3)}) calc(100% - ${Math.round(len * (1 - p))}px)`;
   }).join(", ");
   const m = `linear-gradient(to bottom, ${stops})`;
-  return { maskImage: m, WebkitMaskImage: m };
+  if (narrow) return { maskImage: m, WebkitMaskImage: m };
+  // desktop: the scene stops at the page width (1280), so on wider screens its left and right edges sit on the page. Its painted
+  // paper and corner light never match the page exactly there, which showed as a thin vertical line (owner, Dec 21), so both
+  // sides dissolve into the page too. Only the outer paper is affected: she and the ring sit well inside.
+  const side = "linear-gradient(to right, transparent 0, #000 160px, #000 calc(100% - 160px), transparent 100%)";
+  return { maskImage: `${m}, ${side}`, WebkitMaskImage: `${m}, ${side}`, maskComposite: "intersect", WebkitMaskComposite: "source-in" } as React.CSSProperties;
 };
 
 // one shared request for the portrait: started here, picked up from the cache by the 3D scene

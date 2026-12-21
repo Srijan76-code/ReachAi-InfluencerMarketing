@@ -1,5 +1,5 @@
 /* The landing page's footer (Footer.tsx; reference: 108.supply). Dark, in the page's normal flow after the FAQ, exactly one screen
-   tall: the call to action at the top, the dot wordmark and the small print at the foot. Spacing on the 8px scale; type: title, body, small print. The dot wordmark is a canvas (dots.ts); its colours are set here. */
+   tall: the call to action at the top, the dot wordmark at the foot. Spacing on the 8px scale; type: title and body. The dot wordmark is a canvas (dots.ts); its colours are set here. */
 
 /* the light page above is one sheet with rounded bottom corners; the dark FAQ starts tucked under them (faq/faq.css) */
 .lp-sheet { position: relative; z-index: 1; background: var(--lp-bg); border-radius: 0 0 48px 48px; corner-shape: var(--sq); overflow: clip; /* clip, not hidden: no scroll box, so the sticky stages inside keep working */ box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.5); }
@@ -22,29 +22,14 @@
 .ft-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .ft-play { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--lp-btn); color: var(--lp-btn-ink); }
 
-.ft-top:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: 4px; border-radius: 4px; }
-@media (hover: hover) { .ft-top:hover { color: var(--lp-ink-2); } }
-
-/* the foot: the dot wordmark across the whole width, the small print laid over its lower part */
+/* the foot: the dot wordmark across the whole width, its last row of dots on the bottom of the screen */
 .ft-foot { position: relative; margin-top: auto; padding: clamp(48px, 8svh, 96px) 8px 0; }   /* pushed to the bottom of the screen */
 .ft-mark { position: relative; width: 100%; height: 22vw; user-select: none; -webkit-user-select: none; }   /* height is set by dots.ts */
 .ft-mark canvas { position: absolute; display: block; pointer-events: none; }
-.ft-meta {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; /* three equal columns, on the page's grid */
-  padding-bottom: 24px; font-size: 13px; line-height: 1.5; color: var(--lp-ink); pointer-events: none;
-}
-.ft-meta p { margin: 0; }
-.ft-meta .ft-dim { color: var(--lp-ink-2); }
-.ft-end { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.ft-top { all: unset; cursor: pointer; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--lp-ink); }
-
 
 @media (max-width: 899px) {
   .lp-sheet { border-radius: 0 0 32px 32px; }
   .ft-inner { padding-top: 96px; }
   .ft-cta { grid-template-columns: 1fr; gap: 32px; }
   .ft-foot { padding: 80px 4px 0; }
-  /* phones: the small print sits under the wordmark, two by two, not over it */
-  .ft-meta { position: relative; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 32px; padding-bottom: 32px; }
-  .ft-end { grid-column: 1 / -1; }
 }
