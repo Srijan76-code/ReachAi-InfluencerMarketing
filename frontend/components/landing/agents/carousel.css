@@ -1,0 +1,56 @@
+/* The photo slider of the "use it from your AI" section. Same numbers as the Websual original (its styled-jsx block), in our
+   fonts and colours: Satoshi instead of Urbanist, the dark page's ink (#d6d3ca) instead of pure white. */
+.gc-wrapper { position: relative; width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.gc-container {
+  position: relative; width: 100%; height: 100%; transform-origin: center center; overflow: hidden;
+  will-change: transform, border-radius; transform: scale(0.85); border-radius: 40px; cursor: none; background: #0b0b0b;
+}
+.gc-canvas { display: block; width: 100%; height: 100%; cursor: none; }
+
+.gc-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+.gc-info { position: absolute; top: 60px; left: 5vw; width: 600px; max-width: 90vw; color: var(--lp-ink, #d6d3ca); z-index: 12; pointer-events: none; }
+.gc-texts { position: relative; height: 80px; width: 100%; }
+.gc-text {
+  position: absolute; top: 0; left: 0; opacity: 0; transform: translateY(20px); filter: blur(10px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gc-text.active { opacity: 1; transform: translateY(0); filter: blur(0); }
+.gc-title {
+  font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 500; font-size: 4rem; line-height: 1; margin: 0;
+  letter-spacing: -0.03em; white-space: nowrap; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+.gc-desc {
+  font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 400; font-size: 1rem; opacity: 0.8; letter-spacing: 0.02em;
+  margin-top: 0.5rem; max-width: 600px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.gc-timeline {
+  position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); width: 85%; max-width: 1400px; height: 20px;
+  display: flex; gap: 6px; z-index: 20; pointer-events: auto;
+}
+.gc-seg { all: unset; flex: 1; height: 100%; display: flex; align-items: center; cursor: none; position: relative; transition: opacity 0.3s; }
+.gc-seg::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; }
+.gc-seg:focus-visible { outline: 1px solid var(--lp-ink, #d6d3ca); outline-offset: 6px; }
+.gc-fill {
+  position: relative; display: block; height: 2px; background: var(--lp-ink, #d6d3ca); border-radius: 2px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); z-index: 2; will-change: width;
+}
+.gc-seg.active-seg .gc-fill { height: 3px; }
+
+.gc-cursor { position: fixed; top: 0; left: 0; z-index: 99999; pointer-events: none; will-change: transform; }
+.gc-cursor-text {
+  color: rgba(255, 255, 255, 0.9); font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 500; font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none;
+}
+.gc-cursor-glass { pointer-events: none !important; }
+
+@media (max-width: 768px) {
+  .gc-title { font-size: 2.5rem; }
+  .gc-timeline { width: 90%; bottom: 30px; }
+  .gc-info { left: 20px; top: 80px; }
+}
+/* touch screens: no hover, so no glass cursor and the normal pointer on the photo */
+@media (hover: none) {
+  .gc-cursor { display: none; }
+  .gc-container, .gc-canvas, .gc-seg { cursor: pointer; }
+}

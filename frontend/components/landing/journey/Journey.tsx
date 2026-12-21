@@ -66,7 +66,7 @@ function stairD(k = 1, ox = 0, oy = 0) {
 }
 const ROAD = stairD();
 // No closing screen (owner, Dec 8): the route ends on Track, its line running on to the right along the last tread; the black section after
-// it (agents/AgentsStory.tsx) picks the wire up from the left edge, as every stair here starts from the left, and plugs it into its title.
+// it (agents/AgentsStory.tsx) follows straight after, opening on its two giant sliding lines.
 
 // the small route in the top right corner: four stairs only (the risers under steps 1 to 4), each named. It is the same
 // path as the big one, drawn from the foot of the title's riser to the bottom of the fourth riser (dash window below).
