@@ -8,7 +8,7 @@
 //   3. the camera arrives exactly as the line reaches the next dot, and the next card starts to play there.
 // The route starts at the first step (Find) already in place: the title is its own section before it (JourneyTitle.tsx), so the stage pins
 // with Find on screen and rises in from below like any page. There is no closing screen (owner, Dec 8): on the last step the camera
-// holds on Track while the line runs on along its last tread, and the black section after it (agents/AgentsStory.tsx) rises in.
+// holds on Track while the line runs on along its last tread, and then the page lifts off the footer (footer/Footer.tsx).
 // Everything on screen is a pure function of the scroll progress p, so a resize or a late font can never leave
 // anything half-moved.
 import { clamp } from "./anim";

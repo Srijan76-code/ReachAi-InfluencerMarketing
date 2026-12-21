@@ -79,7 +79,7 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 - Useful here: `vectorlab-ux-skills:motion` and `:reduced-motion` before motion work; `website-design:web-review` or `vectorlab-ux-skills:ux-audit` for the final audit.
 
 ## Next steps
-- **D4 in the roadmap:** the sections after section 3: product close-ups, use it from your AI (MCP), comparison, pricing + FAQ, final call to action, footer (Docs, Demo, Agents, Pricing, Privacy). Section 3 (journey) is built; the next section is dark. Alternate light and dark; inside `.lp-container`; research + options + videos first.
+- **Page end (Dec 21):** "Use it from your AI" was removed; the journey is followed by the footer (curtain reveal, `components/landing/footer/`). Any new section goes inside `.lp-sheet` in `app/page.tsx`, before the footer, alternating light and dark.
 - Words in section 3 to re-confirm with the owner: the four headlines, sentences and "No more" lines, the note "An example campaign. Names and numbers are made up." (all in `components/landing/journey/content.ts`).
 - Docs that look stale next to the product: `frontend/content/docs/faq.mdx` says tracking is "YouTube today" and `index.mdx` still quotes "$49/mo planned" while pricing says $12 and $29.
 - Phone version of section 2 is plain stacked cards: worth a designed mobile pass.

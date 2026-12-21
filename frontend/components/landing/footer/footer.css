@@ -1,0 +1,72 @@
+/* The landing page's footer: a curtain reveal under the light sheet (see Footer.tsx). Spacing on the 8px scale; three type sizes
+   (title, body, small label) plus the wordmark, which is a picture, not text to read. */
+
+/* the light page above is one sheet that lifts off the footer: opaque, above it, with rounded bottom corners */
+.lp-sheet { position: relative; z-index: 1; background: var(--lp-bg); border-radius: 0 0 48px 48px; corner-shape: var(--sq); overflow: clip; /* clip, not hidden: no scroll box, so the sticky stages inside keep working */ box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.5); }
+
+.ft { position: relative; z-index: 0; overflow: hidden; --r: 1; margin-top: -48px; padding-top: 48px; } /* tucked under the sheet's corners */
+.ft-glow {
+  position: absolute; left: 50%; top: 0; width: min(1100px, 90vw); height: 320px; translate: -50% 0; pointer-events: none;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.045) 42%, rgba(255,255,255,0.012) 75%, rgba(255,255,255,0) 100%);
+}
+.ft-inner { position: relative; padding-top: 160px; }
+
+.ft-cta { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 48px; padding-bottom: 96px; border-bottom: 1px solid var(--lp-line); }
+.ft-title {
+  font-family: var(--lp-font-display); font-weight: 500; font-size: clamp(44px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.035em;
+  color: var(--lp-ink); margin: 0;
+}
+.ft-side { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; max-width: 360px; padding-bottom: 8px; }
+.ft-sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--lp-ink-sub); }
+.ft-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.ft-play { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--lp-btn); color: var(--lp-btn-ink); }
+
+.ft-cols { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 48px; padding: 48px 0 0; }
+.ft-h { margin: 0 0 16px; font-size: 13px; line-height: 1.4; color: var(--lp-ink-2); }
+.ft-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ft-col a, .ft-top { font-size: 15px; line-height: 1.5; color: var(--lp-ink); text-decoration: none; transition: color 0.18s var(--lp-ease); }
+.ft-end { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+.ft-top { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--lp-ink); }
+.ft-top:focus-visible, .ft-col a:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: 4px; border-radius: 4px; }
+@media (hover: hover) {
+  .ft-col a:hover, .ft-top:hover { color: var(--lp-ink-sub); }
+}
+
+/* the wordmark: one word as wide as the page, its foot cut by the bottom edge, ink fading into the black */
+.ft-mark {
+  position: relative; display: flex; justify-content: flex-start; margin-top: 64px; line-height: 0.74; height: 0.7em; overflow: hidden;
+  font-family: var(--lp-font-display); font-weight: 500; font-size: 21vw; /* set exactly by Footer.tsx to the column's width */ letter-spacing: -0.055em; white-space: nowrap; user-select: none;
+}
+.ft-mark span {
+  display: block; padding-inline: 0.03em; /* room for the tight last letter; measured out in Footer.tsx */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lp-ink) 26%, transparent) 0%, color-mix(in srgb, var(--lp-ink) 4%, transparent) 78%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* desktop: the curtain. The footer waits pinned under the sheet; while it is uncovered (--r 0 → 1) the content drifts up into place
+   a little behind the page and the wordmark rises last. */
+@media (min-width: 900px) and (min-height: 640px) {
+  /* one screen tall (plus the strip tucked under the sheet's corners), so the whole footer can wait under the sheet */
+  .ft { position: sticky; bottom: 0; height: calc(100svh + 48px); display: flex; flex-direction: column; }
+  .ft-inner { flex: none; padding-top: clamp(64px, 12svh, 144px); }
+  .ft-cta { padding-bottom: clamp(48px, 8svh, 96px); }
+  .ft-title { font-size: clamp(44px, min(5.4vw, 8svh), 72px); }
+  /* the wordmark takes what is left of the screen; on short screens more of its foot is cut */
+  .ft-mark { flex: 1 1 auto; min-height: 0; height: auto; max-height: 0.7em; margin-top: auto; padding-top: clamp(32px, 6svh, 64px); box-sizing: content-box; }
+  .ft-inner, .ft-glow { transform: translateY(calc((1 - var(--r)) * -64px)); opacity: calc(0.35 + var(--r) * 0.65); }
+  .ft-mark span { transform: translateY(calc((1 - var(--r)) * 40%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-inner, .ft-glow, .ft-mark span { transform: none !important; opacity: 1 !important; }
+}
+
+@media (max-width: 899px) {
+  .lp-sheet { border-radius: 0 0 32px 32px; }
+  .ft { margin-top: -32px; padding-top: 32px; }
+  .ft-inner { padding-top: 96px; }
+  .ft-cta { grid-template-columns: 1fr; gap: 32px; padding-bottom: 64px; }
+  .ft-cols { grid-template-columns: 1fr 1fr; gap: 40px 24px; }
+  .ft-end { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; text-align: left; }
+  .ft-end .ft-h { margin: 0; }
+  .ft-mark { margin-top: 48px; }
+}
