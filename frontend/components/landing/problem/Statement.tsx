@@ -65,7 +65,7 @@ export function Icon({ id, fit = false }: { id: PillId; fit?: boolean }) {
     <svg
       viewBox="0 0 24 24" aria-hidden
       className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-      style={fit ? { width: "100%", height: "100%" } : { height: `${p.size}%`, aspectRatio: "1" }}
+      style={{ ...(fit ? { width: "100%", height: "100%" } : { height: `${p.size}%`, aspectRatio: "1" }), filter: "drop-shadow(0 1px 1.5px rgba(40, 32, 20, 0.22))" }}
     >
       <Glyph id={id} tone={p.tone} />
     </svg>

@@ -11,7 +11,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Show, SignUpButton } from "@clerk/nextjs";
-import { COPY } from "./content";
+import { COPY, PORTRAIT_URL } from "./content";
 import { HandNote, LoopArrow } from "./Hand";
 import { DW, DH, type RingCfg, type RingController } from "./ring";
 
@@ -26,11 +26,12 @@ const CX_RING = NARROW_RECT.x + NARROW_RECT.w / 2;             // the ring's cen
 const EDGE = 72;                                                // one outer margin: logo, notes, corners, Start free all sit on it
 const BAR = 56;                                                 // slim top bar (owner's pick)
 
-/* One clock (docs/DESIGN_PRINCIPLES.md §3): seconds from the moment the portrait, the ring and the fonts are
-   all ready. Nothing shows before that. The picture leads, the words follow ~0.3 s later and overlap,
-   the pen comes last. Every element hangs off these numbers; nothing has its own timer. */
-const T = { nav: 0.1, h1: 0.3, h2: 0.38, cta: 0.62, noteL: 1.0, noteR: 1.12, arrow: 0.55, cornerL: 1.6, cornerR: 1.68 };
-const READY_FALLBACK_MS = 2500;
+/* One clock (docs/DESIGN_PRINCIPLES.md §3): seconds from the moment the title face is ready (it is self-hosted and
+   preloaded, so this is almost at once; never later than FONT_WAIT_MS). The words no longer wait for the 3D scene
+   (owner, Dec 21: the first screen must feel instant): the picture fades in on its own as soon as it is built.
+   The words rise, the pen comes last. Every element hangs off these numbers; nothing has its own timer. */
+const T = { nav: 0.05, h1: 0.12, h2: 0.2, cta: 0.4, noteL: 0.8, noteR: 0.92, arrow: 0.55, cornerL: 1.3, cornerR: 1.38 };
+const FONT_WAIT_MS = 700;
 /* Hero spacing, owner's pick "Portrait first" (8px scale, docs/DESIGN_PRINCIPLES.md): a tight text block and the
    portrait + ring high and dominant. Design px. title = top of the headline; sub / cta = gaps below it;
    scene = how far the portrait + ring move down. Notes sit level with the buttons, arrows hang into the ring. */
@@ -49,6 +50,14 @@ const footFade = (narrow: boolean): React.CSSProperties => {
   const m = `linear-gradient(to bottom, ${stops})`;
   return { maskImage: m, WebkitMaskImage: m };
 };
+
+// one shared request for the portrait: started here, picked up from the cache by the 3D scene
+let portrait: Promise<void> | null = null;
+const loadPortrait = () => (portrait ??= new Promise<void>((res) => {
+  const i = new Image();
+  i.onload = i.onerror = () => res();
+  i.src = PORTRAIT_URL;
+}));
 
 /** The title: two lines of Satoshi Medium (owner's reference), plain ink. */
 function titleLines(): [React.ReactNode, React.ReactNode] {
@@ -150,13 +159,25 @@ export function Hero() {
     ro.observe(box);
     return () => ro.disconnect();
   }, [narrow, u]);
+  // Version 2 (owner, Dec 21): the same hero with no ring of glass cards, only her portrait. Picked with ?v=2 or the
+  // floating switch (VersionSwitch); temporary until the owner chooses one.
+  const ringOn = useRef(true);
+  const [plain, setPlain] = useState(false);
+  useLayoutEffect(() => {
+    const v2 = new URLSearchParams(window.location.search).get("v") === "2";
+    ringOn.current = !v2;
+    setPlain(v2);
+  }, []);
   const [glReady, setGlReady] = useState(false);
   const [go, setGo] = useState(false);
   useEffect(() => {
-    if (glReady) { setGo(true); return; }
-    const t = setTimeout(() => setGo(true), READY_FALLBACK_MS);
-    return () => clearTimeout(t);
-  }, [glReady]);
+    // start the words once the title face is in (so they never rise in a fallback face), or after FONT_WAIT_MS at most
+    let done = false;
+    const start = () => { if (!done) { done = true; setGo(true); } };
+    const t = setTimeout(start, FONT_WAIT_MS);
+    document.fonts.load('500 52px "Satoshi"').then(start, start);
+    return () => { done = true; clearTimeout(t); };
+  }, []);
   // small pieces fade and rise a few px; title lines rise out of a mask (docs/DESIGN_PRINCIPLES.md §3)
   const rise = (delay: number, y = 8, duration = 0.5) => ({ initial: { opacity: 0, y }, animate: go ? { opacity: 1, y: 0 } : { opacity: 0, y }, transition: { duration, delay, ease: SOFT } });
   const lineIn = (delay: number) => ({
@@ -175,7 +196,7 @@ export function Hero() {
     const s = stageRef.current;
     return {
       rect: s.narrow ? { x: CX_RING - s.w / s.u / 2, y: NARROW_RECT.y, w: s.w / s.u, h: nhRef.current } : { x: -s.sx, y: -s.sy - L.scene, w: DW + s.sx * 2, h: DH + s.sy },
-      u: s.u, wide: !s.narrow, sx: s.narrow ? 0 : s.sx,
+      u: s.u, wide: !s.narrow, sx: s.narrow ? 0 : s.sx, ring: ringOn.current,
       bg: cs.getPropertyValue("--lp-bg").trim() || "#eae6de",
       dark: false,                                       // the hero is always light (no theme switch)
       font: cs.getPropertyValue("--lp-font-text").trim() || cs.fontFamily || "system-ui, sans-serif",
@@ -190,16 +211,16 @@ export function Hero() {
     (async () => {
       try {
         if (!glCanvas.current) return;
-        // the card faces are painted once into textures, so make sure both faces are loaded first
+        // the card faces are painted once into textures, so their faces must be loaded first; the 3D code and the
+        // portrait load at the same time instead of one after the other
         const c0 = cfg();
-        await Promise.all([
-          document.fonts.load(`${c0.tw} 12px ${c0.font}`), document.fonts.load(`400 12px ${c0.mono}`),
-          document.fonts.load('500 84px "Satoshi"'),     // wait for the title face, so it never rises in a fallback
-        ]).catch(() => {});
-        await document.fonts.ready;
-        const m = await import("./ring");
+        const [m] = await Promise.all([
+          import("./ring"),
+          loadPortrait(),
+          Promise.all([document.fonts.load(`${c0.tw} 12px ${c0.font}`), document.fonts.load(`400 12px ${c0.mono}`)]).catch(() => {}),
+        ]);
         if (dead || !glCanvas.current) return;
-        const c = await m.createRing(glCanvas.current, cfg(), "/landing/hero-portrait-2.webp");
+        const c = await m.createRing(glCanvas.current, cfg(), PORTRAIT_URL);
         if (dead) { c.dispose(); return; }
         ctl.current = c;
         setGlReady(true);
@@ -245,7 +266,7 @@ export function Hero() {
     onPointerUp: () => { ctl.current?.drop(drag.current?.v ?? 0); drag.current = null; setGrabbing(false); },
     onPointerCancel: () => { ctl.current?.drop(0); drag.current = null; setGrabbing(false); },
   };
-  const grabStyle: React.CSSProperties = { cursor: grabbing ? "grabbing" : "grab", touchAction: "pan-y" };
+  const grabStyle: React.CSSProperties = { cursor: grabbing ? "grabbing" : "grab", touchAction: "pan-y", display: plain ? "none" : undefined };
 
   const canvasEl = (
     <motion.canvas

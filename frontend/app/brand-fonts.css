@@ -1,6 +1,21 @@
 /* The website's type (owner's decision, docs/DESIGN_PRINCIPLES.md §2): Satoshi everywhere, matched to the owner's
-   reference video. Loaded from Fontshare (free for commercial use, ITF Free Font Licence) via the <link> in
-   app/page.tsx and app/docs/layout.tsx; self-host the files before launch. Handwriting stays Kalam Light. */
+   reference video. Self-hosted from public/fonts (Fontshare's variable file, 300 to 900, free for commercial use under the
+   ITF Free Font Licence) and preloaded by app/page.tsx, so the first screen never waits on a third-party server.
+   Handwriting stays Kalam Light. */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-VariableItalic.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
 
 /* /docs in the same face: text and headings in Satoshi. Code keeps its monospace. */
 .brand-docs { font-family: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif; }

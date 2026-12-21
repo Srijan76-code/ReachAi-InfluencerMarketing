@@ -9,7 +9,6 @@ export default function Layout({ children }: { children: ReactNode }) {
     // The app already has a theme provider (next-themes), so Fumadocs reuses it.
     <RootProvider theme={{ enabled: false }} search={{ options: { api: "/docs-search" } }}>
       <div className="brand-docs contents">
-      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,401&display=swap" precedence="default" />
       <DocsLayout
         tree={source.getPageTree()}
         nav={{

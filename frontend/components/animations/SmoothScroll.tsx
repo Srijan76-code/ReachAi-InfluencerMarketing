@@ -30,13 +30,18 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => { gsap.ticker.remove(update); setLenis(null); };
   }, [enabled]);
 
-  if (!enabled) return <>{children}</>;
-
+  // The page sits at the same place in the tree whether smoothing is on or off. Wrapping it only once smoothing
+  // turned on (as before) unmounted and rebuilt the whole page a frame after it loaded: the hero's 3D scene and every
+  // scroll scene were built twice. A root Lenis needs no children (useLenis finds it through its root store).
   return (
-    <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.1, wheelMultiplier: 0.8, anchors: true }}>
-      <ScrollTriggerSync />
+    <>
+      {enabled && (
+        <ReactLenis root ref={lenisRef} options={{ autoRaf: false, lerp: 0.1, wheelMultiplier: 0.8, anchors: true }}>
+          <ScrollTriggerSync />
+        </ReactLenis>
+      )}
       {children}
-    </ReactLenis>
+    </>
   );
 }
 

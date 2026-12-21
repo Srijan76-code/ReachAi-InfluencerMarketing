@@ -10,7 +10,9 @@ export const DW = 1132;   // design canvas
 export const DH = 762;
 
 export type Rect = { x: number; y: number; w: number; h: number };
-export type RingCfg = { rect: Rect; u: number; wide: boolean; bg: string; dark: boolean; font: string; mono: string; tw: number; sx: number };
+export type RingCfg = { rect: Rect; u: number; wide: boolean; bg: string; dark: boolean; font: string; mono: string; tw: number; sx: number;
+  ring: boolean;                // false: the second version (owner, Dec 21), her portrait with no ring of glass cards
+};
 export type RingController = {
   configure(cfg: RingCfg): void;
   dispose(): void;
@@ -444,6 +446,9 @@ export async function createRing(canvas: HTMLCanvasElement, initial: RingCfg, po
   function buildPanels() {
     panels.forEach((p) => ring.remove(p.g));
     panels.length = 0;
+    if (!cfg.ring) return;                                       // the version without the ring: her alone
+    // every pane of one size shares one body: subdividing it is the slowest part of building the scene
+    const bodies = new Map<string, THREE_NS.BufferGeometry>();
     for (const p of PANELS) {
       const curve = { value: 1 / R };
       const r = Math.min(24, p.h * 0.22);
@@ -453,7 +458,9 @@ export async function createRing(canvas: HTMLCanvasElement, initial: RingCfg, po
         specularIntensity: 0,                                     // no glare, no shiny rim
       }));
       mat.onBeforeCompile = (sh) => bend(sh as never, curve);
-      const body = new THREE.Mesh(own(makePane(p.w, p.h, r, 1)), mat);
+      const bk = `${p.w}|${p.h}|${r}`;
+      if (!bodies.has(bk)) bodies.set(bk, own(makePane(p.w, p.h, r, 1)));
+      const body = new THREE.Mesh(bodies.get(bk)!, mat);
       body.frustumCulled = false;
 
       const tex = own(new THREE.CanvasTexture(faceCanvas(p, p.w, p.h, cfg.dark, cfg.font, cfg.mono, cfg.tw)));
@@ -558,7 +565,7 @@ export async function createRing(canvas: HTMLCanvasElement, initial: RingCfg, po
     drag(dx) { theta += dx * PER_PX; },
     drop(v) { dragging = false; vel = Math.max(-0.004, Math.min(0.004, v * PER_PX)); },
     configure(next) {
-      const k = `${next.wide}|${next.bg}|${next.dark}|${Math.round(next.sx / 4)}|${next.font}|${next.mono}|${next.tw}`;
+      const k = `${next.ring}|${next.wide}|${next.bg}|${next.dark}|${Math.round(next.sx / 4)}|${next.font}|${next.mono}|${next.tw}`;
       cfg = next;
       frameCamera();
       if (k !== key) {

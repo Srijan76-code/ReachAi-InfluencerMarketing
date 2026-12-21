@@ -13,7 +13,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const m = Math.min(1, Math.max(0, Number(sp.m ?? 1)));
   return (
     <main className={`lp ${hand.variable}`}>
-      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,401&display=swap" precedence="default" />
       <JourneyLab initialCard={card} initialM={Number.isNaN(m) ? 1 : m} />
       <SquircleFallback />
     </main>

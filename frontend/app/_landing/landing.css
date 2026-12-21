@@ -217,3 +217,9 @@
 
 /* every rounded box that is not a circle or a pill shares the corner */
 .lp .sq, .lp-menu, .lp-menu a { corner-shape: var(--sq); }
+
+/* temporary hero version switch (VersionSwitch.tsx): bottom right, clear of the Next.js dev badge */
+.lp-switch { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(20, 20, 19, 0.86); backdrop-filter: blur(8px); box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.4); font: 500 12px/1 "Satoshi", system-ui, sans-serif; }
+.lp-switch button { height: 28px; padding: 0 12px; border-radius: 999px; color: rgba(255, 255, 255, 0.62); transition: background-color 0.2s, color 0.2s; }
+.lp-switch button[aria-pressed="true"] { background: #f4f1ea; color: #141413; }
+.lp-switch button:not([aria-pressed="true"]):hover { color: #fff; }

@@ -122,10 +122,20 @@ export function Journey() {
 
         // lengths along the line: total, and at each beat's node (found on the line itself, so the nodes are exact)
         const TOT = ink.getTotalLength();
-        // length along the big line at a world point (the nearest point on it)
+        // length along the big line at a world point (the nearest point on it). getPointAtLength is slow, so the line is
+        // sampled once every STEP px and each lookup only refines around its nearest sample (it used to walk the whole
+        // line every 2 px for every lookup: ~30k calls, about 2.7 s of frozen page on load).
+        const STEP = 8;
+        const samples: { l: number; x: number; y: number }[] = [];
+        for (let l = 0; l <= TOT; l += STEP) { const q = ink.getPointAtLength(l); samples.push({ l, x: q.x, y: q.y }); }
         const findLen = (tx: number, ty: number) => {
           let best = 0, bd = 1e12;
-          for (let l = 0; l <= TOT; l += 2) {
+          for (const q of samples) {
+            const dd = (q.x - tx) ** 2 + (q.y - ty) ** 2;
+            if (dd < bd) { bd = dd; best = q.l; }
+          }
+          const from = Math.max(0, best - STEP), to = Math.min(TOT, best + STEP);
+          for (let l = from; l <= to; l += 0.5) {
             const q = ink.getPointAtLength(l);
             const dd = (q.x - tx) ** 2 + (q.y - ty) ** 2;
             if (dd < bd) { bd = dd; best = l; }

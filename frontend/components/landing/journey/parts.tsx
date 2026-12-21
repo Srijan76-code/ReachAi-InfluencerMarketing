@@ -37,7 +37,7 @@ export const Cursor = () => (
 /** round photo of a creator (decorative: the name is always next to it) */
 export const Photo = ({ c, size = 40, className = "" }: { c: Creator; size?: number; className?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img className={`jn-ph ${className}`} src={c.photo} alt="" width={size} height={size} style={{ width: size, height: size }} draggable={false} />
+  <img className={`jn-ph ${className}`} src={c.photo} alt="" loading="lazy" decoding="async" width={size} height={size} style={{ width: size, height: size }} draggable={false} />
 );
 
 export const Initials = ({ text, tone = "c1", size = 24 }: { text: string; tone?: string; size?: number }) => (

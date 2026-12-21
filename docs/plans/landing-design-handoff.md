@@ -35,7 +35,7 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 
 **Light and dark sections (Dec 2026).** The landing page has **no theme switch**. Sections alternate: hero light, statement light, problem and fix dark, and so on. A dark section carries `.lp-dark` (the old dark-theme colours: `#000`, surfaces `#141414`, ink `#d6d3ca`, button `#ccc9c0`) **and the soft top-corner glows** (DESIGN_PRINCIPLES §4). The app and `/docs` keep their own theme switch. The app's stored theme must never reach the landing page (the hero always draws its 3D scene light).
 
-**Type.** Satoshi for everything (Fontshare `<link>` for now; self-host before launch); Medium 500 titles with tight tracking; Kalam Light only for handwritten notes. Hero title: plain ink. **The light-sweep gradient on the title was removed** (owner: it looked bad on light).
+**Type.** Satoshi for everything (self-hosted variable file since Dec 21, `public/fonts/`); Medium 500 titles with tight tracking; Kalam Light only for handwritten notes. Hero title: plain ink. **The light-sweep gradient on the title was removed** (owner: it looked bad on light).
 
 **Hero** (otherwise as built in `07a3b11`). The two loop arrows are **small and quiet** (scale 0.5–0.62): they point toward the ring, not reach it. The sun/moon button is gone. Ring, portrait treatment and intro timeline are unchanged and approved: don't touch unless asked.
 
@@ -78,10 +78,15 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 - Enabled this session: **VectorLab UI/UX Skills** (motion, transitions, reduced-motion, typography, spacing, anti-slop, page-patterns, ux-audit), **Website Design** (landing-page, web-design-system, web-review; its UXKIN MCP needs signing in), **UI/UX Behaves** (review, audit, walkthrough). Already on: **frontend-design** and **Design** (critique, design system, accessibility, UX copy).
 - Useful here: `vectorlab-ux-skills:motion` and `:reduced-motion` before motion work; `website-design:web-review` or `vectorlab-ux-skills:ux-audit` for the final audit.
 
+## Speed (Dec 21)
+The owner found first load far too slow. Causes found and fixed: the hero hid all its words until the 3D scene was built (the clock now starts when the title font is in); `SmoothScroll` wrapped the page only after its first frame, so the whole page unmounted and rebuilt (scenes built twice); `Journey.tsx` walked the road with `getPointAtLength` every 2 px for each lookup (~30k calls, ~2.7 s frozen); Satoshi came from Fontshare's server; images below the fold loaded at once. Measure with a production build (`npm run build && npm start`), not `npm run dev`, which compiles each page on first visit.
+
+**Open choice:** hero version 1 (ring of glass cards) or version 2 (portrait only, `?v=2`, floating switch in `app/_landing/VersionSwitch.tsx`). Once the owner picks, delete the switch, its line in `app/page.tsx`, and (if V1 wins) the `ring` option in `ring.ts`/`Hero.tsx`.
+
 ## Next steps
 - **Page end (Dec 21):** "Use it from your AI" was removed; the journey is followed by the footer (curtain reveal, `components/landing/footer/`). Any new section goes inside `.lp-sheet` in `app/page.tsx`, before the footer, alternating light and dark.
 - Words in section 3 to re-confirm with the owner: the four headlines, sentences and "No more" lines, the note "An example campaign. Names and numbers are made up." (all in `components/landing/journey/content.ts`).
 - Docs that look stale next to the product: `frontend/content/docs/faq.mdx` says tracking is "YouTube today" and `index.mdx` still quotes "$49/mo planned" while pricing says $12 and $29.
 - Phone version of section 2 is plain stacked cards: worth a designed mobile pass.
 - At 1280×720 the arc hides the number above the current one (it would touch the title); fine for now.
-- Before launch: self-host Satoshi, confirm rights to the portrait, delete the unused `public/landing/hero-portrait.webp`.
+- Before launch: confirm rights to the portrait, delete the unused `public/landing/hero-portrait.webp`.

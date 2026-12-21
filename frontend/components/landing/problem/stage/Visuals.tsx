@@ -44,7 +44,7 @@ const PEOPLE = [
 ];
 const Face = ({ src, size, className = "" }: { src: string; size: number; className?: string }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={src} alt="" width={size} height={size} draggable={false} className={`rounded-full bg-[#2a2926] object-cover ring-1 ring-white/10 ${className}`} style={{ width: size, height: size, objectPosition: "50% 30%" }} />
+  <img src={src} alt="" loading="lazy" decoding="async" width={size} height={size} draggable={false} className={`rounded-full bg-[#2a2926] object-cover ring-1 ring-white/10 ${className}`} style={{ width: size, height: size, objectPosition: "50% 30%" }} />
 );
 
 // The post the emails and the trail are about: a still from the creator's reel. `cold-plunge.jpg` is the owner's

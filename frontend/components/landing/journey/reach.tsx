@@ -35,7 +35,7 @@ function ReachCard() {
 
         <div className="ra-src" data-r="src">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={TOMAS.post} alt="" draggable={false} />
+          <img src={TOMAS.post} alt="" loading="lazy" decoding="async" draggable={false} />
           <svg className="pl" viewBox="0 0 16 16" aria-hidden><circle cx="8" cy="8" r="8" /><path d="M6.4 4.9 11 8l-4.6 3.1z" /></svg>
           <div className="tx">
             <span className="nm">{TOMAS.postTitle}</span>

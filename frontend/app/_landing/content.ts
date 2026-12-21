@@ -29,3 +29,6 @@ export const CARDS = [
   { title: "Forecast", sub: "Clicks and signups, ahead." },
   { title: "Pay", sub: "Paid and recorded." },
 ];
+
+// the hero portrait: preloaded with the HTML (app/page.tsx) and drawn by the 3D scene (ring.ts)
+export const PORTRAIT_URL = "/landing/hero-portrait-2.webp";

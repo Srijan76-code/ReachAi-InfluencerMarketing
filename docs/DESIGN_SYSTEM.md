@@ -50,7 +50,7 @@ Rules:
 
 ### 2.2 Type
 
-Satoshi everywhere (Fontshare, loaded by the `<link>` in `app/page.tsx`: weights 400, 500, 700 only; there is no 600). Kalam Light (300) only for handwriting (`app/_landing/handFont.ts`, variable `--font-hand`). Self-hosting Satoshi is an open launch item.
+Satoshi everywhere, self-hosted (Dec 21): Fontshare's variable file (weights 300 to 900, so 600 exists now) in `frontend/public/fonts/`, declared in `app/brand-fonts.css` and preloaded by `app/page.tsx`. Kalam Light (300) only for handwriting (`app/_landing/handFont.ts`, variable `--font-hand`).
 
 | Role | Size | Weight | Line height | Tracking | Where |
 |---|---|---|---|---|---|
@@ -263,7 +263,7 @@ Exception: the "landing" offset (section 8, friction) follows the raw scroll, no
 | `smooth(a, b, x)` | smoothstep, `scene.ts` | every windowed fade in a scene |
 | `EASE`, `DURATION`, `MEDIA` | `lib/gsap.ts` | GSAP helpers (not used by the landing scenes) |
 
-Hero intro, one clock from the moment fonts, portrait and the first 3D frame are ready (2.5 s fallback, `READY_FALLBACK_MS`). `T` in `Hero.tsx`, seconds: bar 0.1, title lines 0.30 and 0.38 (each rises 0.7 s out of its mask from 135% below), buttons 0.62, side notes 1.0 and 1.12 with arrows 0.55 after each, corner notes 1.6 and 1.68. Portrait and ring fade and settle 0.9 s (scale 1.02 to 1). Small pieces fade and rise 8px over 0.5 s. Picture leads, words follow about 0.3 s later, decoration last.
+Hero intro (changed Dec 21 for speed): one clock from the moment the title face is loaded (it is self-hosted and preloaded; 0.7 s cap, `FONT_WAIT_MS`). The words no longer wait for the 3D scene, which fades and settles in on its own 0.9 s (scale 1.02 to 1) as soon as it is built. `T` in `Hero.tsx`, seconds: bar 0.05, title lines 0.12 and 0.2 (each rises 0.7 s out of its mask from 135% below), buttons 0.4, side notes 0.8 and 0.92 with arrows 0.55 after each, corner notes 1.3 and 1.38. Small pieces fade and rise 8px over 0.5 s.
 
 ### 5.6 Only transform, opacity, clip-path
 
