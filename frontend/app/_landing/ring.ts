@@ -10,9 +10,7 @@ export const DW = 1132;   // design canvas
 export const DH = 762;
 
 export type Rect = { x: number; y: number; w: number; h: number };
-export type RingCfg = { rect: Rect; u: number; wide: boolean; bg: string; dark: boolean; font: string; mono: string; tw: number; sx: number;
-  ring: boolean;                // false: the second version (owner, Dec 21), her portrait with no ring of glass cards
-};
+export type RingCfg = { rect: Rect; u: number; wide: boolean; bg: string; dark: boolean; font: string; mono: string; tw: number; sx: number };
 export type RingController = {
   configure(cfg: RingCfg): void;
   dispose(): void;
@@ -446,7 +444,6 @@ export async function createRing(canvas: HTMLCanvasElement, initial: RingCfg, po
   function buildPanels() {
     panels.forEach((p) => ring.remove(p.g));
     panels.length = 0;
-    if (!cfg.ring) return;                                       // the version without the ring: her alone
     // every pane of one size shares one body: subdividing it is the slowest part of building the scene
     const bodies = new Map<string, THREE_NS.BufferGeometry>();
     for (const p of PANELS) {
@@ -565,7 +562,7 @@ export async function createRing(canvas: HTMLCanvasElement, initial: RingCfg, po
     drag(dx) { theta += dx * PER_PX; },
     drop(v) { dragging = false; vel = Math.max(-0.004, Math.min(0.004, v * PER_PX)); },
     configure(next) {
-      const k = `${next.ring}|${next.wide}|${next.bg}|${next.dark}|${Math.round(next.sx / 4)}|${next.font}|${next.mono}|${next.tw}`;
+      const k = `${next.wide}|${next.bg}|${next.dark}|${Math.round(next.sx / 4)}|${next.font}|${next.mono}|${next.tw}`;
       cfg = next;
       frameCamera();
       if (k !== key) {

@@ -81,10 +81,14 @@ How to continue the ReachAI landing page in a new session. The rules live in `do
 ## Speed (Dec 21)
 The owner found first load far too slow. Causes found and fixed: the hero hid all its words until the 3D scene was built (the clock now starts when the title font is in); `SmoothScroll` wrapped the page only after its first frame, so the whole page unmounted and rebuilt (scenes built twice); `Journey.tsx` walked the road with `getPointAtLength` every 2 px for each lookup (~30k calls, ~2.7 s frozen); Satoshi came from Fontshare's server; images below the fold loaded at once. Measure with a production build (`npm run build && npm start`), not `npm run dev`, which compiles each page on first visit.
 
-**Open choice:** hero version 1 (ring of glass cards) or version 2 (portrait only, `?v=2`, floating switch in `app/_landing/VersionSwitch.tsx`). Once the owner picks, delete the switch, its line in `app/page.tsx`, and (if V1 wins) the `ring` option in `ring.ts`/`Hero.tsx`.
+Also tried Dec 21 and rejected by the owner: a hero version without the ring (V1 with the ring stays) and white icons on the statement pills (the darker tint of each pill stays).
+
+## FAQ and footer (Dec 21)
+- **FAQ** (`components/landing/faq/`): dark section between the journey and the footer, starting under the light sheet's rounded corners. Title left (sticky on desktop), one list of seven questions right, one open at a time (CSS grid rows 0fr → 1fr). Words are DRAFT in `faq/content.ts`, each checked against the product; keep them true.
+- **Footer** (`components/landing/footer/`), rebuilt after **108.supply** (owner's reference): plain flow, no curtain. Closing call to action, large links, then "ReachAI" as a canvas of dots across the full width (`dots.ts`: cursor magnet with a lagging follow point, push over links, press-and-hold charge then burst, tap ripple on touch, dents) with the small print over its foot. Creator faces pop out of the cursor over the call to action and bounce off the dots (`heads.ts`). Both start only when the footer nears the screen; reduced motion draws the dots still and drops no faces. Studied from 108's own scripts (`dot-logo`, the "heads" banner script): same behaviour and constants, our own code.
 
 ## Next steps
-- **Page end (Dec 21):** "Use it from your AI" was removed; the journey is followed by the footer (curtain reveal, `components/landing/footer/`). Any new section goes inside `.lp-sheet` in `app/page.tsx`, before the footer, alternating light and dark.
+- **Page end (Dec 21):** the journey (last section of the light sheet) is followed by the dark FAQ and the footer. A new light section goes inside `.lp-sheet` in `app/page.tsx`; a new dark one between the sheet and the FAQ.
 - Words in section 3 to re-confirm with the owner: the four headlines, sentences and "No more" lines, the note "An example campaign. Names and numbers are made up." (all in `components/landing/journey/content.ts`).
 - Docs that look stale next to the product: `frontend/content/docs/faq.mdx` says tracking is "YouTube today" and `index.mdx` still quotes "$49/mo planned" while pricing says $12 and $29.
 - Phone version of section 2 is plain stacked cards: worth a designed mobile pass.

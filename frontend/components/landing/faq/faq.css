@@ -1,0 +1,48 @@
+/* The FAQ (Faq.tsx). Dark section: .lp-dark colours and soft glows in the two top corners (docs/DESIGN_PRINCIPLES.md §4).
+   8px spacing scale; three type sizes: title, question, body (the eyebrow shares the body's small step). */
+.fq { position: relative; z-index: 0; overflow: clip; /* clip, not hidden: hidden would make the section the sticky title's scroll box */ margin-top: -48px; padding: calc(48px + clamp(96px, 14svh, 160px)) 0 clamp(96px, 14svh, 160px); } /* starts under the sheet's rounded corners */
+.fq-glow {
+  position: absolute; inset: 0 0 auto 0; height: 520px; pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 70% at 0% 0%, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 38% 70% at 100% 0%, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0) 100%);
+}
+.fq-grid { position: relative; display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+.fq-head { position: sticky; top: 120px; }
+.fq-eyebrow { margin: 0 0 24px; font-size: 13px; line-height: 1.4; color: var(--lp-ink-2); letter-spacing: 0.02em; }
+.fq-title { margin: 0; font-family: var(--lp-font-display, "Satoshi"), sans-serif; font-weight: 500; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -0.035em; color: var(--lp-ink); }
+.fq-sub { margin: 32px 0 0; font-size: 15px; line-height: 1.5; color: var(--lp-ink-sub); }
+.fq-link { display: inline-flex; align-items: center; gap: 6px; color: var(--lp-ink); text-decoration: none; transition: gap 0.2s var(--lp-ease, ease); }
+.fq-link:hover { gap: 10px; }
+
+.fq-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lp-line); }
+.fq-item { border-bottom: 1px solid var(--lp-line); }
+.fq-q { margin: 0; font: inherit; }
+.fq-q button {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 24px 0; font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -0.015em; color: var(--lp-ink-sub);
+  transition: color 0.25s var(--lp-ease, ease);
+}
+.fq-item[data-open] .fq-q button, .fq-q button:hover { color: var(--lp-ink); }
+.fq-q button:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: 4px; border-radius: 4px; }
+/* plus that turns into a minus: two hairlines, the upright one folds flat */
+.fq-icon { position: relative; flex: none; width: 14px; height: 14px; }
+.fq-icon::before, .fq-icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1.5px; margin-top: -0.75px; border-radius: 1px; background: currentColor; transition: transform 0.4s var(--lp-ease, ease); }
+.fq-icon::after { transform: rotate(90deg); }
+.fq-item[data-open] .fq-icon::after { transform: rotate(0deg); }
+
+.fq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s var(--lp-ease, ease), opacity 0.3s var(--lp-ease, ease); }
+.fq-a > div { overflow: hidden; }
+.fq-a p { margin: 0; padding: 0 48px 24px 0; max-width: 60ch; font-size: 15px; line-height: 1.6; color: var(--lp-ink-sub); }
+.fq-item[data-open] .fq-a { grid-template-rows: 1fr; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fq-a, .fq-icon::before, .fq-icon::after { transition: none; }
+}
+@media (max-width: 899px) {
+  .fq { margin-top: -32px; padding: calc(32px + 96px) 0 96px; }
+  .fq-grid { grid-template-columns: 1fr; gap: 48px; }
+  .fq-head { position: static; }
+  .fq-q button { font-size: 18px; padding: 20px 0; }
+  .fq-a p { padding-right: 24px; }
+}

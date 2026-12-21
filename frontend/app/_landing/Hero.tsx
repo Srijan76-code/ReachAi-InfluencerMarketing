@@ -159,15 +159,6 @@ export function Hero() {
     ro.observe(box);
     return () => ro.disconnect();
   }, [narrow, u]);
-  // Version 2 (owner, Dec 21): the same hero with no ring of glass cards, only her portrait. Picked with ?v=2 or the
-  // floating switch (VersionSwitch); temporary until the owner chooses one.
-  const ringOn = useRef(true);
-  const [plain, setPlain] = useState(false);
-  useLayoutEffect(() => {
-    const v2 = new URLSearchParams(window.location.search).get("v") === "2";
-    ringOn.current = !v2;
-    setPlain(v2);
-  }, []);
   const [glReady, setGlReady] = useState(false);
   const [go, setGo] = useState(false);
   useEffect(() => {
@@ -196,7 +187,7 @@ export function Hero() {
     const s = stageRef.current;
     return {
       rect: s.narrow ? { x: CX_RING - s.w / s.u / 2, y: NARROW_RECT.y, w: s.w / s.u, h: nhRef.current } : { x: -s.sx, y: -s.sy - L.scene, w: DW + s.sx * 2, h: DH + s.sy },
-      u: s.u, wide: !s.narrow, sx: s.narrow ? 0 : s.sx, ring: ringOn.current,
+      u: s.u, wide: !s.narrow, sx: s.narrow ? 0 : s.sx,
       bg: cs.getPropertyValue("--lp-bg").trim() || "#eae6de",
       dark: false,                                       // the hero is always light (no theme switch)
       font: cs.getPropertyValue("--lp-font-text").trim() || cs.fontFamily || "system-ui, sans-serif",
@@ -266,7 +257,7 @@ export function Hero() {
     onPointerUp: () => { ctl.current?.drop(drag.current?.v ?? 0); drag.current = null; setGrabbing(false); },
     onPointerCancel: () => { ctl.current?.drop(0); drag.current = null; setGrabbing(false); },
   };
-  const grabStyle: React.CSSProperties = { cursor: grabbing ? "grabbing" : "grab", touchAction: "pan-y", display: plain ? "none" : undefined };
+  const grabStyle: React.CSSProperties = { cursor: grabbing ? "grabbing" : "grab", touchAction: "pan-y" };
 
   const canvasEl = (
     <motion.canvas

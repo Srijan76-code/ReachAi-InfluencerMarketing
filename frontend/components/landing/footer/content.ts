@@ -25,4 +25,10 @@ export const FOOTER = {
   ],
   copyright: "© 2026 ReachAI",
   top: "Back to top",
+  // the bottom row over the dot wordmark (owner, Dec 21, after 108.supply). DRAFT words. "Your device" is filled in live.
+  made: "Made for founders",
+  device: "Your device",
+  fonts: { label: "Fonts used", value: "Satoshi, Kalam" },
+  // the faces that pop out of the cursor and bounce off the wordmark (heads.ts): the made-up example creators from the journey
+  faces: ["/landing/avatars/a1.png", "/landing/avatars/a2.png", "/landing/avatars/a4.png"],
 };

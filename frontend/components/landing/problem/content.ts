@@ -74,11 +74,9 @@ export const NOTES: Record<NoteId, { word: string; anchor: string; text: string 
   zero: { word: "signups.", anchor: "pill:2", text: "not one click" },
 };
 // Each pill is a soft tinted gradient (an SVG, 3:2, so the pill and the full-screen copy crop it the same way) with a small flat icon
-// on top (drawn in ./icons.tsx). `size` is the icon's square box as a share of the pill's height; `tone` is the icon's colour: a warm
-// off-white on all three (owner, Dec 21: the darker step of each pill's own hue looked muddy), lifted by a soft shadow in icons.tsx.
-const ICON_TONE = "#fbf8f1";
+// on top (drawn in ./icons.tsx). `size` is the icon's square box as a share of the pill's height; `tone` is the icon's colour, a darker step of the pill's own hue.
 export const PILLS: Record<PillId, { src: string; pos: string; size: number; tone: string }> = {
-  views: { src: "/landing/statement/views.svg", pos: "50% 50%", size: 72, tone: ICON_TONE },
-  likes: { src: "/landing/statement/likes.svg", pos: "50% 50%", size: 62, tone: ICON_TONE },
-  zero: { src: "/landing/statement/zero.svg", pos: "50% 50%", size: 66, tone: ICON_TONE },
+  views: { src: "/landing/statement/views.svg", pos: "50% 50%", size: 72, tone: "#5f5139" },
+  likes: { src: "/landing/statement/likes.svg", pos: "50% 50%", size: 62, tone: "#47563f" },
+  zero: { src: "/landing/statement/zero.svg", pos: "50% 50%", size: 66, tone: "#bcae95" },
 };
