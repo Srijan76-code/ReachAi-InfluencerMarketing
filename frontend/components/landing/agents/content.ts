@@ -11,6 +11,8 @@ export const AX = {
   button: "Start free",
   /** the glass cursor over the photos; a click opens sign-up */
   cursor: "Start",
+  /** the small line at the top left of the slider */
+  hint: "Works with your AI · Scroll",
 } as const;
 
 export type Slide = { step: string; title: string; text: string; media: string };

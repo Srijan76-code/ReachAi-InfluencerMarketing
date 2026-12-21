@@ -8,34 +8,25 @@
 .gc-canvas { display: block; width: 100%; height: 100%; cursor: none; }
 
 .gc-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
-.gc-info { position: absolute; top: 60px; left: 5vw; width: 600px; max-width: 90vw; color: var(--lp-ink, #d6d3ca); z-index: 12; pointer-events: none; }
-.gc-texts { position: relative; height: 80px; width: 100%; }
-.gc-text {
-  position: absolute; top: 0; left: 0; opacity: 0; transform: translateY(20px); filter: blur(10px);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+/* the Uilora layout: small uppercase labels, the pictures carry the story */
+.gc-hint, .gc-num, .gc-label {
+  font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 500; font-size: 12px; line-height: 16px;
+  letter-spacing: 0.12em; text-transform: uppercase; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
-.gc-text.active { opacity: 1; transform: translateY(0); filter: blur(0); }
-.gc-title {
-  font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 500; font-size: 4rem; line-height: 1; margin: 0;
-  letter-spacing: -0.03em; white-space: nowrap; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-.gc-desc {
-  font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 400; font-size: 1rem; opacity: 0.8; letter-spacing: 0.02em;
-  margin-top: 0.5rem; max-width: 600px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
-}
+.gc-hint { position: absolute; top: 40px; left: 64px; color: rgba(214, 211, 202, 0.72); }
+.gc-num { position: absolute; top: 50%; transform: translateY(-50%); color: var(--lp-ink, #d6d3ca); }
+.gc-num.l { left: 64px; } .gc-num.r { right: 64px; }
 
 .gc-timeline {
-  position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); width: 85%; max-width: 1400px; height: 20px;
-  display: flex; gap: 6px; z-index: 20; pointer-events: auto;
+  position: absolute; bottom: 48px; left: 64px; right: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  z-index: 20; pointer-events: auto;
 }
-.gc-seg { all: unset; flex: 1; height: 100%; display: flex; align-items: center; cursor: none; position: relative; transition: opacity 0.3s; }
-.gc-seg::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(255, 255, 255, 0.2); border-radius: 2px; }
+.gc-seg { all: unset; display: block; cursor: none; padding-top: 8px; }
+.gc-track { position: relative; display: block; height: 2px; border-radius: 2px; background: rgba(214, 211, 202, 0.22); overflow: hidden; }
+.gc-fill { position: absolute; left: 0; top: 0; bottom: 0; display: block; background: var(--lp-ink, #d6d3ca); border-radius: 2px; will-change: width; }
+.gc-label { display: block; margin-top: 16px; color: rgba(214, 211, 202, 0.5); transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-seg.active-seg .gc-label { color: var(--lp-ink, #d6d3ca); }
 .gc-seg:focus-visible { outline: 1px solid var(--lp-ink, #d6d3ca); outline-offset: 6px; }
-.gc-fill {
-  position: relative; display: block; height: 2px; background: var(--lp-ink, #d6d3ca); border-radius: 2px;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); z-index: 2; will-change: width;
-}
-.gc-seg.active-seg .gc-fill { height: 3px; }
 
 .gc-cursor { position: fixed; top: 0; left: 0; z-index: 99999; pointer-events: none; will-change: transform; }
 .gc-cursor-text {
@@ -45,9 +36,11 @@
 .gc-cursor-glass { pointer-events: none !important; }
 
 @media (max-width: 768px) {
-  .gc-title { font-size: 2.5rem; }
-  .gc-timeline { width: 90%; bottom: 30px; }
-  .gc-info { left: 20px; top: 80px; }
+  .gc-hint { left: 24px; top: 32px; }
+  .gc-num.l { left: 24px; } .gc-num.r { right: 24px; }
+  .gc-timeline { left: 24px; right: 24px; bottom: 32px; gap: 8px; }
+  .gc-label { display: none; }
+  .gc-seg.active-seg .gc-label { display: block; position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; }
 }
 /* touch screens: no hover, so no glass cursor and the normal pointer on the photo */
 @media (hover: none) {

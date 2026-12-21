@@ -51,7 +51,8 @@ const fragmentShader = `
       img = vec4(texture2D(uTexture2, distUV + dir * ca * 1.2).r, texture2D(uTexture2, distUV + dir * ca * 0.2).g, texture2D(uTexture2, distUV - dir * ca * 0.8).b, 1.0);
       if (uGlassEdgeGlow > 0.0) {
         float rim = smoothstep(0.95, 1.0, nd) * (1.0 - smoothstep(1.0, 1.01, nd));
-        img.rgb += rim * 0.08 * uGlassEdgeGlow * uGlobalIntensity;
+        float band = smoothstep(0.7, 1.0, nd) * (1.0 - smoothstep(0.99, 1.01, nd));
+        img.rgb += rim * 0.08 * uGlassEdgeGlow * uGlobalIntensity + band * band * 0.05 * uGlassEdgeGlow * uGlobalIntensity;
       }
     } else { img = texture2D(uTexture2, uv2); }
     vec4 oldImg = texture2D(uTexture1, uv1);
@@ -61,6 +62,11 @@ const fragmentShader = `
 
   void main() { gl_FragColor = glassEffect(vUv, uProgress); }
 `;
+
+/** The glass bubble between slides. The original runs every setting at 1.0 on bright, colourful photos; our renders are mostly
+ *  black, where that refraction barely shows, so the rim, the colour fringe and the bend are turned up (owner, Dec 21: "build the
+ *  lens more clearly"). */
+const GLASS = { refraction: 1.6, chromatic: 1.8, bubbleClarity: 1.0, edgeGlow: 4.0, liquidFlow: 1.3 };
 
 /** share of the pin spent growing the card to full screen, and again shrinking it at the end */
 const TRANSITION_PHASE = 0.15;
@@ -126,8 +132,8 @@ export function GlassCarousel() {
           uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
           uTexture1Size: { value: new THREE.Vector2(1, 1) }, uTexture2Size: { value: new THREE.Vector2(1, 1) },
           uGlobalIntensity: { value: 1.0 }, uSpeedMultiplier: { value: 1.0 }, uDistortionStrength: { value: 1.0 },
-          uGlassRefractionStrength: { value: 1.0 }, uGlassChromaticAberration: { value: 1.0 }, uGlassBubbleClarity: { value: 1.0 },
-          uGlassEdgeGlow: { value: 1.0 }, uGlassLiquidFlow: { value: 1.0 },
+          uGlassRefractionStrength: { value: GLASS.refraction }, uGlassChromaticAberration: { value: GLASS.chromatic },
+          uGlassBubbleClarity: { value: GLASS.bubbleClarity }, uGlassEdgeGlow: { value: GLASS.edgeGlow }, uGlassLiquidFlow: { value: GLASS.liquidFlow },
         },
         vertexShader, fragmentShader,
       });
@@ -239,22 +245,19 @@ export function GlassCarousel() {
       <div className="gc-container" ref={containerRef} onMouseEnter={() => cursorScale(1)} onMouseLeave={() => cursorScale(0)}>
         <canvas ref={canvasRef} className="gc-canvas" onClick={handleCanvasClick} aria-hidden />
 
+        {/* Layout of the Uilora slider (owner, Dec 21): no title over the picture, the images tell the story. A small line top
+            left, the slide number and the total at the two sides, and along the bottom one bar per slide with its line under it. */}
         <div className="gc-overlay">
-          <div className="gc-info">
-            <div className="gc-texts" aria-live="polite">
-              {SLIDES.map((slide, i) => (
-                <div key={slide.step} className={`gc-text ${i === activeSegment ? "active" : ""}`} aria-hidden={i !== activeSegment}>
-                  <h2 className="gc-title">{slide.title}</h2>
-                  <p className="gc-desc">{slide.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="gc-hint">{AX.hint}</p>
+          <p className="gc-num l">{String(activeSegment + 1).padStart(2, "0")}</p>
+          <p className="gc-num r">{String(SLIDES.length).padStart(2, "0")}</p>
+          <p className="sr-only" aria-live="polite">{`${SLIDES[activeSegment].title} ${SLIDES[activeSegment].text}`}</p>
 
           <div className="gc-timeline">
             {SLIDES.map((slide, i) => (
-              <button key={slide.step} type="button" className={`gc-seg ${i === activeSegment ? "active-seg" : ""}`} onClick={() => handleTimelineClick(i)} aria-label={`${i + 1}. ${slide.step}`}>
-                <span className="gc-fill" style={{ width: i < activeSegment ? "100%" : i === activeSegment ? `${segmentProgress * 100}%` : "0%" }} />
+              <button key={slide.step} type="button" className={`gc-seg ${i === activeSegment ? "active-seg" : ""}`} onClick={() => handleTimelineClick(i)} aria-label={`${i + 1}. ${slide.title}`}>
+                <span className="gc-track"><span className="gc-fill" style={{ width: i < activeSegment ? "100%" : i === activeSegment ? `${segmentProgress * 100}%` : "0%" }} /></span>
+                <span className="gc-label">{slide.title.replace(/\.$/, "")}</span>
               </button>
             ))}
           </div>
@@ -262,7 +265,7 @@ export function GlassCarousel() {
       </div>
 
       <div ref={cursorRef} className="gc-cursor" aria-hidden>
-        <GlassSurface width={180} height={180} borderRadius={100} displace={0.5} distortionScale={-180} redOffset={0} greenOffset={10}
+        <GlassSurface width={180} height={180} borderRadius={100} displace={0.5} distortionScale={-260} redOffset={0} greenOffset={10}
           blueOffset={20} brightness={50} opacity={0.93} mixBlendMode="screen" className="gc-cursor-glass">
           <span className="gc-cursor-text">{AX.cursor}</span>
         </GlassSurface>
