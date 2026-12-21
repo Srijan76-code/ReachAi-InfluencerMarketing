@@ -15,11 +15,11 @@ export const AX = {
 
 export type Slide = { step: string; title: string; text: string; media: string };
 
-/** Stand-in photos for now. The owner makes the real ones from docs/plans/use-it-from-your-ai-photos.md and saves them as
- *  public/landing/mcp/evening.jpg, late.jpg, night.jpg and morning.jpg; then swap the paths here. */
+/** Product renders (owner, Dec 21): the owner generated the scenes from docs/plans/use-it-from-your-ai-photos.md, and the real
+ *  screens (docs/plans/use-it-from-your-ai-screens/) were fitted onto the devices in perspective. */
 export const SLIDES: Slide[] = [
-  { step: "Connect", title: "Paste one line.", text: "Claude, ChatGPT or Cursor connects to ReachAI.", media: "/landing/mcp/connect.webp" },
-  { step: "Ask", title: "Ask in one sentence.", text: "It finds creators and checks a fair price for each.", media: "/landing/mcp/ask.webp" },
-  { step: "Overnight", title: "It works while you sleep.", text: "Replies read, answers drafted. Nothing sent.", media: "/landing/mcp/moon.webp" },
-  { step: "Approve", title: "Approve over coffee.", text: "Read the drafts. Press Send.", media: "/landing/mcp/any-ai.webp" },
+  { step: "Connect", title: "Paste one line.", text: "Claude, ChatGPT or Cursor connects to ReachAI.", media: "/landing/mcp/evening.webp" },
+  { step: "Ask", title: "Ask in one sentence.", text: "It finds creators and checks a fair price for each.", media: "/landing/mcp/late.webp" },
+  { step: "Overnight", title: "It works while you sleep.", text: "Replies read, answers drafted. Nothing sent.", media: "/landing/mcp/night.webp" },
+  { step: "Approve", title: "Approve over coffee.", text: "Read the drafts. Press Send.", media: "/landing/mcp/morning.webp" },
 ];
