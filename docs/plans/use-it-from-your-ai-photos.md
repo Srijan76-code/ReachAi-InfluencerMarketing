@@ -1,44 +1,70 @@
-# "Works with your AI": the four photos (one night, one founder)
+# "Use it from your AI": the four product photos
 
-Four full-screen photos, one per slide, like the faces in the Uilora slider. Same founder in all four, close up, dark, warm skin.
+Four full-screen **product shots**, one per slide, in the style of the Websual "Recent Work" slider (owner, Dec 21): a real device in a
+dramatic, styled scene, with the product on its screen. No people's faces. The device is the hero, the scene sets the time of night.
+
+## How to make them (two steps, best result)
+AI image tools still garble small interface text, so the screens are done separately:
+1. **You generate the scene** with the screen showing a plain, flat, mid-grey glow (prompts below). Say "blank screen" so nothing is
+   written on it.
+2. **I put the real ReachAI screen on it**: I draw each screen from the product (the right words, numbers and names), then fit it into
+   the screen in perspective, with the same light and a little glare, so it looks photographed.
+
+If you'd rather do it in one go, add the "Screen shows" line of each prompt to the prompt itself. Check the text on the screen is
+readable and right; if not, use the two-step way.
 
 ## Settings for every image
 - **Size:** 16:9, at least **2560 × 1440** (3840 × 2160 is better). They fill the whole screen.
-- **Composition:** the title and its line sit in the **top-left corner**, and the progress bars run along the **bottom**. Keep the top-left third and the bottom edge dark. Put the subject **centre-right**: each new photo opens from the centre of the screen, so the subject should be there to be revealed.
-- **Same person in all four:** make image 1 first, then use it as the character or face reference (or keep the same seed) for 2 to 4.
-- **Faces are cropped tight** (cheek, lips, eyes, hands), like the reference. That also makes the same person easier to keep.
-- Export JPG or WebP, high quality. Name them `evening.jpg`, `late.jpg`, `night.jpg`, `morning.jpg` and put them in `frontend/public/landing/mcp/` (then the paths in `components/landing/agents/content.ts` change to them).
+- **Composition:** the slide's title sits in the **top-left corner** and the progress bars run along the **bottom**, so keep the top-left
+  third and the bottom edge dark and empty. Put the device **centre to centre-right**: each new photo opens from the centre of the
+  screen, so the device should be there to be revealed.
+- **Same devices in all four:** the same silver laptop and the same black phone, so the four read as one set.
+- Light gets warmer and brighter from slide 1 (evening) to slide 4 (morning).
+- Export JPG or WebP, high quality. Name them `evening.jpg`, `late.jpg`, `night.jpg`, `morning.jpg` and put them in
+  `frontend/public/landing/mcp/` (then the paths in `components/landing/agents/content.ts` change to them).
 
 ## Style block (paste at the end of every prompt)
-> cinematic editorial photograph, low-key lighting, deep black shadows, warm natural skin tones with real skin texture and pores, shallow depth of field, 85mm lens at f/1.8, subtle film grain like Kodak Portra 800, rich but restrained colour, subject centre-right, top-left corner and bottom edge falling to pure black, 16:9, no text, no logos, no readable screen content, no watermark
-
-Pick the founder once and keep them in every prompt. Example: "a woman in her late twenties with dark hair tied back and light freckles" or "a man in his early thirties with short dark hair and light stubble".
+> premium product photography, cinematic low-key lighting, deep black shadows, one strong directional light source, crisp reflections on
+> aluminium and glass, realistic materials, shallow depth of field, 50mm lens, subtle film grain, device placed centre-right, top-left
+> corner and bottom edge falling to pure black, 16:9, no people, no hands, no text, no logos, no watermark, blank flat grey screen
 
 ---
 
-## 01 · Evening, 21:40 · "Paste one line."
-> Extreme close-up of [founder]'s hand on a laptop keyboard at night, index finger and thumb just pressing a key shortcut, fingertips lit by the soft cool glow of the screen, a warm desk lamp from the right lighting the knuckles and the edge of the wrist, the laptop screen itself out of frame, everything else falling into black, [style block]
+## 01 · Evening · "Paste one line."
+> A silver laptop half-open at a low three-quarter angle on a raw concrete desk at dusk, a single hard beam of warm low sunlight cutting
+> diagonally across the wall and the keyboard through a window off to the right, long sharp shadows, dust in the beam, the screen
+> glowing softly, [style block]
 
-Mood: the start, focused, quiet. One small warm light.
+Screen shows: your AI's chat window, dark, with one message: "Set up ReachAI for me. Fetch …/llms.txt and follow it.",
+under it a green dot and "ReachAI connected".
 
-## 02 · Late, 22:15 · "Ask in one sentence."
-> Tight three-quarter profile close-up of [founder]'s face, lit only by a laptop screen just out of frame, soft warm-neutral light on the cheekbone, lips and eyelashes, eyes looking down at the screen, lips slightly parted as if about to speak, calm and thoughtful, hair edges catching a little light, background pure black, [style block]
+## 02 · Late · "Ask in one sentence."
+> The same silver laptop fully open on a dark walnut desk late at night, the screen the main light in the room, a cool glow on the
+> desk and keyboard, a small brass desk lamp off to the left giving a faint warm rim, a ceramic mug in soft focus in the foreground
+> left, deep shadows everywhere else, [style block]
 
-Mood: the main portrait, closest to the reference faces. The light comes from the screen.
+Screen shows: a short list of three creators with round photos, names (Tomás Reyes, Nia Okafor, Jonas Brandt), subscribers
+(182k, 240k, 96k) and "fair $250 / $230 / $150", and at the bottom "3 drafts saved. Nothing sent."
 
-## 03 · Asleep, 03:10 · "It works while you sleep."
-> Close-up of [founder] asleep on a white linen pillow in a dark bedroom at 3am, half of the face visible, eyes closed, relaxed, one hand near the face, a phone lying face up on the sheet beside them glowing softly and lighting the skin from below with warm light, no readable content on the phone, deep shadows, a faint blue moonlight rim on the hair, [style block]
+## 03 · Asleep · "It works while you sleep."
+> A black smartphone lying screen-up on a linen-covered bedside table in a dark bedroom at 3am, the phone screen softly glowing and
+> lighting the fabric folds around it, a closed laptop and a glass of water in deep shadow behind it, faint cold blue moonlight through
+> a window on the right, very still and quiet, [style block]
 
-Mood: the stillest and darkest slide. The phone glow says "something is working".
+Screen shows: the lock screen at 03:10 with one notification: "ReachAI · 2 replies read, 3 drafts ready. Nothing sent."
 
-## 04 · Morning, 07:30 · "Approve over coffee."
-> Close-up of [founder]'s hands at a table in early morning, one hand holding a ceramic coffee cup with visible steam, the other thumb resting on a phone lying on the table, a single beam of golden sunrise light from a window on the right falling across the hands and the cup, warm glowing skin, the rest of the room dark, [style block]
+## 04 · Morning · "Approve over coffee."
+> The same silver laptop open on a light oak breakfast table in early morning, golden sunrise light streaming from a window on the
+> right with soft window-frame shadows across the table, a white ceramic cup of black coffee with visible steam and the black phone
+> lying beside the laptop, warm and calm, the room behind falling into shadow, [style block]
 
-Mood: the warmest and brightest of the four, so the night visibly ends. The light grows from slide 1 to slide 4.
+Screen shows: "3 drafts need your OK" with three rows (Tomás · reply drafted, Nia · reply drafted, Jonas · follow-up drafted) and
+a light "Send 3 drafts" button.
 
 ---
 
 ## Checks before you send them to me
-- The top-left corner really is dark (the title sits there in light ink).
-- Same skin tone, the same person, and light that gets warmer and brighter from 1 to 4.
-- No text, no logos, no screens you can read, no extra fingers.
+- The top-left corner and the bottom edge really are dark.
+- The device sits centre to centre-right and is sharp.
+- The same laptop and phone in every shot; no people, no hands.
+- Screens blank grey (two-step way), or readable and correct (one-go way).
