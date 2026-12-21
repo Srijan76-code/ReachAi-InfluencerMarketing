@@ -12,7 +12,7 @@ export const AX = {
   /** the glass cursor over the photos; a click opens sign-up */
   cursor: "Start",
   /** the small line at the top left of the slider */
-  hint: "Works with your AI · Scroll",
+  hint: "Space/→: Next • ←: Prev",
 } as const;
 
 export type Slide = { step: string; title: string; text: string; media: string };

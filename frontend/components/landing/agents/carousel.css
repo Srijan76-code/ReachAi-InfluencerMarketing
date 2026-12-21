@@ -1,5 +1,5 @@
-/* The photo slider of the "use it from your AI" section. Same numbers as the Websual original (its styled-jsx block), in our
-   fonts and colours: Satoshi instead of Urbanist, the dark page's ink (#d6d3ca) instead of pure white. */
+/* The photo slider of the "use it from your AI" section: the Websual pin and glass (its styled-jsx block) with the Uilora
+   slider's chrome on top (owner, Dec 21: "exactly like" uilora.com's Slider Page). */
 .gc-wrapper { position: relative; width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .gc-container {
   position: relative; width: 100%; height: 100%; transform-origin: center center; overflow: hidden;
@@ -8,42 +8,44 @@
 .gc-canvas { display: block; width: 100%; height: 100%; cursor: none; }
 
 .gc-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
-/* the Uilora layout: small uppercase labels, the pictures carry the story */
+/* The Uilora slider's chrome, measured on its live page at 1440x900: Geist Mono 12px, weight 600, 1.2px tracking, uppercase, white.
+   Hint 24px from the top and 32px from the left; the slide number and the total 32px from the sides, centred; one 2px bar per
+   slide at white/20 with its line 8px under it, 48px from the sides, 32px apart, about 44px from the bottom. */
 .gc-hint, .gc-num, .gc-label {
-  font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 500; font-size: 12px; line-height: 16px;
-  letter-spacing: 0.12em; text-transform: uppercase; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace; font-weight: 600; font-size: 12px;
+  line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; font-variant-numeric: tabular-nums; margin: 0;
 }
-.gc-hint { position: absolute; top: 40px; left: 64px; color: rgba(214, 211, 202, 0.72); }
-.gc-num { position: absolute; top: 50%; transform: translateY(-50%); color: var(--lp-ink, #d6d3ca); }
-.gc-num.l { left: 64px; } .gc-num.r { right: 64px; }
+.gc-hint { position: absolute; top: 16px; left: 32px; color: rgba(255, 255, 255, 0.6); font-weight: 500; }
+.gc-num { position: absolute; top: 50%; transform: translateY(-50%); color: #fff; }
+.gc-num.l { left: 32px; } .gc-num.r { right: 32px; }
 
 .gc-timeline {
-  position: absolute; bottom: 48px; left: 64px; right: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  position: absolute; bottom: 44px; left: 48px; right: 48px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
   z-index: 20; pointer-events: auto;
 }
-.gc-seg { all: unset; display: block; cursor: none; padding-top: 8px; }
-.gc-track { position: relative; display: block; height: 2px; border-radius: 2px; background: rgba(214, 211, 202, 0.22); overflow: hidden; }
-.gc-fill { position: absolute; left: 0; top: 0; bottom: 0; display: block; background: var(--lp-ink, #d6d3ca); border-radius: 2px; will-change: width; }
-.gc-label { display: block; margin-top: 16px; color: rgba(214, 211, 202, 0.5); transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gc-seg.active-seg .gc-label { color: var(--lp-ink, #d6d3ca); }
-.gc-seg:focus-visible { outline: 1px solid var(--lp-ink, #d6d3ca); outline-offset: 6px; }
+.gc-seg { all: unset; display: block; cursor: none; }
+.gc-track { position: relative; display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); overflow: hidden; margin-bottom: 8px; }
+.gc-fill { position: absolute; left: 0; top: 0; bottom: 0; display: block; background: #fff; will-change: width; }
+.gc-label { display: block; color: rgba(255, 255, 255, 0.5); transition: color 0.4s cubic-bezier(0.16, 1, 0.3, 1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-seg.active-seg .gc-label { color: #fff; }
+.gc-seg:focus-visible { outline: 1px solid #fff; outline-offset: 6px; }
 
 .gc-cursor { position: fixed; top: 0; left: 0; z-index: 99999; pointer-events: none; will-change: transform; }
 .gc-cursor-text {
-  color: rgba(255, 255, 255, 0.9); font-family: var(--lp-font-display, "Satoshi", sans-serif); font-weight: 500; font-size: 12px;
-  letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none;
+  color: rgba(255, 255, 255, 0.9); font-family: var(--font-geist-mono), ui-monospace, monospace; font-weight: 600; font-size: 12px;
+  letter-spacing: 1.2px; text-transform: uppercase; pointer-events: none;
 }
 .gc-cursor-glass { pointer-events: none !important; }
 
 @media (max-width: 768px) {
-  .gc-hint { left: 24px; top: 32px; }
-  .gc-num.l { left: 24px; } .gc-num.r { right: 24px; }
-  .gc-timeline { left: 24px; right: 24px; bottom: 32px; gap: 8px; }
+  .gc-hint { display: none; }
+  .gc-num.l { left: 16px; } .gc-num.r { right: 16px; }
+  .gc-timeline { left: 16px; right: 16px; bottom: 32px; gap: 8px; }
   .gc-label { display: none; }
-  .gc-seg.active-seg .gc-label { display: block; position: absolute; left: 0; right: 0; bottom: 24px; margin: 0; }
+  .gc-seg.active-seg .gc-label { display: block; position: absolute; left: 0; right: 0; bottom: 18px; }
 }
 /* touch screens: no hover, so no glass cursor and the normal pointer on the photo */
 @media (hover: none) {
-  .gc-cursor { display: none; }
+  .gc-cursor, .gc-hint { display: none; }
   .gc-container, .gc-canvas, .gc-seg { cursor: pointer; }
 }

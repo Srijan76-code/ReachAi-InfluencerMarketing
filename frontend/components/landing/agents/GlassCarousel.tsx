@@ -7,7 +7,7 @@
 // timeline. Changed: TypeScript; our slides, fonts and colours; the glass cursor says START and opens sign-up; a timeline click
 // scrolls to that slide inside this section (the original scrolled from the top of the page); listeners and the render loop are
 // cleaned up when the section unmounts.
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
@@ -71,6 +71,7 @@ const GLASS = { refraction: 1.6, chromatic: 1.8, bubbleClarity: 1.0, edgeGlow: 4
 /** share of the pin spent growing the card to full screen, and again shrinking it at the end */
 const TRANSITION_PHASE = 0.15;
 const SLIDES_PHASE = 1 - TRANSITION_PHASE * 2;
+const SWAP_SHARE = 0.4; // share of each slide's scroll spent on the glass swap; the rest holds the picture still
 const totalDistance = () => window.innerHeight * (SLIDES.length + 2);
 
 type Tex = THREE.Texture & { userData: { size: THREE.Vector2 } };
@@ -188,7 +189,9 @@ export function GlassCarousel() {
             }
             currentSegment = segmentIndex;
           }
-          shaderMaterial.uniforms.uProgress.value = segmentIndex === 0 ? 0 : localProgress;
+          // Uilora's rhythm: the glass passes quickly at the start of a slide, then the picture holds still to be looked at
+          const swap = Math.min(1, localProgress / SWAP_SHARE);
+          shaderMaterial.uniforms.uProgress.value = segmentIndex === 0 ? 0 : 1 - Math.pow(1 - swap, 3);
           setActiveSegment(segmentIndex);
           setSegmentProgress(localProgress);
         };
@@ -229,14 +232,37 @@ export function GlassCarousel() {
     };
   }, []);
 
+  // Scrolls to the point where slide `index` has finished its swap and holds still.
   const handleTimelineClick = (index: number) => {
     const t = triggerRef.current;
     if (!t) return;
-    const target = t.start + (TRANSITION_PHASE + ((index + 0.5) / SLIDES.length) * SLIDES_PHASE) * (t.end - t.start);
+    const at = index === 0 ? 0.02 : Math.min(0.98, (index + SWAP_SHARE + 0.05) / SLIDES.length);
+    const target = t.start + (TRANSITION_PHASE + at * SLIDES_PHASE) * (t.end - t.start);
     const lenis = getLenis();
     if (lenis) lenis.scrollTo(target, { duration: 1.2 });
     else window.scrollTo({ top: target, behavior: "smooth" });
   };
+
+  // Keys, as on Uilora, while the slider is pinned: Space or → for the next picture, ← for the previous one. At either end the
+  // key does its normal job, so the page scrolls on.
+  const activeRef = useRef(0);
+  activeRef.current = activeSegment;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = triggerRef.current;
+      if (!t?.isActive || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      const next = e.key === "ArrowRight" || (e.key === " " && !e.shiftKey);
+      const prev = e.key === "ArrowLeft" || (e.key === " " && e.shiftKey);
+      const to = activeRef.current + (next ? 1 : prev ? -1 : 0);
+      if (to === activeRef.current || to < 0 || to >= SLIDES.length) return;
+      e.preventDefault();
+      handleTimelineClick(to);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const cursorScale = (s: number) => { if (cursorRef.current) gsap.to(cursorRef.current, { scale: s, duration: 0.3, ease: "power2.out" }); };
 
