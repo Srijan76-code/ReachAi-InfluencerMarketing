@@ -1,18 +1,18 @@
-/* The landing page's footer (Footer.tsx; reference: 108.supply). Dark, in the page's normal flow after the FAQ. Spacing on the 8px
-   scale; type: title, large links, small print. The dot wordmark is a canvas (dots.ts); its colours are set here. */
+/* The landing page's footer (Footer.tsx; reference: 108.supply). Dark, in the page's normal flow after the FAQ, exactly one screen
+   tall: the call to action at the top, the dot wordmark and the small print at the foot. Spacing on the 8px scale; type: title, body, small print. The dot wordmark is a canvas (dots.ts); its colours are set here. */
 
 /* the light page above is one sheet with rounded bottom corners; the dark FAQ starts tucked under them (faq/faq.css) */
 .lp-sheet { position: relative; z-index: 1; background: var(--lp-bg); border-radius: 0 0 48px 48px; corner-shape: var(--sq); overflow: clip; /* clip, not hidden: no scroll box, so the sticky stages inside keep working */ box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.5); }
 
 .ft {
-  position: relative; z-index: 0; overflow: clip;
+  position: relative; z-index: 0; overflow: clip; min-height: 100svh; display: flex; flex-direction: column;
   --ft-dot: rgba(214, 211, 202, 0.16);       /* a dot at rest: the ink, faint */
   --ft-dot-lit: #d6d3ca;                      /* near the cursor: the full ink */
   --ft-dot-accent: #f4f1ea;                   /* where a face lands: a touch brighter */
 }
-.ft-inner { position: relative; z-index: 1; padding-top: clamp(96px, 14svh, 160px); }
+.ft-inner { position: relative; z-index: 1; width: 100%; padding-top: clamp(64px, 14svh, 160px); }
 
-.ft-cta { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 48px; padding-bottom: 96px; border-bottom: 1px solid var(--lp-line); }
+.ft-cta { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 48px; }
 .ft-title {
   font-family: var(--lp-font-display); font-weight: 500; font-size: clamp(44px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.035em;
   color: var(--lp-ink); margin: 0;
@@ -22,20 +22,15 @@
 .ft-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .ft-play { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--lp-btn); color: var(--lp-btn-ink); }
 
-/* links set large, as on the reference; a small label over each column */
-.ft-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; padding: 48px 0 0; }
-.ft-h { margin: 0 0 16px; font-size: 13px; line-height: 1.4; color: var(--lp-ink-2); }
-.ft-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.ft-col a { font-size: 22px; line-height: 1.4; letter-spacing: -0.015em; color: var(--lp-ink); text-decoration: none; transition: color 0.18s var(--lp-ease); }
-.ft-col a:focus-visible, .ft-top:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: 4px; border-radius: 4px; }
-@media (hover: hover) { .ft-col a:hover, .ft-top:hover { color: var(--lp-ink-2); } }
+.ft-top:focus-visible { outline: 1px solid var(--lp-ink); outline-offset: 4px; border-radius: 4px; }
+@media (hover: hover) { .ft-top:hover { color: var(--lp-ink-2); } }
 
 /* the foot: the dot wordmark across the whole width, the small print laid over its lower part */
-.ft-foot { position: relative; margin-top: clamp(96px, 16svh, 200px); padding: 0 8px; }
+.ft-foot { position: relative; margin-top: auto; padding: clamp(48px, 8svh, 96px) 8px 0; }   /* pushed to the bottom of the screen */
 .ft-mark { position: relative; width: 100%; height: 22vw; user-select: none; -webkit-user-select: none; }   /* height is set by dots.ts */
 .ft-mark canvas { position: absolute; display: block; pointer-events: none; }
 .ft-meta {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; /* the link columns' grid */
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; /* three equal columns, on the page's grid */
   padding-bottom: 24px; font-size: 13px; line-height: 1.5; color: var(--lp-ink); pointer-events: none;
 }
 .ft-meta p { margin: 0; }
@@ -43,20 +38,12 @@
 .ft-end { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .ft-top { all: unset; cursor: pointer; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--lp-ink); }
 
-/* the faces that bounce off the wordmark (heads.ts): one fixed layer over the page */
-.ft-heads { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
-.ft-head {
-  position: absolute; left: 0; top: 0; width: clamp(56px, 5.2vw, 84px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover;
-  box-shadow: 0 0 0 1px rgba(214, 211, 202, 0.18), 0 12px 28px -10px rgba(0, 0, 0, 0.7); will-change: transform; transform: scale(0);
-}
 
 @media (max-width: 899px) {
   .lp-sheet { border-radius: 0 0 32px 32px; }
   .ft-inner { padding-top: 96px; }
-  .ft-cta { grid-template-columns: 1fr; gap: 32px; padding-bottom: 64px; }
-  .ft-cols { grid-template-columns: 1fr 1fr; gap: 40px 24px; }
-  .ft-col a { font-size: 18px; }
-  .ft-foot { margin-top: 80px; padding: 0 4px; }
+  .ft-cta { grid-template-columns: 1fr; gap: 32px; }
+  .ft-foot { padding: 80px 4px 0; }
   /* phones: the small print sits under the wordmark, two by two, not over it */
   .ft-meta { position: relative; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 32px; padding-bottom: 32px; }
   .ft-end { grid-column: 1 / -1; }

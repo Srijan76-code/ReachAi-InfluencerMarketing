@@ -1,10 +1,9 @@
 "use client";
 
-// The landing page's footer (owner, Dec 21: rebuilt after 108.supply's footer). Dark, after the FAQ, in the normal flow of the page
-// (the old curtain reveal is gone: 108's footer simply scrolls in). Top: the closing call to action. Then the links, set large. At the
-// foot: "ReachAI" as a field of dots across the whole width, alive under the cursor (dots.ts), with the small print laid over its foot.
-// Moving the mouse across the call to action makes creator faces pop out and bounce off the wordmark (heads.ts).
-// Phones: the same, stacked; a tap sends a ripple through the dots and drops a face. Reduced motion: the dots are still, no faces.
+// The landing page's footer (owner, Dec 21: rebuilt after 108.supply's footer). Dark, after the FAQ, in the normal flow of the page.
+// One screen tall (owner: the whole footer fits on the screen; no link columns, no falling faces): the closing call to action at the
+// top, and at the foot "ReachAI" as a field of dots across the whole width, alive under the cursor (dots.ts), with the small print
+// laid over it. Phones: the same, stacked; a tap sends a ripple through the dots. Reduced motion: the dots are still.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, Play } from "lucide-react";
@@ -12,7 +11,6 @@ import { Show, SignUpButton } from "@clerk/nextjs";
 import { getLenis } from "@/lib/lenis-ref";
 import { FOOTER as F } from "./content";
 import { createDots, type DotsHandle } from "./dots";
-import { createHeads } from "./heads";
 import "./footer.css";
 
 function StartButton() {
@@ -38,16 +36,14 @@ function deviceName() {
 
 export function Footer() {
   const ref = useRef<HTMLElement>(null);
-  const cta = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [device, setDevice] = useState("");
 
   useEffect(() => {
-    const el = ref.current, box = mark.current, cv = canvas.current, zone = cta.current;
-    if (!el || !box || !cv || !zone) return;
+    const el = ref.current, box = mark.current, cv = canvas.current;
+    if (!el || !box || !cv) return;
     let dots: DotsHandle | null = null;
-    let stopHeads = () => {};
     let started = false;
     // build the dots only when the footer comes near the screen: nothing of this runs while the page loads
     const io = new IntersectionObserver(([e]) => {
@@ -60,10 +56,9 @@ export function Footer() {
         lit: cs.getPropertyValue("--ft-dot-lit").trim() || "#d6d3ca",
         accent: cs.getPropertyValue("--ft-dot-accent").trim() || "#f4f1ea",
       }, F.brand);
-      stopHeads = createHeads(zone, F.faces, () => dots);
     }, { rootMargin: "100% 0px" });
     io.observe(el);
-    return () => { io.disconnect(); dots?.dispose(); stopHeads(); };
+    return () => { io.disconnect(); dots?.dispose(); };
   }, []);
 
   useEffect(() => {
@@ -82,7 +77,7 @@ export function Footer() {
   return (
     <footer ref={ref} className="lp-dark ft">
       <div className="lp-container ft-inner">
-        <div ref={cta} className="ft-cta">
+        <div className="ft-cta">
           <h2 className="ft-title">{F.headline[0]}<br />{F.headline[1]}</h2>
           <div className="ft-side">
             <p className="ft-sub">{F.sub}</p>
@@ -96,14 +91,6 @@ export function Footer() {
           </div>
         </div>
 
-        <nav className="ft-cols" aria-label="Footer">
-          {F.columns.map((c) => (
-            <div key={c.title} className="ft-col">
-              <p className="ft-h">{c.title}</p>
-              <ul>{c.links.map((l) => <li key={l.label}><Link href={l.href}>{l.label}</Link></li>)}</ul>
-            </div>
-          ))}
-        </nav>
       </div>
 
       <div className="ft-foot">

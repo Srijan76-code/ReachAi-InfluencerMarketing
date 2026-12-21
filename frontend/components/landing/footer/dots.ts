@@ -7,7 +7,7 @@
 //   charge   press and hold on the footer (not on a link): the pull grows wider and stronger over HOLD ms, then the dots start to
 //            tremble; let go and a burst throws them outward, strength set by how long you held
 //   ripple   a tap on a touch screen sends one ring through the dots
-//   dent     the falling creator heads (heads.ts) press a dip into the dots where they land, brightening them, then spring off
+//   dent     press()/pressEnd() push a dip into the dots at a point (unused since the falling faces were removed; kept for later)
 // The loop runs only while something is moving and the wordmark is on screen. Reduced motion: drawn once, nothing moves.
 
 const BRAND_FONT = '500 100px "Satoshi", "Helvetica Neue", sans-serif';
